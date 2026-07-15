@@ -1,0 +1,2162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java / C# / Python / Go 命名规范最佳实践对比</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; font-size: 14px; margin: 0; padding: 0 16px 80px; background: #fafafa; color: #222; }
+  header { text-align: center; padding: 28px 8px 8px; }
+  header h1 { color: #c0392b; margin: 0 0 6px; font-size: 28px; letter-spacing: 1px; }
+  header p { color: #555; font-size: 13px; margin: 4px 0; }
+  nav { background: #eef2f7; border: 1px solid #d6dde7; border-radius: 8px; padding: 14px 18px; margin: 18px auto; max-width: 1180px; column-count: 4; column-gap: 18px; font-size: 13px; }
+  nav a { color: #2a6496; text-decoration: none; display: block; padding: 2px 0; break-inside: avoid; }
+  nav a:hover { text-decoration: underline; }
+  .section { max-width: 1180px; margin: 26px auto 0; border: 1px solid #e1e6ec; border-radius: 8px; overflow: hidden; background: #fff; }
+  .section-title { background: #2c3e50; color: #fff; padding: 12px 16px; font-size: 17px; letter-spacing: 1.5px; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .col-head { background: #eaf0f6; padding: 8px 10px; font-weight: 700; font-size: 13px; border-right: 1px solid #e1e6ec; text-align: center; }
+  .col-head:last-child { border-right: none; }
+  .col-head.java { color: #b07219; }
+  .col-head.csharp { color: #178600; }
+  .col-head.python { color: #3572A5; }
+  .col-head.go { color: #00ADD8; }
+  .cell { padding: 12px 14px; border-right: 1px solid #eef1f5; border-top: 1px solid #eef1f5; vertical-align: top; font-size: 12.5px; }
+  .cell:last-child { border-right: none; }
+  pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-family: "JetBrains Mono", "Fira Code", Consolas, "Courier New", monospace; font-size: 12px; line-height: 1.55; color: #1f2933; }
+  .cmt { color: #2e8b57; font-style: italic; }
+  .kw  { color: #b41a1a; font-weight: 600; }
+  .str { color: #8b0000; }
+  .num { color: #005cc5; }
+  .ok  { color: #1e7e34; font-weight: 600; }
+  .bad { color: #b71c1c; font-weight: 600; text-decoration: line-through; }
+  .src { color: #6f42c1; font-style: italic; }
+  footer { text-align: center; color: #888; font-size: 12px; margin-top: 36px; }
+  @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } .col-head { border-right: none; border-bottom: 1px solid #e1e6ec; } .cell { border-right: none; } nav { column-count: 2; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Java / C# / Python / Go 命名规范最佳实践对比</h1>
+  <p>四种主流编程语言的命名规范速查, 涵盖标识符、文件、包/模块、类、函数、变量、常量等。</p>
+  <p>以各语言官方风格指南与社区惯例为准, 标注 <span class="ok">推荐</span> / <span class="bad">不推荐</span> 用法。</p>
+</header>
+
+<nav>
+  <a href="#overview">命名风格总览</a>
+  <a href="#files">文件命名</a>
+  <a href="#packages">包 / 模块</a>
+  <a href="#classes">类 / 接口</a>
+  <a href="#functions">函数 / 方法</a>
+  <a href="#variables">变量 / 字段</a>
+  <a href="#constants">常量 / 枚举</a>
+  <a href="#generics">泛型参数</a>
+  <a href="#properties">属性</a>
+  <a href="#async">异步方法</a>
+  <a href="#interfaces">接口命名</a>
+  <a href="#tests">测试命名</a>
+  <a href="#bool">布尔命名</a>
+  <a href="#acronyms">缩写处理</a>
+  <a href="#examples">综合示例</a>
+  <a href="#tools">Lint 工具</a>
+</nav>
+
+<!-- Overview -->
+<div class="section" id="overview">
+  <div class="section-title">命名风格总览 Overview</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="src">Google Java Style</span>
+<span class="src">Oracle Code Conventions</span>
+
+<span class="kw">PascalCase</span>  类、接口、注解
+<span class="kw">camelCase</span>   方法、字段、变量
+<span class="kw">UPPER_SNAKE</span> 常量
+<span class="kw">lowercase</span>   包名
+
+大括号: K&amp;R (开括号同行)
+缩进: 4 空格, 不用 Tab
+行宽: 100 (Google) / 80 (Oracle)
+编码: UTF-8
+import: static &gt; 本包 &gt; 三方 &gt; JDK</pre></div>
+    <div class="cell"><pre><span class="src">Microsoft .NET 命名规范</span>
+<span class="src">Framework Design Guidelines</span>
+
+<span class="kw">PascalCase</span>  类、接口、方法、属性、事件、命名空间
+<span class="kw">camelCase</span>   局部变量、参数
+<span class="kw">_camelCase</span>  私有字段
+<span class="kw">UPPER_SNAKE</span> 极少 (互操作)
+
+大括号: Allman (开括号新行)
+缩进: 4 空格
+行宽: 无硬限制, ≤120
+命名空间: &lt;Company&gt;.&lt;Product&gt;.&lt;Feature&gt;
+using: System &gt; 三方 &gt; 本项目</pre></div>
+    <div class="cell"><pre><span class="src">PEP 8</span>
+<span class="src">Google Python Style Guide</span>
+<span class="src">PEP 257 (docstring)</span>
+
+<span class="kw">PascalCase</span>  类
+<span class="kw">snake_case</span>  函数、变量、方法、模块
+<span class="kw">UPPER_SNAKE</span> 常量
+<span class="kw">__dunder__</span>  魔术方法
+
+大括号: 无, 缩进定块
+缩进: 4 空格, 禁止 Tab
+行宽: 79 (PEP 8) / 99 (Google)
+编码: UTF-8
+import: 标准库 &gt; 三方 &gt; 本地</pre></div>
+    <div class="cell"><pre><span class="src">Effective Go</span>
+<span class="src">Go Code Review Comments</span>
+<span class="src">gofmt / goimports 强制</span>
+
+<span class="kw">PascalCase</span>  导出 (公开)
+<span class="kw">camelCase</span>   未导出 (包内)
+<span class="kw">UPPER_SNAKE</span> 极少 (cgo)
+
+大括号: K&amp;R, 开括号 <span class="kw">必须</span>同行
+缩进: Tabs (强制, gofmt)
+行宽: 无限制
+import: 标准库 &gt; 三方 &gt; 本项目
+
+<span class="kw">关键原则</span>
+首字母大小写决定可见性</pre></div>
+  </div>
+</div>
+
+<!-- Files -->
+<div class="section" id="files">
+  <div class="section-title">文件命名 File Naming</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// PascalCase, 文件名 == 公共类名</span>
+<span class="ok">HelloWorld.java</span>
+<span class="ok">UserController.java</span>
+
+<span class="cmt">// 一个 public 类对应一个文件</span>
+<span class="cmt">// 测试</span>
+<span class="ok">UserServiceTest.java</span>
+
+<span class="cmt">// 资源文件 lowercase</span>
+application.yml
+application-prod.yml
+logback-spring.xml
+
+<span class="cmt">// 配置类</span>
+<span class="ok">DatabaseConfig.java</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// PascalCase</span>
+<span class="ok">UserController.cs</span>
+<span class="ok">Program.cs</span>
+<span class="ok">Startup.cs</span>
+
+<span class="cmt">// 文件名建议 == 主要类名</span>
+<span class="cmt">// 测试</span>
+<span class="ok">UserServiceTests.cs</span>
+
+<span class="cmt">// 约定</span>
+<span class="ok">appsettings.json</span>  <span class="cmt">// lowercase</span>
+<span class="ok">appsettings.Production.json</span>
+<span class="ok">Dockerfile</span>        <span class="cmt">// 大写</span>
+<span class="ok">.editorconfig</span>     <span class="cmt">// 团队规范</span>
+
+<span class="cmt">// 文件范围命名空间</span>
+<span class="kw">namespace</span> MyApp;</pre></div>
+    <div class="cell"><pre><span class="cmt"># snake_case, 全小写</span>
+<span class="ok">user_service.py</span>
+<span class="ok">user_controller.py</span>
+<span class="ok">__init__.py</span>      <span class="cmt"># 包标识</span>
+
+<span class="cmt"># 测试</span>
+<span class="ok">test_user_service.py</span>  <span class="cmt"># test_ 前缀</span>
+<span class="ok">user_service_test.py</span>  <span class="cmt"># 或 _test 后缀</span>
+
+<span class="cmt"># 约定</span>
+<span class="ok">conftest.py</span>      <span class="cmt"># pytest fixture</span>
+<span class="ok">setup.py</span>
+<span class="ok">pyproject.toml</span>
+
+<span class="cmt"># 避免</span>
+<span class="bad">UserService.py</span>  <span class="cmt"># 不用 PascalCase</span>
+<span class="bad">user-service.py</span> <span class="cmt"># 不用连字符</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// snake_case (惯用) 或全小写</span>
+<span class="ok">user_service.go</span>
+<span class="ok">user_controller.go</span>
+<span class="ok">main.go</span>
+
+<span class="ok">userservice.go</span>   <span class="cmt"># 可接受</span>
+
+<span class="cmt">// 测试 (_test.go 强制后缀)</span>
+<span class="ok">user_service_test.go</span>
+
+<span class="cmt">// 约定</span>
+<span class="ok">go.mod</span> / <span class="ok">go.sum</span>
+<span class="ok">Makefile</span>          <span class="cmt"># 大写</span>
+<span class="ok">.golangci.yml</span>
+
+<span class="cmt">// 特殊文件</span>
+<span class="ok">doc.go</span>            <span class="cmt"># 包文档</span>
+<span class="ok">wire.go</span>           <span class="cmt"># DI</span>
+<span class="ok">mock_user.go</span>      <span class="cmt"># mockgen</span></pre></div>
+  </div>
+</div>
+
+<!-- Packages -->
+<div class="section" id="packages">
+  <div class="section-title">包 / 模块 / 命名空间</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// 全小写, 反向域名</span>
+<span class="ok">package</span> com.example.user;
+<span class="ok">package</span> org.apache.commons.lang;
+
+<span class="cmt">// 规则: 全小写, 无下划线</span>
+<span class="ok">com.example.user.profile</span>
+<span class="bad">com.example.UserProfile</span>
+<span class="bad">com.example.user_profile</span>
+
+<span class="cmt">// 子包</span>
+com.example.user.api
+com.example.user.repository
+
+<span class="cmt">// 模块 (Java 9+)</span>
+module com.example.user { }
+
+<span class="cmt">// import</span>
+<span class="ok">import</span> com.example.user.UserService;
+<span class="ok">import static</span> java.util.Collections.emptyList;</pre></div>
+    <div class="cell"><pre><span class="cmt">// PascalCase</span>
+<span class="ok">namespace</span> MyApp.UserService;
+<span class="ok">namespace</span> Microsoft.AspNetCore.Mvc;
+<span class="ok">namespace</span> System.Collections.Generic;
+
+<span class="cmt">// 规则</span>
+&lt;Company&gt;.&lt;Product&gt;.&lt;Feature&gt;
+复数形式可接受 (Collections)
+
+<span class="ok">MyApp.UserService.Repositories</span>
+<span class="bad">myapp.userservice</span> <span class="cmt"># 全小写不推荐</span>
+
+<span class="cmt">// 文件范围命名空间 (.NET 6+)</span>
+<span class="ok">namespace</span> MyApp.UserService;
+
+<span class="cmt">// using 别名</span>
+<span class="ok">using</span> Date = System.DateTime;
+<span class="ok">using static</span> System.Math;
+
+<span class="cmt">// 全局 using</span>
+<span class="ok">global using</span> System.IO;</pre></div>
+    <div class="cell"><pre><span class="cmt"># snake_case, 全小写</span>
+<span class="ok">import</span> user_service
+<span class="ok">from</span> user_service <span class="ok">import</span> UserService
+
+<span class="cmt"># 规则: 简短, 避免与标准库冲突</span>
+<span class="ok">user_service</span>      <span class="cmt"># 推荐</span>
+<span class="ok">httpclient</span>        <span class="cmt"># 推荐</span>
+<span class="bad">UserService</span>       <span class="cmt"># 避免大写</span>
+<span class="bad">user-service</span>      <span class="cmt"># 不能有连字符</span>
+
+<span class="cmt"># 包目录</span>
+my_package/
+  __init__.py
+  models/
+    __init__.py
+    user.py
+
+<span class="cmt"># __init__.py 暴露 API</span>
+<span class="ok">from</span> .user <span class="ok">import</span> User
+
+<span class="cmt"># 别名</span>
+<span class="ok">import</span> numpy <span class="ok">as</span> np</pre></div>
+    <div class="cell"><pre><span class="cmt">// 全小写, 单词</span>
+<span class="ok">package</span> user
+<span class="ok">package</span> httputil
+<span class="ok">package</span> strconv
+
+<span class="cmt">// 规则: 全小写, 无下划线</span>
+<span class="kw">与目录名一致</span>
+<span class="ok">package</span> user
+<span class="ok">package</span> userapi
+<span class="bad">package</span> user_service <span class="cmt"># 不推荐</span>
+<span class="bad">package</span> UserService <span class="cmt"># 禁止</span>
+
+<span class="cmt">// 导入路径</span>
+<span class="ok">import</span> (
+    <span class="str">"fmt"</span>
+    <span class="str">"net/http"</span>
+
+    <span class="str">"github.com/gin-gonic/gin"</span>
+
+    <span class="str">"myapp/internal/user"</span>
+)
+
+<span class="cmt">// 别名 (避免冲突)</span>
+<span class="ok">import</span> stdctx <span class="str">"context"</span>
+
+<span class="cmt">// 包文档</span>
+<span class="cmt">// Package user provides user management.</span>
+<span class="kw">package</span> user</pre></div>
+  </div>
+</div>
+
+<!-- Classes -->
+<div class="section" id="classes">
+  <div class="section-title">类 / 接口 / 抽象类</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// 类 PascalCase</span>
+<span class="ok">class</span> UserService { }
+<span class="ok">class</span> ArrayList { }
+
+<span class="cmt">// 接口: 不加 I 前缀</span>
+<span class="ok">interface</span> Comparable { }
+<span class="ok">interface</span> Repository { }
+
+<span class="cmt">// 实现类可加后缀</span>
+<span class="ok">class</span> UserRepositoryImpl
+    <span class="kw">implements</span> Repository { }
+
+<span class="cmt">// 抽象类</span>
+<span class="ok">abstract class</span> AbstractShape { }
+<span class="ok">abstract class</span> BaseController { }
+
+<span class="cmt">// 异常类</span>
+<span class="ok">class</span> UserNotFoundException
+    <span class="kw">extends</span> RuntimeException { }
+
+<span class="cmt">// 注解类型</span>
+<span class="ok">@interface</span> Valid { }
+
+<span class="cmt">// 枚举</span>
+<span class="ok">enum</span> HttpStatus { OK, NOT_FOUND }
+
+<span class="cmt">// record</span>
+<span class="ok">record</span> Point(<span class="kw">int</span> x, <span class="kw">int</span> y) { }</pre></div>
+    <div class="cell"><pre><span class="cmt">// 类 PascalCase</span>
+<span class="ok">class</span> UserService { }
+
+<span class="cmt">// 接口: 加 I 前缀 (微软约定)</span>
+<span class="ok">interface</span> IDisposable { }
+<span class="ok">interface</span> IEnumerable&lt;T&gt; { }
+<span class="ok">interface</span> IUserRepository { }
+
+<span class="cmt">// 实现类不加后缀</span>
+<span class="ok">class</span> UserRepository : IUserRepository { }
+
+<span class="cmt">// 抽象类</span>
+<span class="ok">abstract class</span> Shape { }
+<span class="ok">abstract class</span> ControllerBase { }
+
+<span class="cmt">// 异常类 (Exception 后缀)</span>
+<span class="ok">class</span> UserNotFoundException
+    : Exception { }
+
+<span class="cmt">// 特性 (Attribute 后缀)</span>
+<span class="ok">class</span> ValidateAttribute
+    : Attribute { }
+
+<span class="cmt">// 委托</span>
+<span class="ok">delegate void</span> ClickHandler();
+
+<span class="cmt">// record / struct</span>
+<span class="ok">record</span> Point(<span class="kw">int</span> X, <span class="kw">int</span> Y);
+<span class="ok">struct</span> Color { }</pre></div>
+    <div class="cell"><pre><span class="cmt"># 类 PascalCase</span>
+<span class="ok">class</span> UserService: ...
+<span class="ok">class</span> ArrayList: ...
+
+<span class="cmt"># 异常类 (Error 后缀)</span>
+<span class="ok">class</span> UserNotFoundError(Exception): ...
+<span class="ok">class</span> ValidationError(Exception): ...
+
+<span class="cmt"># 抽象基类</span>
+<span class="kw">from</span> abc <span class="kw">import</span> ABC
+
+<span class="ok">class</span> Shape(ABC):
+    @abstractmethod
+    <span class="kw">def</span> area(self): ...
+
+<span class="ok">class</span> ControllerBase: ...
+
+<span class="cmt"># Mixin 类</span>
+<span class="ok">class</span> LogMixin: ...
+
+<span class="ok">class</span> UserService(LogMixin, BaseRepo):
+    ...
+
+<span class="cmt"># dataclass</span>
+<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass
+
+<span class="ok">@dataclass</span>
+<span class="ok">class</span> Point:
+    x: <span class="kw">int</span>
+    y: <span class="kw">int</span>
+
+<span class="cmt"># TypedDict</span>
+<span class="ok">class</span> UserDict(TypedDict):
+    name: <span class="kw">str</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// struct 名 PascalCase</span>
+<span class="ok">type</span> UserService <span class="kw">struct</span> { }
+<span class="ok">type</span> Server <span class="kw">struct</span> { }
+
+<span class="cmt">// 接口: 不加 I 前缀</span>
+<span class="cmt">// 单方法接口以 -er 结尾</span>
+<span class="ok">type</span> Reader <span class="kw">interface</span> {
+    Read() ([]byte, error)
+}
+
+<span class="ok">type</span> Closer <span class="kw">interface</span> {
+    Close() error
+}
+
+<span class="ok">type</span> Stringer <span class="kw">interface</span> {
+    String() <span class="kw">string</span>
+}
+
+<span class="cmt">// 多方法接口: 描述功能</span>
+<span class="ok">type</span> UserRepository <span class="kw">interface</span> {
+    Find(id <span class="kw">int64</span>) (*User, error)
+    Save(u *User) error
+}
+
+<span class="cmt">// 错误类型</span>
+<span class="ok">type</span> UserNotFoundError <span class="kw">struct</span> {
+    ID <span class="kw">int64</span>
+}
+<span class="kw">func</span> (e *UserNotFoundError) Error() <span class="kw">string</span> {
+    <span class="kw">return</span> fmt.Sprintf(<span class="str">"user %d not found"</span>, e.ID)
+}
+
+<span class="cmt">// 类型别名</span>
+<span class="ok">type</span> ID = <span class="kw">int64</span></pre></div>
+  </div>
+</div>
+
+<!-- Functions -->
+<div class="section" id="functions">
+  <div class="section-title">函数 / 方法命名</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// camelCase</span>
+<span class="ok">void</span> createUser() { }
+<span class="ok">User</span> findUser(<span class="kw">long</span> id) { }
+<span class="ok">boolean</span> isValid() { }
+
+<span class="cmt">// 动词开头</span>
+get, set, is, has, can
+find, create, update, delete
+
+<span class="cmt">// Getter/Setter 约定</span>
+<span class="ok">String</span> getName() { }       <span class="cmt">// getXxx</span>
+<span class="ok">void</span> setName(String n) { }  <span class="cmt">// setXxx</span>
+<span class="ok">boolean</span> isActive() { }     <span class="cmt">// isXxx</span>
+
+<span class="cmt">// 工厂方法</span>
+<span class="ok">static</span> User of(...)
+<span class="ok">static</span> User from(...)
+<span class="ok">static</span> User valueOf(...)
+
+<span class="cmt">// 避免缩写</span>
+<span class="ok">calculateTotal()</span>
+<span class="bad">calcTotal()</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// PascalCase</span>
+<span class="ok">void</span> CreateUser() { }
+<span class="ok">User</span> FindUser(<span class="kw">long</span> id) { }
+<span class="ok">bool</span> IsValid() { }
+
+<span class="cmt">// 动词开头</span>
+Get, Set, Is, Has, Can
+Find, Create, Update, Delete
+
+<span class="cmt">// 属性访问不用 Get 前缀</span>
+<span class="kw">public string</span> Name { <span class="kw">get</span>; <span class="kw">set</span>; }
+<span class="bad">public string</span> GetName() { }  <span class="cmt">// 用属性</span>
+
+<span class="cmt">// 异步方法 Async 后缀</span>
+<span class="ok">async Task</span>&lt;User&gt; FindUserAsync(<span class="kw">long</span> id)
+<span class="ok">async Task</span> SaveAsync(User u)
+
+<span class="cmt">// 事件处理</span>
+<span class="ok">void</span> OnClicked(...)
+<span class="ok">Task</span> OnMessageReceived(...)
+
+<span class="cmt">// 工厂方法</span>
+<span class="ok">static</span> User FromDto(UserDto dto)
+<span class="ok">static</span> User Create(...)</pre></div>
+    <div class="cell"><pre><span class="cmt"># snake_case</span>
+<span class="ok">def</span> create_user(): ...
+<span class="ok">def</span> find_user(uid): ...
+<span class="ok">def</span> is_valid(): ...
+
+<span class="cmt"># 动词开头</span>
+get, set, is, has, can
+find, create, update, delete
+
+<span class="cmt"># 私有方法 _ 前缀</span>
+<span class="ok">def</span> _validate_input(): ...
+<span class="ok">def</span> __internal_helper(): ...
+
+<span class="cmt"># 魔术方法</span>
+<span class="ok">def</span> __init__(self): ...
+<span class="ok">def</span> __str__(self): ...
+<span class="ok">def</span> __len__(self): ...
+<span class="ok">def</span> __eq__(self, other): ...
+
+<span class="cmt"># 异步</span>
+<span class="ok">async def</span> fetch_user(uid): ...
+
+<span class="cmt"># 装饰器</span>
+<span class="ok">@property</span>
+<span class="ok">def</span> full_name(self): ...
+
+<span class="ok">@staticmethod</span>
+<span class="ok">def</span> from_dict(d): ...
+
+<span class="ok">@classmethod</span>
+<span class="ok">def</span> create(cls): ...</pre></div>
+    <div class="cell"><pre><span class="cmt">// PascalCase (导出) / camelCase (私有)</span>
+<span class="ok">func</span> CreateUser() { }       <span class="cmt">// 导出</span>
+<span class="ok">func</span> createUser() { }       <span class="cmt">// 未导出</span>
+<span class="ok">func</span> FindUser(id <span class="kw">int64</span>) (*User, error) { }
+
+<span class="cmt">// 无动词约定, 简洁</span>
+<span class="ok">func</span> (s *Server) Start() { }
+<span class="ok">func</span> (u *User) Save() error { }
+
+<span class="cmt">// Getter 不加 Get 前缀</span>
+<span class="ok">func</span> (u *User) Name() <span class="kw">string</span> { }   <span class="cmt">// ✓</span>
+<span class="bad">func</span> (u *User) GetName() <span class="kw">string</span> { } <span class="cmt">// ✗</span>
+
+<span class="cmt">// Setter 加 Set 前缀</span>
+<span class="ok">func</span> (u *User) SetName(n <span class="kw">string</span>) { }
+
+<span class="cmt">// 布尔方法 Is/Has/Can</span>
+<span class="ok">func</span> (u *User) IsActive() <span class="kw">bool</span> { }
+
+<span class="cmt">// 工厂函数 New 前缀</span>
+<span class="ok">func</span> NewUser(name <span class="kw">string</span>) *User { }
+<span class="ok">func</span> NewServer(cfg Config) *Server { }</pre></div>
+  </div>
+</div>
+
+<!-- Variables -->
+<div class="section" id="variables">
+  <div class="section-title">变量 / 字段命名</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// camelCase</span>
+<span class="ok">int</span> userId = <span class="num">1</span>;
+<span class="ok">String</span> userName = <span class="str">"Bob"</span>;
+<span class="ok">List</span>&lt;User&gt; activeUsers = ...;
+<span class="ok">boolean</span> isValid = <span class="kw">true</span>;
+
+<span class="cmt">// 成员字段</span>
+<span class="kw">private</span> <span class="ok">String</span> name;
+<span class="kw">private int</span> age;
+
+<span class="cmt">// 常用前缀 (非强制)</span>
+<span class="ok">private int</span> mAge;        <span class="cmt">// m (Android)</span>
+<span class="ok">private static final</span> Logger LOGGER;
+
+<span class="cmt">// 局部变量</span>
+<span class="ok">int</span> i, j, k;  <span class="cmt">// 循环计数</span>
+
+<span class="cmt">// 参数</span>
+<span class="ok">void</span> save(<span class="ok">User</span> user,
+         <span class="ok">Connection</span> conn)
+
+<span class="cmt">// 避免单字母 (除循环)</span>
+<span class="bad">int</span> a = getUserCount();
+<span class="ok">int</span> count = getUserCount();</pre></div>
+    <div class="cell"><pre><span class="cmt">// 局部变量 camelCase</span>
+<span class="ok">int</span> userId = <span class="num">1</span>;
+<span class="ok">string</span> userName = <span class="str">"Bob"</span>;
+<span class="ok">List</span>&lt;User&gt; activeUsers = ...;
+<span class="ok">bool</span> isValid = <span class="kw">true</span>;
+
+<span class="cmt">// 私有字段 _camelCase</span>
+<span class="kw">private</span> <span class="ok">string</span> _name;
+<span class="kw">private int</span> _age;
+<span class="kw">private readonly</span> <span class="ok">ILogger</span> _logger;
+
+<span class="cmt">// 或 m_ 前缀 (旧式, 不推荐)</span>
+<span class="bad">private int</span> m_age;
+
+<span class="cmt">// 公开字段 (用属性替代)</span>
+<span class="ok">public string</span> Name { get; set; }
+<span class="bad">public string</span> name;  <span class="cmt">// 用属性</span>
+
+<span class="cmt">// var 关键字</span>
+<span class="ok">var</span> user = <span class="kw">new</span> User();
+<span class="ok">var</span> list = <span class="kw">new</span> List&lt;<span class="kw">int</span>&gt;();
+
+<span class="cmt">// 元组解构</span>
+<span class="ok">var</span> (name, age) = GetUser();</pre></div>
+    <div class="cell"><pre><span class="cmt"># snake_case</span>
+<span class="ok">user_id</span> = <span class="num">1</span>
+<span class="ok">user_name</span> = <span class="str">"Bob"</span>
+<span class="ok">active_users</span> = [...]
+<span class="ok">is_valid</span> = <span class="kw">True</span>
+
+<span class="cmt"># 实例属性</span>
+<span class="kw">class</span> User:
+    <span class="kw">def</span> __init__(self):
+        self.name = <span class="str">""</span>
+        self.age = <span class="num">0</span>
+        self._cache = {}      <span class="cmt"># protected</span>
+        self.__secret = ...   <span class="cmt"># private 改写</span>
+
+<span class="cmt"># 私有 _ 前缀</span>
+<span class="ok">_internal_value</span> = <span class="num">1</span>
+
+<span class="cmt"># 名称改写 __</span>
+<span class="ok">__private_value</span> = <span class="num">1</span>
+
+<span class="cmt"># 下划线: 不使用的变量</span>
+<span class="ok">_</span> = compute()
+<span class="ok">_, value</span> = parse()
+
+<span class="cmt"># 类型提示</span>
+<span class="ok">count</span>: <span class="kw">int</span> = <span class="num">0</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// PascalCase (导出) / camelCase (私有)</span>
+<span class="ok">var</span> UserID = <span class="num">1</span>           <span class="cmt">// 包级导出</span>
+<span class="ok">var</span> DefaultTimeout = <span class="num">30</span> * time.Second
+
+<span class="ok">userID</span> := <span class="num">1</span>              <span class="cmt">// 局部 camelCase</span>
+<span class="ok">userName</span> := <span class="str">"Bob"</span>
+<span class="ok">isValid</span> := <span class="kw">true</span>
+
+<span class="cmt">// struct 字段</span>
+<span class="kw">type</span> User <span class="kw">struct</span> {
+    Name   <span class="kw">string</span>  <span class="cmt">// 导出</span>
+    Age    <span class="kw">int</span>
+    active <span class="kw">bool</span>    <span class="cmt">// 未导出</span>
+}
+
+<span class="cmt">// 缩写保持全大写或全小写</span>
+<span class="ok">userID</span>      <span class="cmt">// 局部</span>
+<span class="ok">UserID</span>      <span class="cmt">// 导出</span>
+<span class="bad">userId</span>      <span class="cmt">// 不一致</span>
+
+<span class="cmt">// 接收者名 1-2 字母</span>
+<span class="ok">func</span> (u *User) Save() { }
+<span class="bad">func</span> (user *User) Save() { }  <span class="cmt">// 太长</span></pre></div>
+  </div>
+</div>
+
+<!-- Constants -->
+<div class="section" id="constants">
+  <div class="section-title">常量 / 枚举 Constant / Enum</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// UPPER_SNAKE_CASE</span>
+<span class="ok">static final</span> <span class="kw">int</span> MAX_CONNECTIONS = <span class="num">100</span>;
+<span class="ok">static final</span> <span class="kw">double</span> PI = <span class="num">3.14159</span>;
+<span class="ok">static final</span> <span class="kw">String</span> DEFAULT_CHARSET = <span class="str">"UTF-8"</span>;
+
+<span class="cmt">// 枚举值 UPPER_SNAKE_CASE</span>
+<span class="ok">enum</span> HttpStatus {
+    OK,
+    BAD_REQUEST,
+    NOT_FOUND,
+    INTERNAL_SERVER_ERROR
+}
+
+<span class="ok">enum</span> Color { RED, GREEN, BLUE }
+
+<span class="cmt">// 局部常量也大写</span>
+<span class="ok">final</span> <span class="kw">int</span> RETRY_COUNT = <span class="num">3</span>;
+
+<span class="cmt">// 接口常量 (默认 public static final)</span>
+<span class="kw">interface</span> Constants {
+    <span class="kw">int</span> MAX_SIZE = <span class="num">1024</span>;
+}</pre></div>
+    <div class="cell"><pre><span class="cmt">// PascalCase (推荐)</span>
+<span class="ok">public const</span> <span class="kw">int</span> MaxConnections = <span class="num">100</span>;
+<span class="ok">public const</span> <span class="kw">double</span> Pi = <span class="num">3.14159</span>;
+<span class="ok">public static readonly</span> <span class="kw">string</span> DefaultCharset =
+    <span class="str">"UTF-8"</span>;
+
+<span class="cmt">// 枚举 PascalCase</span>
+<span class="ok">enum</span> HttpStatus {
+    Ok,
+    BadRequest,
+    NotFound,
+    InternalServerError
+}
+
+<span class="ok">enum</span> Color { Red, Green, Blue }
+
+<span class="cmt">// 局部常量</span>
+<span class="ok">const</span> <span class="kw">int</span> RetryCount = <span class="num">3</span>;
+
+<span class="cmt">// 互操作常量可 UPPER_SNAKE</span>
+<span class="kw">public const</span> <span class="kw">int</span> ERROR_SUCCESS = <span class="num">0</span>;
+
+<span class="cmt">// 静态类常量</span>
+<span class="kw">public static class</span> Constants {
+    <span class="kw">public const</span> <span class="kw">int</span> MaxSize = <span class="num">1024</span>;
+}</pre></div>
+    <div class="cell"><pre><span class="cmt"># UPPER_SNAKE_CASE</span>
+<span class="ok">MAX_CONNECTIONS</span> = <span class="num">100</span>
+<span class="ok">PI</span> = <span class="num">3.14159</span>
+<span class="ok">DEFAULT_CHARSET</span> = <span class="str">"UTF-8"</span>
+
+<span class="cmt"># 模块级常量</span>
+<span class="ok">DEFAULT_TIMEOUT</span> = <span class="num">30</span>
+<span class="ok">MAX_RETRIES</span> = <span class="num">3</span>
+
+<span class="cmt"># Enum 值 UPPER 或 Pascal</span>
+<span class="kw">from</span> enum <span class="kw">import</span> Enum
+
+<span class="ok">class</span> HttpStatus(Enum):
+    OK = <span class="num">200</span>
+    BAD_REQUEST = <span class="num">400</span>
+    NOT_FOUND = <span class="num">404</span>
+    INTERNAL_SERVER_ERROR = <span class="num">500</span>
+
+<span class="ok">class</span> Color(IntEnum):
+    RED = <span class="num">1</span>
+    GREEN = <span class="num">2</span>
+    BLUE = <span class="num">3</span>
+
+<span class="cmt"># auto()</span>
+<span class="ok">class</span> Status(Enum):
+    PENDING = auto()
+    DONE = auto()
+
+<span class="cmt"># Final 类型提示 (PEP 591)</span>
+<span class="kw">from</span> typing <span class="kw">import</span> Final
+<span class="ok">MAX_SIZE</span>: Final[<span class="kw">int</span>] = <span class="num">1024</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// PascalCase (导出) / camelCase (私有)</span>
+<span class="cmt">// Go 无强制大写约定</span>
+
+<span class="ok">const</span> MaxConnections = <span class="num">100</span>       <span class="cmt">// 导出</span>
+<span class="ok">const</span> Pi = <span class="num">3.14159</span>
+<span class="ok">const</span> DefaultCharset = <span class="str">"UTF-8"</span>
+<span class="ok">const</span> defaultTimeout = <span class="num">30</span>      <span class="cmt">// 私有</span>
+
+<span class="cmt">// 枚举 (iota)</span>
+<span class="ok">type</span> HttpStatus <span class="kw">int</span>
+
+<span class="ok">const</span> (
+    StatusOK HttpStatus = <span class="kw">iota</span>
+    StatusBadRequest
+    StatusNotFound
+    StatusInternalServerError
+)
+
+<span class="cmt">// 枚举值 PascalCase</span>
+<span class="ok">type</span> Color <span class="kw">int</span>
+<span class="ok">const</span> (
+    ColorRed Color = <span class="kw">iota</span>
+    ColorGreen
+    ColorBlue
+)
+
+<span class="cmt">// iota 位运算</span>
+<span class="ok">const</span> (
+    ReadPermission = <span class="num">1</span> &lt;&lt; <span class="kw">iota</span>
+    WritePermission
+    ExecutePermission
+)
+
+<span class="cmt">// 多常量分组</span>
+<span class="ok">const</span> (
+    DefaultPort     = <span class="num">8080</span>
+    DefaultTimeout  = <span class="num">30</span> * time.Second
+)</pre></div>
+  </div>
+</div>
+
+<!-- Generics -->
+<div class="section" id="generics">
+  <div class="section-title">泛型类型参数 Generic Type Params</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// 单字母大写</span>
+<span class="ok">class</span> Box&lt;T&gt; { }
+<span class="ok">class</span> Pair&lt;K, V&gt; { }
+<span class="ok">class</span> Repository&lt;T&gt; { }
+
+<span class="cmt">// 多字母描述性 (可接受)</span>
+<span class="ok">class</span> Map&lt;Key, Value&gt; { }
+<span class="ok">class</span> Converter&lt;Input, Output&gt; { }
+
+<span class="cmt">// 常见约定</span>
+E  <span class="cmt">// Element (集合)</span>
+K  <span class="cmt">// Key</span>
+V  <span class="cmt">// Value</span>
+T  <span class="cmt">// Type</span>
+N  <span class="cmt">// Number</span>
+R  <span class="cmt">// Result/Return</span>
+S, U  <span class="cmt">// 2nd, 3rd types</span>
+
+<span class="cmt">// 方法泛型</span>
+&lt;T&gt; List&lt;T&gt; emptyList() { }
+&lt;T, R&gt; R transform(T input) { }
+
+<span class="cmt">// 通配符</span>
+List&lt;? <span class="kw">extends</span> Number&gt;   <span class="cmt">// 上界</span>
+List&lt;? <span class="kw">super</span> Integer&gt;     <span class="cmt">// 下界</span>
+List&lt;?&gt;                     <span class="cmt">// 无界</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// T 前缀 (旧式) 或 单字母</span>
+<span class="ok">class</span> Box&lt;T&gt; { }
+<span class="ok">class</span> Pair&lt;TKey, TValue&gt; { }  <span class="cmt">// T 前缀</span>
+<span class="ok">class</span> Repository&lt;T&gt; { }
+
+<span class="cmt">// 描述性名称</span>
+<span class="ok">class</span> Repository&lt;TEntity&gt; { }
+<span class="ok">class</span> Converter&lt;TInput, TOutput&gt; { }
+
+<span class="cmt">// 约束</span>
+<span class="ok">where</span> T : <span class="kw">class</span>          <span class="cmt">// 引用类型</span>
+<span class="ok">where</span> T : <span class="kw">struct</span>         <span class="cmt">// 值类型</span>
+<span class="ok">where</span> T : <span class="kw">new</span>()           <span class="cmt">// 无参构造</span>
+<span class="ok">where</span> T : IDisposable
+<span class="ok">where</span> T : IComparable&lt;T&gt;
+
+<span class="cmt">// 常见约定</span>
+T      <span class="cmt">// Type</span>
+TKey   <span class="cmt">// Key (T 前缀)</span>
+TValue <span class="cmt">// Value</span>
+TEntity
+
+<span class="cmt">// 方法泛型</span>
+TResult Transform&lt;TInput, TResult&gt;(
+    TInput input)
+
+<span class="cmt">// 协变/逆变</span>
+<span class="ok">interface</span> IEnumerable&lt;out T&gt; { }
+<span class="ok">interface</span> IComparer&lt;in T&gt; { }</pre></div>
+    <div class="cell"><pre><span class="cmt"># TypeVar 习惯大写</span>
+<span class="kw">from</span> typing <span class="kw">import</span> TypeVar, Generic
+
+<span class="ok">T</span> = TypeVar(<span class="str">"T"</span>)
+<span class="ok">K</span> = TypeVar(<span class="str">"K"</span>)
+<span class="ok">V</span> = TypeVar(<span class="str">"V"</span>)
+
+<span class="ok">class</span> Box(Generic[T]):
+    ...
+
+<span class="ok">class</span> Pair(Generic[K, V]):
+    ...
+
+<span class="cmt"># 描述性名称</span>
+<span class="ok">EntityType</span> = TypeVar(<span class="str">"EntityType"</span>)
+<span class="ok">InputType</span> = TypeVar(<span class="str">"InputType"</span>)
+<span class="ok">OutputType</span> = TypeVar(<span class="str">"OutputType"</span>)
+
+<span class="ok">class</span> Repository(Generic[EntityType]):
+    ...
+
+<span class="cmt"># 约束 (bound)</span>
+<span class="ok">T</span> = TypeVar(<span class="str">"T"</span>, bound=Comparable)
+<span class="ok">NumberT</span> = TypeVar(
+    <span class="str">"NumberT"</span>,
+    <span class="kw">int</span>, <span class="kw">float</span>, complex
+)
+
+<span class="cmt"># ParamSpec (3.10+)</span>
+<span class="kw">from</span> typing <span class="kw">import</span> ParamSpec
+<span class="ok">P</span> = ParamSpec(<span class="str">"P"</span>)
+<span class="ok">R</span> = TypeVar(<span class="str">"R"</span>)
+
+<span class="kw">def</span> deco(f: Callable[P, R]) -&gt; Callable[P, R]:
+    ...</pre></div>
+    <div class="cell"><pre><span class="cmt">// 单大写字母</span>
+<span class="ok">type</span> Box[T <span class="kw">any</span>] <span class="kw">struct</span> { }
+<span class="ok">type</span> Pair[K <span class="kw">any</span>, V <span class="kw">any</span>] <span class="kw">struct</span> { }
+<span class="ok">type</span> Repository[T <span class="kw">any</span>] <span class="kw">interface</span> { }
+
+<span class="cmt">// 约束</span>
+<span class="ok">type</span> Number <span class="kw">interface</span> {
+    ~<span class="kw">int</span> | ~<span class="kw">float64</span> | ~<span class="kw">int64</span>
+}
+
+<span class="ok">func</span> Sum[T Number](nums []T) T { }
+
+<span class="cmt">// comparable 约束</span>
+<span class="ok">func</span> Max[T cmp.Ordered](a, b T) T { }
+
+<span class="cmt">// any = interface{} (1.18+)</span>
+<span class="ok">func</span> First[T <span class="kw">any</span>](s []T) T { }
+
+<span class="cmt">// 常见约定</span>
+T    <span class="cmt">// Type</span>
+K, V <span class="cmt">// Key, Value</span>
+E    <span class="cmt">// Element</span>
+
+<span class="cmt">// 多类型参数</span>
+<span class="ok">func</span> Map[T, U <span class="kw">any</span>](
+    in []T, fn <span class="kw">func</span>(T) U,
+) []U { }
+
+<span class="cmt">// 约束接口名 -er 后缀</span>
+<span class="ok">type</span> Stringer <span class="kw">interface</span> {
+    String() <span class="kw">string</span>
+}
+
+<span class="cmt">// comparable 内置</span>
+<span class="ok">func</span> Contains[T comparable](
+    s []T, v T,
+) <span class="kw">bool</span> { }</pre></div>
+  </div>
+</div>
+
+<!-- Properties -->
+<div class="section" id="properties">
+  <div class="section-title">属性 / Getter 命名</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// Java 无属性, 用方法</span>
+<span class="cmt">// Getter: getXxx / isXxx</span>
+<span class="ok">public String</span> getName() { }
+<span class="ok">public int</span> getAge() { }
+<span class="ok">public boolean</span> isActive() { }
+<span class="ok">public boolean</span> hasPermission() { }
+
+<span class="cmt">// Setter: setXxx</span>
+<span class="ok">public void</span> setName(String n) { }
+<span class="ok">public void</span> setAge(<span class="kw">int</span> a) { }
+
+<span class="cmt">// 字段 camelCase</span>
+<span class="kw">private</span> String name;
+<span class="kw">private int</span> age;
+
+<span class="cmt">// Lombok 自动生成</span>
+@Getter @Setter
+<span class="kw">class</span> User {
+    <span class="kw">private</span> String name;
+    <span class="kw">private int</span> age;
+}
+
+<span class="cmt">// record 自动生成 accessor</span>
+<span class="ok">record</span> User(String name, <span class="kw">int</span> age) { }
+u.name()  <span class="cmt">// 无 get 前缀</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// 属性 PascalCase</span>
+<span class="ok">public string</span> Name { get; set; }
+<span class="ok">public int</span> Age { get; set; }
+<span class="ok">public bool</span> IsActive { get; set; }
+
+<span class="cmt">// 自动属性</span>
+<span class="ok">public string</span> Name { get; set; }
+
+<span class="cmt">// 只读</span>
+<span class="ok">public int</span> Count { get; }
+<span class="ok">public int</span> Count =&gt; _items.Count;
+
+<span class="cmt">// init-only (C# 9+)</span>
+<span class="ok">public string</span> Name { get; init; }
+
+<span class="cmt">// required (C# 11+)</span>
+<span class="ok">public required string</span> Name { get; set; }
+
+<span class="cmt">// 私有字段 _camelCase</span>
+<span class="kw">private</span> <span class="ok">string</span> _name;
+<span class="ok">public string</span> Name {
+    get =&gt; _name;
+    set =&gt; _name = value;
+}
+
+<span class="cmt">// 计算属性</span>
+<span class="ok">public bool</span> IsAdult =&gt; Age &gt;= <span class="num">18</span>;
+<span class="ok">public string</span> FullName =&gt; $"{First} {Last}";
+
+<span class="cmt">// 事件 PascalCase</span>
+<span class="ok">public event</span> EventHandler Clicked;</pre></div>
+    <div class="cell"><pre><span class="cmt"># 属性 snake_case + @property</span>
+<span class="kw">class</span> User:
+    <span class="kw">def</span> __init__(self):
+        self._name = <span class="str">""</span>
+        self._age = <span class="num">0</span>
+
+    @property
+    <span class="kw">def</span> name(self) -&gt; <span class="kw">str</span>:
+        <span class="kw">return</span> self._name
+
+    @name.setter
+    <span class="kw">def</span> name(self, value: <span class="kw">str</span>):
+        self._name = value
+
+    @property
+    <span class="kw">def</span> is_adult(self) -&gt; <span class="kw">bool</span>:
+        <span class="kw">return</span> self._age &gt;= <span class="num">18</span>
+
+    @property
+    <span class="kw">def</span> full_name(self) -&gt; <span class="kw">str</span>:
+        <span class="kw">return</span> <span class="str">f"{self._first} {self._last}"</span>
+
+<span class="cmt"># 只读属性 (无 setter)</span>
+    @property
+    <span class="kw">def</span> count(self):
+        <span class="kw">return</span> len(self._items)
+
+<span class="cmt"># cached_property</span>
+<span class="kw">from</span> functools <span class="kw">import</span> cached_property
+
+<span class="ok">@cached_property</span>
+<span class="kw">def</span> expensive(self):
+    <span class="kw">return</span> compute()
+
+<span class="cmt"># dataclass 字段即属性</span>
+<span class="ok">@dataclass</span>
+<span class="kw">class</span> User:
+    name: <span class="kw">str</span>
+    age: <span class="kw">int</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// Go 无属性语法</span>
+<span class="cmt">// 字段直接访问, PascalCase (导出)</span>
+
+<span class="kw">type</span> User <span class="kw">struct</span> {
+    Name   <span class="kw">string</span>  <span class="cmt">// 公开</span>
+    Age    <span class="kw">int</span>
+    active <span class="kw">bool</span>    <span class="cmt">// 私有</span>
+}
+
+u := User{Name: <span class="str">"Bob"</span>, Age: <span class="num">20</span>}
+fmt.Println(u.Name)
+
+<span class="cmt">// Getter: 无 Get 前缀</span>
+<span class="ok">func</span> (u *User) Name() <span class="kw">string</span> {
+    <span class="kw">return</span> u.name
+}
+<span class="bad">func</span> (u *User) GetName() <span class="kw">string</span> { } <span class="cmt">// ✗</span>
+
+<span class="cmt">// Setter: Set 前缀</span>
+<span class="ok">func</span> (u *User) SetName(n <span class="kw">string</span>) {
+    u.name = n
+}
+
+<span class="cmt">// 布尔 Getter: Is/Has</span>
+<span class="ok">func</span> (u *User) IsActive() <span class="kw">bool</span> {
+    <span class="kw">return</span> u.active
+}
+
+<span class="cmt">// 计算属性用方法</span>
+<span class="ok">func</span> (u *User) FullName() <span class="kw">string</span> {
+    <span class="kw">return</span> u.first + <span class="str">" "</span> + u.last
+}</pre></div>
+  </div>
+</div>
+
+<!-- Async -->
+<div class="section" id="async">
+  <div class="section-title">异步方法 Async Method</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// CompletableFuture / Virtual Thread</span>
+<span class="cmt">// 无强制 Async 后缀约定</span>
+
+CompletableFuture&lt;User&gt; findUserAsync(<span class="kw">long</span> id) {
+    <span class="kw">return</span> CompletableFuture.supplyAsync(
+        () -&gt; repo.find(id)
+    );
+}
+
+<span class="cmt">// 或返回 CompletionStage</span>
+CompletionStage&lt;List&lt;User&gt;&gt; listUsers() { }
+
+<span class="cmt">// Reactive (WebFlux)</span>
+Mono&lt;User&gt; findUser(<span class="kw">long</span> id) { }
+Flux&lt;User&gt; findAll() { }
+
+<span class="cmt">// Virtual Thread (Java 21+)</span>
+Thread.startVirtualThread(() -&gt; {
+    process();
+});
+
+Future&lt;User&gt; future = executor.submit(() -&gt; {
+    <span class="kw">return</span> repo.find(id);
+});
+
+<span class="cmt">// 命名</span>
+findUserAsync()           <span class="cmt">// 可选 Async 后缀</span>
+findUser()                <span class="cmt">// 也可不加</span>
+fetchUser()               <span class="cmt">// 动词 fetch</span>
+
+<span class="cmt">// 注意</span>
+<span class="cmt">// Java 不强制 Async 后缀</span>
+<span class="cmt">// 但需文档说明返回类型</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// 强制 Async 后缀 (.NET 约定)</span>
+<span class="ok">async Task</span>&lt;User&gt; FindUserAsync(<span class="kw">long</span> id)
+<span class="ok">async Task</span> SaveAsync(User u)
+<span class="ok">async Task</span>&lt;List&lt;User&gt;&gt; ListUsersAsync()
+
+<span class="cmt">// 事件处理器</span>
+<span class="ok">async Task</span> OnMessageReceivedAsync(...)
+
+<span class="cmt">// void 异步 (避免, 除非事件)</span>
+<span class="ok">async void</span> OnClicked(...)  <span class="cmt">// 事件可</span>
+<span class="bad">async void</span> SaveAsync(...)  <span class="cmt">// 禁止</span>
+
+<span class="cmt">// ValueTask (高性能)</span>
+<span class="ok">ValueTask</span>&lt;User&gt; FindUserAsync(<span class="kw">long</span> id)
+
+<span class="cmt">// CancellationToken 参数</span>
+<span class="ok">async Task</span>&lt;User&gt; FindUserAsync(
+    <span class="kw">long</span> id,
+    CancellationToken ct = default)
+
+<span class="cmt">// 返回 Task 而非 await</span>
+<span class="ok">public</span> Task&lt;User&gt; FindUserAsync(<span class="kw">long</span> id)
+    =&gt; _repo.FindAsync(id);
+
+<span class="cmt">// ConfigureAwait</span>
+<span class="kw">await</span> task.ConfigureAwait(<span class="kw">false</span>);
+<span class="cmt">// 库代码建议, ASP.NET Core 不需要</span></pre></div>
+    <div class="cell"><pre><span class="cmt"># async def 协程</span>
+<span class="ok">async def</span> fetch_user(uid): ...
+<span class="ok">async def</span> save_user(u): ...
+<span class="ok">async def</span> list_users(): ...
+
+<span class="cmt"># 无强制后缀约定</span>
+<span class="cmt"># 函数名 snake_case 即可</span>
+
+<span class="cmt"># 异步上下文管理器</span>
+<span class="ok">async def</span> __aenter__(self): ...
+<span class="ok">async def</span> __aexit__(self, *exc): ...
+
+<span class="cmt"># 异步迭代器</span>
+<span class="ok">def</span> __aiter__(self): ...
+<span class="ok">async def</span> __anext__(self): ...
+
+<span class="cmt"># 异步生成器</span>
+<span class="ok">async def</span> stream_users():
+    <span class="kw">async for</span> u <span class="kw">in</span> db.cursor():
+        <span class="kw">yield</span> u
+
+<span class="cmt"># asyncio.Task</span>
+task = asyncio.create_task(fetch_user(<span class="num">1</span>))
+<span class="kw">await</span> task
+
+<span class="cmt"># asyncio.gather 并发</span>
+results = <span class="kw">await</span> asyncio.gather(
+    fetch_user(<span class="num">1</span>),
+    fetch_user(<span class="num">2</span>),
+)
+
+<span class="cmt"># asyncio.wait_for 超时</span>
+u = <span class="kw">await</span> asyncio.wait_for(
+    fetch_user(<span class="num">1</span>),
+    timeout=<span class="num">5</span>,
+)</pre></div>
+    <div class="cell"><pre><span class="cmt">// Go 无 async 关键字</span>
+<span class="cmt">// goroutine + channel 天然异步</span>
+
+<span class="ok">func</span> FetchUser(id <span class="kw">int64</span>) (*User, error) {
+    <span class="kw">return</span> repo.Find(id)
+}
+
+<span class="cmt">// 异步执行: go 关键字</span>
+<span class="kw">go</span> func() {
+    user, _ := FetchUser(id)
+    ch &lt;- user
+}()
+
+<span class="cmt">// context.Context 传递取消</span>
+<span class="ok">func</span> FetchUser(
+    ctx context.Context,
+    id <span class="kw">int64</span>,
+) (*User, error) {
+    <span class="kw">select</span> {
+    <span class="kw">case</span> &lt;-ctx.Done():
+        <span class="kw">return nil</span>, ctx.Err()
+    <span class="kw">default</span>:
+        <span class="kw">return</span> repo.Find(id)
+    }
+}
+
+<span class="cmt">// errgroup 并发 + 错误</span>
+<span class="ok">g, ctx</span> := errgroup.WithContext(ctx)
+<span class="kw">for</span> _, id := <span class="kw">range</span> ids {
+    id := id
+    g.Go(<span class="kw">func</span>() error {
+        <span class="kw">return</span> process(ctx, id)
+    })
+}
+<span class="kw">if</span> err := g.Wait(); err != <span class="kw">nil</span> { ... }
+
+<span class="cmt">// 无 Async 后缀约定</span></pre></div>
+  </div>
+</div>
+
+<!-- Interfaces -->
+<div class="section" id="interfaces">
+  <div class="section-title">接口命名 Interface Naming</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// 无 I 前缀</span>
+<span class="ok">interface</span> Comparable { }
+<span class="ok">interface</span> Runnable { }
+<span class="ok">interface</span> Iterable { }
+<span class="ok">interface</span> List { }
+<span class="ok">interface</span> Map { }
+
+<span class="cmt">// -able 后缀 (能力)</span>
+<span class="ok">interface</span> Cloneable { }
+<span class="ok">interface</span> Serializable { }
+<span class="ok">interface</span> AutoCloseable { }
+
+<span class="cmt">// 描述行为</span>
+<span class="ok">interface</span> Comparator { }
+<span class="ok">interface</span> Iterator { }
+<span class="ok">interface</span> Supplier { }
+<span class="ok">interface</span> Consumer { }
+<span class="ok">interface</span> Function { }
+<span class="ok">interface</span> Predicate { }
+
+<span class="cmt">// 服务接口</span>
+<span class="ok">interface</span> UserService { }
+<span class="ok">interface</span> UserRepository { }
+
+<span class="cmt">// 实现类后缀</span>
+<span class="ok">class</span> UserServiceImpl
+    <span class="kw">implements</span> UserService { }
+<span class="ok">class</span> ArrayList
+    <span class="kw">implements</span> List { }
+
+<span class="cmt">// 注解类型无前缀</span>
+<span class="ok">@interface</span> Override { }
+<span class="ok">@interface</span> FunctionalInterface { }</pre></div>
+    <div class="cell"><pre><span class="cmt">// 强制 I 前缀 (微软约定)</span>
+<span class="ok">interface</span> IDisposable { }
+<span class="ok">interface</span> IEnumerable { }
+<span class="ok">interface</span> IList { }
+<span class="ok">interface</span> IDictionary { }
+
+<span class="cmt">// -able 后缀</span>
+<span class="ok">interface</span> ICloneable { }
+<span class="ok">interface</span> IComparable { }
+<span class="ok">interface</span> IEquatable&lt;T&gt; { }
+
+<span class="cmt">// 行为</span>
+<span class="ok">interface</span> IComparer { }
+<span class="ok">interface</span> IEnumerator { }
+
+<span class="cmt">// 服务接口</span>
+<span class="ok">interface</span> IUserService { }
+<span class="ok">interface</span> IUserRepository { }
+
+<span class="cmt">// 实现类无后缀</span>
+<span class="ok">class</span> UserService : IUserService { }
+<span class="ok">class</span> UserRepository : IUserRepository { }
+<span class="ok">class</span> ArrayList : IList { }
+<span class="ok">class</span> Dictionary&lt;TKey, TValue&gt;
+    : IDictionary&lt;TKey, TValue&gt; { }
+
+<span class="cmt">// 抽象类无前缀</span>
+<span class="ok">abstract class</span> Stream { }
+<span class="ok">abstract class</span> TextReader { }
+
+<span class="cmt">// 泛型约束接口</span>
+<span class="kw">where</span> T : IComparable&lt;T&gt;
+
+<span class="cmt">// 委托无 I 前缀</span>
+<span class="ok">delegate void</span> Action();
+<span class="ok">delegate</span> T Func&lt;T&gt;();</pre></div>
+    <div class="cell"><pre><span class="cmt"># 无 interface 关键字</span>
+<span class="cmt"># 用 ABC 或 duck typing</span>
+
+<span class="cmt"># 抽象基类: 无前缀</span>
+<span class="kw">from</span> abc <span class="kw">import</span> ABC, abstractmethod
+
+<span class="ok">class</span> Comparable(ABC):
+    @abstractmethod
+    <span class="kw">def</span> __lt__(self, other): ...
+
+<span class="ok">class</span> Iterable(ABC):
+    @abstractmethod
+    <span class="kw">def</span> __iter__(self): ...
+
+<span class="ok">class</span> Iterator(ABC):
+    @abstractmethod
+    <span class="kw">def</span> __next__(self): ...
+
+<span class="cmt"># 协议 (PEP 544, 结构化类型)</span>
+<span class="kw">from</span> typing <span class="kw">import</span> Protocol
+
+<span class="ok">class</span> SupportsClose(Protocol):
+    <span class="kw">def</span> close(self) -&gt; <span class="kw">None</span>: ...
+
+<span class="ok">class</span> Sized(Protocol):
+    <span class="kw">def</span> __len__(self) -&gt; <span class="kw">int</span>: ...
+
+<span class="cmt"># Mixin 类 (后缀 Mixin)</span>
+<span class="ok">class</span> LogMixin:
+    ...
+
+<span class="ok">class</span> SerializeMixin:
+    ...
+
+<span class="cmt"># 鸭子类型: 不定义接口</span>
+<span class="cmt"># 任何有 read() 方法的对象都行</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// 无 I 前缀</span>
+<span class="cmt">// 单方法接口: -er 后缀 (强烈推荐)</span>
+
+<span class="ok">type</span> Reader <span class="kw">interface</span> {
+    Read(p []byte) (<span class="kw">int</span>, error)
+}
+
+<span class="ok">type</span> Writer <span class="kw">interface</span> {
+    Write(p []byte) (<span class="kw">int</span>, error)
+}
+
+<span class="ok">type</span> Closer <span class="kw">interface</span> {
+    Close() error
+}
+
+<span class="ok">type</span> Stringer <span class="kw">interface</span> {
+    String() <span class="kw">string</span>
+}
+
+<span class="ok">type</span> Error <span class="kw">interface</span> {
+    Error() <span class="kw">string</span>
+}
+
+<span class="cmt">// 组合接口</span>
+<span class="ok">type</span> ReadWriter <span class="kw">interface</span> {
+    Reader
+    Writer
+}
+
+<span class="ok">type</span> ReadWriteCloser <span class="kw">interface</span> {
+    Reader
+    Writer
+    Closer
+}
+
+<span class="cmt">// 多方法接口: 描述功能</span>
+<span class="ok">type</span> UserRepository <span class="kw">interface</span> {
+    Find(id <span class="kw">int64</span>) (*User, error)
+    Save(u *User) error
+    Delete(id <span class="kw">int64</span>) error
+}
+
+<span class="cmt">// 隐式实现 (鸭子类型)</span>
+<span class="cmt">// 无需声明 implements</span>
+<span class="ok">type</span> File <span class="kw">struct</span> {}
+<span class="ok">func</span> (f *File) Read([]byte) (<span class="kw">int</span>, error)
+<span class="kw">var</span> r Reader = &amp;File{}</pre></div>
+  </div>
+</div>
+
+<!-- Tests -->
+<div class="section" id="tests">
+  <div class="section-title">测试命名 Test Naming</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// JUnit 5</span>
+<span class="cmt">// 测试类: ClassNameTest</span>
+<span class="ok">class</span> UserServiceTest { }
+
+<span class="cmt">// 测试方法: camelCase</span>
+@<span class="ok">Test</span>
+<span class="ok">void</span> shouldReturnUserWhenIdExists() { }
+
+@<span class="ok">Test</span>
+<span class="ok">void</span> shouldThrowWhenIdNotFound() { }
+
+<span class="cmt">// should...when... 风格 (BDD)</span>
+@<span class="ok">Test</span>
+<span class="ok">void</span> shouldCreateUserWhenInputValid() { }
+
+<span class="cmt">// 或 Given-When-Then 风格</span>
+@<span class="ok">Test</span>
+<span class="ok">void</span> givenExistingUser_whenDelete_thenRemoved() { }
+
+<span class="cmt">// @DisplayName (可读)</span>
+@<span class="ok">Test</span>
+@DisplayName(<span class="str">"创建用户时返回 201"</span>)
+<span class="ok">void</span> createUser() { }
+
+<span class="cmt">// @Nested 嵌套测试</span>
+@<span class="ok">Nested</span>
+<span class="ok">class</span> WhenUserExists {
+    @<span class="ok">Test</span>
+    <span class="ok">void</span> shouldReturnUser() { }
+}
+
+<span class="cmt">// @ParameterizedTest</span>
+@<span class="ok">ParameterizedTest</span>
+@<span class="ok">ValueSource</span>(ints = {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>})
+<span class="ok">void</span> testMultiple(<span class="kw">int</span> n) { }</pre></div>
+    <div class="cell"><pre><span class="cmt">// xUnit</span>
+<span class="cmt">// 测试类: ClassNameTests</span>
+<span class="ok">public class</span> UserServiceTests { }
+
+<span class="cmt">// 测试方法: PascalCase</span>
+[<span class="ok">Fact</span>]
+<span class="ok">public void</span> ShouldReturnUserWhenIdExists() { }
+
+[<span class="ok">Fact</span>]
+<span class="ok">public void</span> ShouldThrowWhenIdNotFound() { }
+
+<span class="cmt">// should...when... (BDD)</span>
+[<span class="ok">Fact</span>]
+<span class="ok">public void</span> ShouldCreateUserWhenInputValid() { }
+
+<span class="cmt">// 或 Given_When_Then</span>
+[<span class="ok">Fact</span>]
+<span class="ok">public void</span> GivenExistingUser_WhenDelete_ThenRemoved() { }
+
+<span class="cmt">// Theory 参数化</span>
+[<span class="ok">Theory</span>]
+[<span class="ok">InlineData</span>(<span class="num">1</span>)]
+[<span class="ok">InlineData</span>(<span class="num">2</span>)]
+<span class="ok">public void</span> ShouldAcceptMultipleValues(<span class="kw">int</span> n) { }
+
+<span class="cmt">// MemberData / ClassData</span>
+[<span class="ok">Theory</span>]
+[<span class="ok">MemberData</span>(nameof(TestData))]
+<span class="ok">public void</span> TestDataDriven(<span class="kw">int</span> n) { }
+
+<span class="cmt">// Trait 分类</span>
+[<span class="ok">Fact</span>]
+[<span class="ok">Trait</span>(<span class="str">"Category"</span>, <span class="str">"Unit"</span>)]
+<span class="ok">public void</span> UnitTest() { }
+
+<span class="cmt">// 集成测试项目</span>
+MyApp.Tests.Integration/</pre></div>
+    <div class="cell"><pre><span class="cmt"># pytest (推荐)</span>
+<span class="cmt"># 文件: test_*.py 或 *_test.py</span>
+
+<span class="ok">test_user_service.py</span>
+<span class="ok">user_service_test.py</span>
+
+<span class="cmt"># 函数: test_*</span>
+<span class="ok">def</span> test_should_return_user_when_id_exists(): ...
+
+<span class="ok">def</span> test_should_throw_when_id_not_found(): ...
+
+<span class="cmt"># snake_case, 描述行为</span>
+<span class="ok">def</span> test_create_user_with_valid_input(): ...
+<span class="ok">def</span> test_create_user_with_invalid_email_raises(): ...
+
+<span class="cmt"># 类: Test*</span>
+<span class="ok">class</span> TestUserService:
+    <span class="ok">def</span> test_find_user(self): ...
+
+    <span class="cmt"># setup/teardown</span>
+    <span class="ok">def</span> setup_method(self): ...
+
+<span class="cmt"># 参数化</span>
+@pytest.mark.parametrize(<span class="str">"a,b,e"</span>, [
+    (<span class="num">1</span>, <span class="num">1</span>, <span class="num">2</span>),
+    (<span class="num">2</span>, <span class="num">3</span>, <span class="num">5</span>),
+])
+<span class="ok">def</span> test_add(a, b, e):
+    <span class="kw">assert</span> a + b == e
+
+<span class="cmt"># fixture</span>
+@pytest.fixture
+<span class="ok">def</span> db(): ...
+
+<span class="cmt"># unittest 风格</span>
+<span class="ok">class</span> UserTest(unittest.TestCase):
+    <span class="ok">def</span> test_find(self): ...</pre></div>
+    <div class="cell"><pre><span class="cmt">// testing 标准库</span>
+<span class="cmt">// 文件: *_test.go (强制)</span>
+
+<span class="ok">user_service_test.go</span>
+
+<span class="cmt">// 函数: TestXxx (PascalCase)</span>
+<span class="ok">func</span> TestFindUser(t *testing.T) { }
+
+<span class="ok">func</span> TestCreateUser(t *testing.T) { }
+
+<span class="cmt">// 表驱动测试 (惯用法)</span>
+<span class="ok">func</span> TestAdd(t *testing.T) {
+    cases := []<span class="kw">struct</span> {
+        a, b, want <span class="kw">int</span>
+    }{
+        {<span class="num">1</span>, <span class="num">1</span>, <span class="num">2</span>},
+        {<span class="num">2</span>, <span class="num">3</span>, <span class="num">5</span>},
+    }
+    <span class="kw">for</span> _, tc := <span class="kw">range</span> cases {
+        got := Add(tc.a, tc.b)
+        <span class="kw">if</span> got != tc.want {
+            t.Errorf(<span class="str">"got %d, want %d"</span>,
+                got, tc.want)
+        }
+    }
+}
+
+<span class="cmt">// 子测试 (t.Run)</span>
+<span class="ok">func</span> TestUser(t *testing.T) {
+    t.Run(<span class="str">"valid"</span>, <span class="kw">func</span>(t *testing.T) { })
+    t.Run(<span class="str">"invalid"</span>, <span class="kw">func</span>(t *testing.T) { })
+}
+
+<span class="cmt">// Benchmark</span>
+<span class="ok">func</span> BenchmarkAdd(b *testing.B) { }
+
+<span class="cmt">// Example (文档测试)</span>
+<span class="ok">func</span> ExampleAdd() {
+    fmt.Println(Add(<span class="num">1</span>, <span class="num">2</span>))
+    <span class="cmt">// Output: 3</span>
+}</pre></div>
+  </div>
+</div>
+
+<!-- Bool -->
+<div class="section" id="bool">
+  <div class="section-title">布尔命名 Boolean Naming</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// 以 is/has/can/should 开头</span>
+<span class="ok">boolean</span> isValid;
+<span class="ok">boolean</span> hasPermission;
+<span class="ok">boolean</span> canRead;
+<span class="ok">boolean</span> shouldRetry;
+
+<span class="cmt">// 方法</span>
+<span class="ok">boolean</span> isActive() { }
+<span class="ok">boolean</span> hasChildren() { }
+<span class="ok">boolean</span> canExecute() { }
+<span class="ok">boolean</span> isEmpty() { }
+<span class="ok">boolean</span> contains(item) { }
+
+<span class="cmt">// 避免</span>
+<span class="bad">boolean</span> valid;       <span class="cmt">// 缺前缀</span>
+<span class="bad">boolean</span> flag;       <span class="cmt">// 无意义</span>
+<span class="bad">boolean</span> active;     <span class="cmt">// 缺 is</span>
+
+<span class="cmt">// 肯定形式优先</span>
+<span class="ok">isEnabled</span>   <span class="cmt">// ✓</span>
+<span class="bad">isNotDisabled</span> <span class="cmt">// ✗ 双重否定</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// 以 Is/Has/Can/Should 开头</span>
+<span class="ok">bool</span> IsValid;
+<span class="ok">bool</span> HasPermission;
+<span class="ok">bool</span> CanRead;
+<span class="ok">bool</span> ShouldRetry;
+
+<span class="cmt">// 属性</span>
+<span class="ok">public bool</span> IsActive { get; set; }
+<span class="ok">public bool</span> HasChildren { get; set; }
+<span class="ok">public bool</span> CanExecute { get; set; }
+
+<span class="cmt">// 方法</span>
+<span class="ok">bool</span> IsEmpty() { }
+<span class="ok">bool</span> Contains(item) { }
+
+<span class="cmt">// 避免</span>
+<span class="bad">bool</span> Valid;       <span class="cmt">// 缺前缀</span>
+<span class="bad">bool</span> Flag;       <span class="cmt">// 无意义</span>
+
+<span class="cmt">// 肯定形式优先</span>
+<span class="ok">IsEnabled</span>   <span class="cmt">// ✓</span>
+<span class="bad">IsNotDisabled</span> <span class="cmt">// ✗</span>
+
+<span class="cmt">// 事件过去式</span>
+<span class="ok">event</span> Closed;    <span class="cmt">// 已关闭</span>
+<span class="ok">event</span> Closing;   <span class="cmt">// 正在关闭</span></pre></div>
+    <div class="cell"><pre><span class="cmt"># 以 is_/has_/can_/should_ 开头</span>
+<span class="ok">is_valid</span> = <span class="kw">True</span>
+<span class="ok">has_permission</span> = <span class="kw">False</span>
+<span class="ok">can_read</span> = <span class="kw">True</span>
+<span class="ok">should_retry</span> = <span class="kw">False</span>
+
+<span class="cmt"># 方法</span>
+<span class="ok">def</span> is_active(self): ...
+<span class="ok">def</span> has_children(self): ...
+<span class="ok">def</span> can_execute(self): ...
+<span class="ok">def</span> is_empty(self): ...
+<span class="ok">def</span> contains(self, item): ...
+
+<span class="cmt"># 避免</span>
+<span class="bad">valid</span> = <span class="kw">True</span>       <span class="cmt"># 缺前缀</span>
+<span class="bad">flag</span> = <span class="kw">False</span>       <span class="cmt"># 无意义</span>
+
+<span class="cmt"># 肯定形式优先</span>
+<span class="ok">is_enabled</span>   <span class="cmt"># ✓</span>
+<span class="bad">is_not_disabled</span> <span class="cmt"># ✗</span>
+
+<span class="cmt"># 属性</span>
+@property
+<span class="ok">def</span> is_adult(self):
+    <span class="kw">return</span> self.age &gt;= <span class="num">18</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// 以 Is/Has/Can/Should 开头</span>
+<span class="ok">var</span> IsValid <span class="kw">bool</span>
+<span class="ok">var</span> HasPermission <span class="kw">bool</span>
+<span class="ok">var</span> CanRead <span class="kw">bool</span>
+<span class="ok">var</span> ShouldRetry <span class="kw">bool</span>
+
+<span class="cmt">// 私有</span>
+<span class="ok">isValid</span> := <span class="kw">true</span>
+<span class="ok">hasPermission</span> := <span class="kw">false</span>
+
+<span class="cmt">// 方法</span>
+<span class="ok">func</span> (u *User) IsActive() <span class="kw">bool</span> { }
+<span class="ok">func</span> (u *User) HasChildren() <span class="kw">bool</span> { }
+<span class="ok">func</span> (s *Set) Contains(v <span class="kw">int</span>) <span class="kw">bool</span> { }
+<span class="ok">func</span> (s *Stack) IsEmpty() <span class="kw">bool</span> { }
+
+<span class="cmt">// 避免</span>
+<span class="bad">valid</span> <span class="kw">bool</span>       <span class="cmt">// 缺前缀</span>
+<span class="bad">flag</span> <span class="kw">bool</span>       <span class="cmt">// 无意义</span>
+
+<span class="cmt">// 肯定形式优先</span>
+<span class="ok">IsEnabled</span>   <span class="cmt">// ✓</span>
+<span class="bad">IsNotDisabled</span> <span class="cmt">// ✗</span>
+
+<span class="cmt">// 常见标准库约定</span>
+<span class="ok">ok</span>   <span class="cmt">// 操作成功</span>
+<span class="ok">found</span> <span class="cmt">// 是否找到</span></pre></div>
+  </div>
+</div>
+
+<!-- Acronyms -->
+<div class="section" id="acronyms">
+  <div class="section-title">缩写 / 首字母缩略词 Acronyms</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// 仅首字母大写</span>
+<span class="ok">class</span> XmlParser { }
+<span class="ok">class</span> HtmlReader { }
+<span class="ok">class</span> UrlConnection { }
+<span class="ok">class</span> HttpRequest { }
+
+<span class="cmt">// 全大写仅用于常量</span>
+<span class="ok">static final</span> <span class="kw">int</span> MAX_HTTP_TIMEOUT = <span class="num">30</span>;
+
+<span class="cmt">// 变量</span>
+<span class="ok">String</span> url = ...;
+<span class="ok">String</span> xml = ...;
+<span class="ok">int</span> httpStatus = ...;
+
+<span class="cmt">// 避免</span>
+<span class="bad">class</span> XMLParser { }   <span class="cmt">// 不全大写</span>
+<span class="bad">class</span> HTMLReader { }
+
+<span class="cmt">// ID 当作普通单词</span>
+<span class="ok">userId</span>          <span class="cmt">// ✓</span>
+<span class="bad">userID</span>          <span class="cmt">// 不一致</span>
+
+<span class="cmt">// 常见缩写保留</span>
+Id, Url, Uri, Http, Html, Xml
+Json, Api, Sql, Db, Config</pre></div>
+    <div class="cell"><pre><span class="cmt">// 仅首字母大写</span>
+<span class="ok">class</span> XmlParser { }
+<span class="ok">class</span> HtmlReader { }
+<span class="ok">class</span> UrlConnection { }
+
+<span class="cmt">// 全大写仅用于 ≤2 字母</span>
+<span class="ok">class</span> IO { }          <span class="cmt">// 2 字母可全大写</span>
+<span class="ok">class</span> DB { }          <span class="cmt">// 2 字母可全大写</span>
+
+<span class="cmt">// 变量</span>
+<span class="ok">string</span> url = ...;
+<span class="ok">int</span> httpStatus = ...;
+
+<span class="cmt">// 避免 (≥3 字母不全大写)</span>
+<span class="bad">class</span> XMLParser { }
+<span class="bad">class</span> HTMLReader { }
+
+<span class="cmt">// ID 当作普通单词</span>
+<span class="ok">UserId</span>          <span class="cmt">// ✓</span>
+<span class="bad">UserID</span>          <span class="cmt">// 不一致</span>
+
+<span class="cmt">// 微软约定</span>
+2 字母: 全大写 (IO, DB, UI)
+3+ 字母: 首字母大写 (Xml, Html, Url)
+
+<span class="cmt">// 常见缩写保留</span>
+Id, Url, Uri, Http, Html, Xml
+Json, Api, Sql, Db, Config</pre></div>
+    <div class="cell"><pre><span class="cmt"># 全小写 (snake_case 语境)</span>
+<span class="ok">def</span> parse_xml(): ...
+<span class="ok">def</span> read_html(): ...
+<span class="ok">url</span> = <span class="str">"..."</span>
+<span class="ok">http_status</span> = <span class="num">200</span>
+
+<span class="cmt"># 类名仅首字母大写</span>
+<span class="ok">class</span> XmlParser: ...
+<span class="ok">class</span> HtmlReader: ...
+<span class="ok">class</span> HttpRequest: ...
+
+<span class="cmt"># 常量可全大写</span>
+<span class="ok">MAX_HTTP_TIMEOUT</span> = <span class="num">30</span>
+<span class="ok">DEFAULT_URL</span> = <span class="str">"..."</span>
+
+<span class="cmt"># 避免</span>
+<span class="bad">class</span> XMLParser: ...   <span class="cmt">// 不全大写</span>
+<span class="bad">class</span> HTMLReader: ...
+
+<span class="cmt"># ID 当作普通单词</span>
+<span class="ok">user_id</span>          <span class="cmt"># ✓</span>
+<span class="bad">userID</span>          <span class="cmt">// 不一致</span>
+
+<span class="cmt"># 常见缩写保留</span>
+id, url, uri, http, html, xml
+json, api, sql, db, config</pre></div>
+    <div class="cell"><pre><span class="cmt">// 缩写全大写或全小写</span>
+<span class="cmt">// 取决于导出状态</span>
+
+<span class="cmt">// 导出: 全大写</span>
+<span class="ok">type</span> XMLParser <span class="kw">struct</span> { }
+<span class="ok">type</span> HTTPServer <span class="kw">struct</span> { }
+<span class="ok">var</span> URL string
+<span class="ok">func</span> ParseXML() { }
+
+<span class="cmt">// 未导出: 全小写</span>
+<span class="ok">type</span> xmlParser <span class="kw">struct</span> { }
+<span class="ok">var</span> url <span class="kw">string</span>
+<span class="ok">func</span> parseXML() { }
+
+<span class="cmt">// 一致性原则</span>
+<span class="ok">userID</span>      <span class="cmt">// 局部: ID 全小写</span>
+<span class="ok">UserID</span>      <span class="cmt">// 导出: ID 全大写</span>
+<span class="bad">userId</span>      <span class="cmt">// 不一致</span>
+
+<span class="ok">urlPath</span>     <span class="cmt">// 局部</span>
+<span class="ok">URLPath</span>     <span class="cmt">// 导出</span>
+<span class="bad">UrlPath</span>     <span class="cmt">// 不一致</span>
+
+<span class="cmt">// 关键: 保持缩写大小写一致</span>
+<span class="cmt">// ID, URL, HTTP, XML, JSON, API</span></pre></div>
+  </div>
+</div>
+
+<!-- Examples -->
+<div class="section" id="examples">
+  <div class="section-title">综合示例 Comprehensive Example</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// com/example/user/UserService.java</span>
+<span class="kw">package</span> com.example.user;
+
+<span class="kw">import</span> java.util.List;
+
+<span class="kw">public interface</span> UserRepository {
+    User findById(<span class="kw">long</span> id);
+    List&lt;User&gt; findAll();
+    <span class="kw">void</span> save(User user);
+}
+
+<span class="kw">public class</span> User {
+    <span class="kw">private final</span> <span class="kw">long</span> id;
+    <span class="kw">private</span> String name;
+    <span class="kw">private</span> String email;
+    <span class="kw">private boolean</span> active;
+
+    <span class="kw">public</span> User(<span class="kw">long</span> id, String name) {
+        <span class="kw">this</span>.id = id;
+        <span class="kw">this</span>.name = name;
+    }
+
+    <span class="kw">public long</span> getId() { <span class="kw">return</span> id; }
+    <span class="kw">public</span> String getName() { <span class="kw">return</span> name; }
+    <span class="kw">public void</span> setName(String name) {
+        <span class="kw">this</span>.name = name;
+    }
+    <span class="kw">public boolean</span> isActive() {
+        <span class="kw">return</span> active;
+    }
+}
+
+<span class="kw">public class</span> UserService {
+    <span class="kw">private final</span> UserRepository repository;
+
+    <span class="kw">public</span> UserService(UserRepository repository) {
+        <span class="kw">this</span>.repository = repository;
+    }
+
+    <span class="kw">public</span> User findUser(<span class="kw">long</span> id) {
+        User user = repository.findById(id);
+        <span class="kw">if</span> (user == <span class="kw">null</span>) {
+            <span class="kw">throw new</span> UserNotFoundException(id);
+        }
+        <span class="kw">return</span> user;
+    }
+}
+
+<span class="kw">public class</span> UserNotFoundException
+        <span class="kw">extends</span> RuntimeException {
+    <span class="kw">public</span> UserNotFoundException(<span class="kw">long</span> id) {
+        <span class="kw">super</span>(<span class="str">"User not found: "</span> + id);
+    }
+}</pre></div>
+    <div class="cell"><pre><span class="cmt">// MyApp.UserService/UserService.cs</span>
+<span class="kw">namespace</span> MyApp.UserService;
+
+<span class="kw">using</span> System;
+<span class="kw">using</span> System.Collections.Generic;
+
+<span class="kw">public interface</span> IUserRepository {
+    User FindById(<span class="kw">long</span> id);
+    List&lt;User&gt; FindAll();
+    <span class="kw">void</span> Save(User user);
+}
+
+<span class="kw">public class</span> User {
+    <span class="kw">public long</span> Id { get; }
+    <span class="kw">public string</span> Name { get; set; }
+    <span class="kw">public string</span> Email { get; set; }
+    <span class="kw">public bool</span> IsActive { get; set; }
+
+    <span class="kw">public</span> User(<span class="kw">long</span> id, <span class="kw">string</span> name) {
+        Id = id;
+        Name = name;
+    }
+}
+
+<span class="kw">public class</span> UserService {
+    <span class="kw">private readonly</span> IUserRepository _repository;
+
+    <span class="kw">public</span> UserService(IUserRepository repository) {
+        _repository = repository;
+    }
+
+    <span class="kw">public</span> User FindUser(<span class="kw">long</span> id) {
+        <span class="kw">var</span> user = _repository.FindById(id);
+        <span class="kw">if</span> (user <span class="kw">is null</span>) {
+            <span class="kw">throw new</span> UserNotFoundException(id);
+        }
+        <span class="kw">return</span> user;
+    }
+
+    <span class="kw">public async</span> Task&lt;User&gt; FindUserAsync(
+        <span class="kw">long</span> id,
+        CancellationToken ct = default) {
+        <span class="kw">return await</span> _repository.FindByIdAsync(id, ct);
+    }
+}
+
+<span class="kw">public class</span> UserNotFoundException : Exception {
+    <span class="kw">public</span> UserNotFoundException(<span class="kw">long</span> id)
+        : <span class="kw">base</span>($<span class="str">"User not found: {id}"</span>) { }
+}</pre></div>
+    <div class="cell"><pre><span class="cmt"># mypkg/user/service.py</span>
+<span class="kw">from</span> __future__ <span class="kw">import</span> annotations
+<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass
+<span class="kw">from</span> typing <span class="kw">import</span> Protocol
+
+<span class="kw">class</span> UserRepository(Protocol):
+    <span class="kw">def</span> find_by_id(self, uid: <span class="kw">int</span>) -&gt; User | <span class="kw">None</span>: ...
+    <span class="kw">def</span> find_all(self) -&gt; list[User]: ...
+    <span class="kw">def</span> save(self, user: User) -&gt; <span class="kw">None</span>: ...
+
+<span class="ok">@dataclass</span>
+<span class="kw">class</span> User:
+    id: <span class="kw">int</span>
+    name: <span class="kw">str</span>
+    email: <span class="kw">str</span> = <span class="str">""</span>
+    is_active: <span class="kw">bool</span> = <span class="kw">True</span>
+
+<span class="kw">class</span> UserNotFoundError(Exception):
+    <span class="kw">def</span> __init__(self, uid: <span class="kw">int</span>):
+        <span class="kw">super</span>().__init__(<span class="str">f"User not found: {uid}"</span>)
+        self.user_id = uid
+
+<span class="kw">class</span> UserService:
+    <span class="kw">def</span> __init__(self, repository: UserRepository):
+        self._repository = repository
+
+    <span class="kw">def</span> find_user(self, uid: <span class="kw">int</span>) -&gt; User:
+        user = self._repository.find_by_id(uid)
+        <span class="kw">if</span> user <span class="kw">is None</span>:
+            <span class="kw">raise</span> UserNotFoundError(uid)
+        <span class="kw">return</span> user
+
+    <span class="kw">async def</span> find_user_async(self, uid: <span class="kw">int</span>) -&gt; User:
+        <span class="kw">return await</span> self._repository.find_by_id_async(uid)
+
+<span class="cmt"># 常量</span>
+MAX_RETRIES = <span class="num">3</span>
+DEFAULT_TIMEOUT = <span class="num">30</span>
+
+<span class="cmt"># 测试: test_user_service.py</span>
+<span class="ok">def</span> test_find_user_returns_user_when_exists():
+    ...</pre></div>
+    <div class="cell"><pre><span class="cmt">// myapp/user/service.go</span>
+<span class="kw">package</span> user
+
+<span class="kw">import</span> (
+    <span class="str">"context"</span>
+    <span class="str">"fmt"</span>
+)
+
+<span class="cmt">// 接口</span>
+<span class="kw">type</span> Repository <span class="kw">interface</span> {
+    FindByID(ctx context.Context, id <span class="kw">int64</span>) (*User, error)
+    FindAll(ctx context.Context) ([]*User, error)
+    Save(ctx context.Context, u *User) error
+}
+
+<span class="cmt">// 实体</span>
+<span class="kw">type</span> User <span class="kw">struct</span> {
+    ID       <span class="kw">int64</span>
+    Name     <span class="kw">string</span>
+    Email    <span class="kw">string</span>
+    IsActive <span class="kw">bool</span>
+}
+
+<span class="cmt">// 错误类型</span>
+<span class="kw">type</span> NotFoundError <span class="kw">struct</span> {
+    ID <span class="kw">int64</span>
+}
+
+<span class="kw">func</span> (e *NotFoundError) Error() <span class="kw">string</span> {
+    <span class="kw">return</span> fmt.Sprintf(<span class="str">"user %d not found"</span>, e.ID)
+}
+
+<span class="cmt">// 服务</span>
+<span class="kw">type</span> Service <span class="kw">struct</span> {
+    repo Repository
+}
+
+<span class="kw">func</span> NewService(repo Repository) *Service {
+    <span class="kw">return</span> &amp;Service{repo: repo}
+}
+
+<span class="kw">func</span> (s *Service) FindUser(
+    ctx context.Context,
+    id <span class="kw">int64</span>,
+) (*User, error) {
+    u, err := s.repo.FindByID(ctx, id)
+    <span class="kw">if</span> err != <span class="kw">nil</span> {
+        <span class="kw">return nil</span>, err
+    }
+    <span class="kw">if</span> u == <span class="kw">nil</span> {
+        <span class="kw">return nil</span>, &amp;NotFoundError{ID: id}
+    }
+    <span class="kw">return</span> u, <span class="kw">nil</span>
+}
+
+<span class="cmt">// 常量</span>
+<span class="kw">const</span> (
+    MaxRetries    = <span class="num">3</span>
+    DefaultTimeout = <span class="num">30</span> * time.Second
+)
+
+<span class="cmt">// 测试: service_test.go</span>
+<span class="ok">func</span> TestFindUser(t *testing.T) { }</pre></div>
+  </div>
+</div>
+
+<!-- Tools -->
+<div class="section" id="tools">
+  <div class="section-title">Lint / 格式化工具</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// 格式化</span>
+<span class="ok">google-java-format</span>
+  <span class="cmt">// Google 官方</span>
+<span class="ok">spotless</span>
+  <span class="cmt">// Gradle/Maven 插件</span>
+<span class="ok">palantir-java-format</span>
+
+<span class="cmt">// Lint</span>
+<span class="ok">Checkstyle</span>
+  <span class="cmt">// 规则可配置</span>
+<span class="ok">PMD</span>
+  <span class="cmt">// 静态分析</span>
+<span class="ok">SpotBugs</span>
+  <span class="cmt">// 字节码分析</span>
+<span class="ok">Error Prone</span>
+  <span class="cmt">// 编译期检查</span>
+
+<span class="cmt">// IDE</span>
+IntelliJ IDEA Inspection
+Eclipse Checks
+
+<span class="cmt">// 命名规范</span>
+Checkstyle NamingConventions
+@DisplayName 生成报告
+
+<span class="cmt">// CI 集成</span>
+mvn checkstyle:check
+./gradlew spotlessCheck</pre></div>
+    <div class="cell"><pre><span class="cmt">// 格式化</span>
+<span class="ok">dotnet format</span>
+  <span class="cmt">// 内置, 基于 .editorconfig</span>
+<span class="ok">Roslyn analyzers</span>
+
+<span class="cmt">// Lint</span>
+<span class="ok">SonarAnalyzer.CSharp</span>
+<span class="ok">StyleCop.Analyzers</span>
+  <span class="cmt">// 命名规范</span>
+<span class="ok">Roslynator</span>
+<span class="ok">Wintellect.Analyzers</span>
+
+<span class="cmt">// IDE</span>
+Visual Studio Code Analysis
+Rider Inspection
+
+<span class="cmt">// .editorconfig</span>
+[*.cs]
+dotnet_naming_rule.public_members_pascal_case.symbols = public_symbols
+dotnet_naming_rule.public_members_pascal_case.style = pascal_case
+dotnet_naming_rule.public_members_pascal_case.severity = error
+
+<span class="cmt">// Naming 规则</span>
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_style.private_field_style.capitalization = camel_case
+dotnet_naming_style.private_field_style.required_prefix = _
+
+<span class="cmt">// CI 集成</span>
+dotnet format --verify-no-changes</pre></div>
+    <div class="cell"><pre><span class="cmt"># 格式化</span>
+<span class="ok">black</span>
+  <span class="cmt"># 无配置, 强制统一</span>
+<span class="ok">autopep8</span>
+<span class="ok">yapf</span>
+<span class="ok">isort</span>
+  <span class="cmt"># import 排序</span>
+
+<span class="cmt"># Lint</span>
+<span class="ok">ruff</span>
+  <span class="cmt"># Rust 实现, 极快</span>
+<span class="ok">flake8</span>
+  <span class="cmt"># 经典 Lint</span>
+<span class="ok">pylint</span>
+  <span class="cmt"># 深度分析</span>
+<span class="ok">mypy</span>
+  <span class="cmt"># 类型检查</span>
+<span class="ok">pyright</span>
+  <span class="cmt"># 微软, 静态类型</span>
+
+<span class="cmt"># 配置 (pyproject.toml)</span>
+[tool.ruff]
+line-length = <span class="num">88</span>
+
+[tool.black]
+line-length = <span class="num">88</span>
+
+<span class="cmt"># pre-commit</span>
+repos:
+  - repo: https://github.com/psf/black
+  - repo: https://github.com/astral-sh/ruff
+
+<span class="cmt"># CI 集成</span>
+ruff check .
+black --check .
+mypy mypkg/</pre></div>
+    <div class="cell"><pre><span class="cmt">// 格式化 (强制)</span>
+<span class="ok">gofmt</span>
+  <span class="cmt">// 标准库, 无配置</span>
+<span class="ok">goimports</span>
+  <span class="cmt">// + import 排序</span>
+<span class="ok">gofumpt</span>
+  <span class="cmt">// 更严格</span>
+
+<span class="cmt">// Lint</span>
+<span class="ok">golangci-lint</span>
+  <span class="cmt">// 聚合多个 linter</span>
+  <span class="cmt">// 包含:</span>
+  - govet      <span class="cmt">// 可疑代码</span>
+  - staticcheck <span class="cmt">// 综合分析</span>
+  - errcheck   <span class="cmt">// 错误未检查</span>
+  - revive     <span class="cmt">// 命名规范</span>
+  - gosimple   <span class="cmt">// 简化代码</span>
+  - ineffassign <span class="cmt">// 无效赋值</span>
+  - unused     <span class="cmt">// 未使用代码</span>
+
+<span class="cmt">// 配置 (.golangci.yml)</span>
+linters:
+  enable:
+    - revive
+    - govet
+  linters-settings:
+    revive:
+      rules:
+        - name: var-naming
+        - name: exported
+
+<span class="cmt">// IDE</span>
+gopls (语言服务器)
+<span class="cmt">// 保存时自动 gofmt</span>
+
+<span class="cmt">// CI 集成</span>
+golangci-lint run
+go vet ./...</pre></div>
+  </div>
+</div>
+
+<footer>
+  <p>Java / C# (.NET Core) / Python / Golang 命名规范最佳实践对比 &middot; 参考各语言官方风格指南</p>
+</footer>
+
+</body>
+</html>

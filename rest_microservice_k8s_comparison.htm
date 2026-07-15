@@ -1,0 +1,2075 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java / C# / Python / Go - REST API 与微服务 K8s 部署对比</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    font-size: 14px;
+    margin: 0;
+    padding: 0 16px 80px;
+    background: #fafafa;
+    color: #222;
+  }
+  header { text-align: center; padding: 28px 8px 8px; }
+  header h1 { color: #c0392b; margin: 0 0 6px; font-size: 28px; letter-spacing: 1px; }
+  header p { color: #555; font-size: 13px; margin: 4px 0; }
+  nav {
+    background: #eef2f7; border: 1px solid #d6dde7;
+    border-radius: 8px; padding: 14px 18px; margin: 18px auto;
+    max-width: 1180px; column-count: 4; column-gap: 18px; font-size: 13px;
+  }
+  nav a { color: #2a6496; text-decoration: none; display: block; padding: 2px 0; break-inside: avoid; }
+  nav a:hover { text-decoration: underline; }
+  .section {
+    max-width: 1180px; margin: 26px auto 0;
+    border: 1px solid #e1e6ec; border-radius: 8px; overflow: hidden; background: #fff;
+  }
+  .section-title {
+    background: #2c3e50; color: #fff; padding: 12px 16px;
+    font-size: 17px; letter-spacing: 1.5px; font-weight: 600;
+  }
+  .section-title.common { background: #1e7e34; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .grid.common { grid-template-columns: 1fr; }
+  .col-head {
+    background: #eaf0f6; padding: 8px 10px; font-weight: 700; font-size: 13px;
+    border-right: 1px solid #e1e6ec; text-align: center;
+  }
+  .col-head:last-child { border-right: none; }
+  .col-head.java { color: #b07219; }
+  .col-head.csharp { color: #178600; }
+  .col-head.python { color: #3572A5; }
+  .col-head.go { color: #00ADD8; }
+  .col-head.common { color: #1e7e34; }
+  .cell {
+    padding: 12px 14px; border-right: 1px solid #eef1f5;
+    border-top: 1px solid #eef1f5; vertical-align: top; font-size: 12.5px;
+  }
+  .cell:last-child { border-right: none; }
+  .cell.common { padding: 14px 22px; }
+  pre {
+    margin: 0; white-space: pre-wrap; word-break: break-word;
+    font-family: "JetBrains Mono", "Fira Code", Consolas, "Courier New", monospace;
+    font-size: 12px; line-height: 1.55; color: #1f2933;
+  }
+  .cmt { color: #2e8b57; font-style: italic; }
+  .kw  { color: #b41a1a; font-weight: 600; }
+  .str { color: #8b0000; }
+  .num { color: #005cc5; }
+  .tag { color: #6f42c1; font-weight: 600; }
+  .hl  { background: #fff3cd; padding: 0 3px; border-radius: 3px; }
+  footer { text-align: center; color: #888; font-size: 12px; margin-top: 36px; }
+  @media (max-width: 980px) {
+    .grid { grid-template-columns: 1fr; }
+    .col-head { border-right: none; border-bottom: 1px solid #e1e6ec; }
+    .cell { border-right: none; }
+    nav { column-count: 2; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>REST API · 微服务 · K8s 部署最佳实践对比</h1>
+  <p>Java (Spring Boot) / C# (.NET Core ASP.NET) / Python (FastAPI) / Go (net/http, Gin) 四种语言构建云原生服务的最佳实践。</p>
+  <p>通用部署与运维内容独立成节，便于跨语言复用。</p>
+</header>
+
+<nav>
+  <a href="#framework">主流框架选型</a>
+  <a href="#restapi">REST API 实现</a>
+  <a href="#validation">请求校验</a>
+  <a href="#middleware">中间件 / 拦截器</a>
+  <a href="#di">依赖注入</a>
+  <a href="#config">配置管理</a>
+  <a href="#logging">结构化日志</a>
+  <a href="#observability">可观测性</a>
+  <a href="#grpc">gRPC / 接口定义</a>
+  <a href="#docker">Dockerfile</a>
+  <a href="#k8s">K8s Deployment</a>
+  <a href="#healthz">健康检查 / 优雅终止</a>
+  <a href="#configmap">ConfigMap / Secret</a>
+  <a href="#hpa">HPA 自动伸缩</a>
+  <a href="#common-deploy">通用部署清单</a>
+  <a href="#checklist">上线 Checklist</a>
+</nav>
+
+<!-- Framework -->
+<div class="section" id="framework">
+  <div class="section-title">主流框架选型 Framework</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// 事实标准</span>
+Spring Boot 3.x (Spring Framework 6)
+- Web: spring-boot-starter-web
+- Reactive: spring-boot-starter-webflux
+- 轻量替代: Quarkus, Micronaut
+
+<span class="cmt">// 构建</span>
+Maven / Gradle
+
+<span class="cmt">// JDK 版本</span>
+<span class="kw">17 LTS</span> / 21 LTS (推荐)
+
+<span class="cmt">// 打包</span>
+<span class="kw">jar</span> (fat jar) / native (GraalVM)
+
+<span class="cmt">// 启动时间</span>
+~2-5s (JVM) / &lt;100ms (native)
+
+<span class="cmt">// 镜像大小</span>
+~180MB (jlink) / ~80MB (native)</pre></div>
+    <div class="cell"><pre><span class="cmt">// 内置框架</span>
+ASP.NET Core 8.x / 9.x
+- Minimal API (.NET 6+)
+- MVC / Controllers
+- SignalR (WebSocket)
+
+<span class="cmt">// 构建</span>
+dotnet CLI / MSBuild
+
+<span class="cmt">// 运行时</span>
+<span class="kw">.NET 8 LTS</span> (推荐 8 / 9)
+
+<span class="cmt">// 打包</span>
+<span class="kw">dll</span> + runtime / self-contained / AOT
+
+<span class="cmt">// 启动时间</span>
+&lt;500ms / &lt;100ms (NativeAOT)
+
+<span class="cmt">// 镜像大小</span>
+~120MB (runtime) / ~80MB (aot)
+~50MB (chiseled 镜像)</pre></div>
+    <div class="cell"><pre><span class="cmt">// 主流框架</span>
+FastAPI (推荐, async)
+Flask + waitress (同步)
+Litestar (新兴)
+
+<span class="cmt">// ASGI 服务器</span>
+Uvicorn / Hypercorn
+Gunicorn + Uvicorn worker
+
+<span class="cmt">// 版本</span>
+<span class="kw">Python 3.11+</span> (3.12 推荐)
+
+<span class="cmt">// 打包</span>
+wheel / requirements.txt / poetry
+
+<span class="cmt">// 启动时间</span>
+~500ms-1s
+
+<span class="cmt">// 镜像大小</span>
+~150MB (slim) / ~50MB (alpine)
+
+<span class="cmt">// 注意</span>
+GIL 限制 CPU 密集任务
+异步 IO 场景表现佳</pre></div>
+    <div class="cell"><pre><span class="cmt">// 标准库即可</span>
+net/http (1.22+ 路由增强)
+
+<span class="cmt">// 主流框架</span>
+Gin (推荐, 高性能)
+Echo / Chi / Fiber
+go-zero (微服务全家桶)
+
+<span class="cmt">// 构建</span>
+go build / Go modules
+
+<span class="cmt">// 版本</span>
+<span class="kw">Go 1.22+</span> (1.23 推荐)
+
+<span class="cmt">// 打包</span>
+<span class="kw">单一二进制</span>, 无运行时依赖
+
+<span class="cmt">// 启动时间</span>
+&lt;50ms
+
+<span class="cmt">// 镜像大小</span>
+~20MB (scratch + 静态二进制)
+~10MB (distroless/static)
+
+<span class="cmt">// CGO_ENABLED=0</span>
+纯静态二进制, 便于交叉编译</pre></div>
+  </div>
+</div>
+
+<!-- REST API -->
+<div class="section" id="restapi">
+  <div class="section-title">REST API 实现 REST API</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// Spring Boot 3</span>
+@RestController
+@RequestMapping(<span class="str">"/api/users"</span>)
+@RequiredArgsConstructor
+<span class="kw">class</span> UserController {
+
+    <span class="kw">private final</span> UserService service;
+
+    @GetMapping(<span class="str">"/{id}"</span>)
+    ResponseEntity&lt;User&gt; get(@PathVariable Long id) {
+        <span class="kw">return</span> service.find(id)
+            .map(ResponseEntity::ok)
+            .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping
+    @ResponseStatus(CREATED)
+    User create(@<span class="kw">Valid</span> @RequestBody UserDto dto) {
+        <span class="kw">return</span> service.create(dto);
+    }
+
+    @DeleteMapping(<span class="str">"/{id}"</span>)
+    @ResponseStatus(NO_CONTENT)
+    <span class="kw">void</span> delete(@PathVariable Long id) {
+        service.delete(id);
+    }
+}
+
+<span class="cmt">// main</span>
+@SpringBootApplication
+<span class="kw">class</span> App {
+    <span class="kw">public static void</span> main(String[] a) {
+        SpringApplication.run(App.class, a);
+    }
+}</pre></div>
+    <div class="cell"><pre><span class="cmt">// ASP.NET Core Minimal API</span>
+<span class="kw">var</span> builder = WebApplication.CreateBuilder(args);
+builder.Services.AddScoped&lt;UserService&gt;();
+<span class="kw">var</span> app = builder.Build();
+
+app.MapGet(<span class="str">"/api/users/{id:long}"</span>, <span class="kw">async</span> (
+    <span class="kw">long</span> id, UserService svc) =&gt; {
+    <span class="kw">var</span> u = <span class="kw">await</span> svc.FindAsync(id);
+    <span class="kw">return</span> u <span class="kw">is</span> <span class="kw">null</span>
+        ? Results.NotFound()
+        : Results.Ok(u);
+});
+
+app.MapPost(<span class="str">"/api/users"</span>, <span class="kw">async</span> (
+    UserDto dto, UserService svc) =&gt; {
+    <span class="kw">var</span> u = <span class="kw">await</span> svc.CreateAsync(dto);
+    <span class="kw">return</span> Results.Created($<span class="str">"/api/users/{u.Id}"</span>, u);
+});
+
+app.MapDelete(<span class="str">"/api/users/{id:long}"</span>, <span class="kw">async</span> (
+    <span class="kw">long</span> id, UserService svc) =&gt; {
+    <span class="kw">await</span> svc.DeleteAsync(id);
+    <span class="kw">return</span> Results.NoContent();
+});
+
+app.Run();</pre></div>
+    <div class="cell"><pre><span class="cmt"># FastAPI</span>
+<span class="kw">from</span> fastapi <span class="kw">import</span> FastAPI, HTTPException, status
+<span class="kw">from</span> pydantic <span class="kw">import</span> BaseModel
+
+app = FastAPI(title=<span class="str">"User API"</span>)
+
+<span class="kw">class</span> UserDto(BaseModel):
+    name: <span class="kw">str</span>
+    email: <span class="kw">str</span>
+
+@app.get(<span class="str">"/api/users/{uid}"</span>,
+         response_model=User,
+         responses={<span class="num">404</span>: {<span class="str">"model"</span>: Error}})
+<span class="kw">async def</span> get_user(uid: <span class="kw">int</span>):
+    u = <span class="kw">await</span> service.find(uid)
+    <span class="kw">if</span> u <span class="kw">is None</span>:
+        <span class="kw">raise</span> HTTPException(<span class="num">404</span>, <span class="str">"not found"</span>)
+    <span class="kw">return</span> u
+
+@app.post(<span class="str">"/api/users"</span>,
+          response_model=User,
+          status_code=status.HTTP_201_CREATED)
+<span class="kw">async def</span> create(dto: UserDto):
+    <span class="kw">return</span> <span class="kw">await</span> service.create(dto)
+
+@app.delete(<span class="str">"/api/users/{uid}"</span>,
+            status_code=status.HTTP_204_NO_CONTENT)
+<span class="kw">async def</span> delete(uid: <span class="kw">int</span>):
+    <span class="kw">await</span> service.delete(uid)</pre></div>
+    <div class="cell"><pre><span class="cmt">// Gin 框架</span>
+<span class="kw">package</span> main
+
+<span class="kw">import</span> (
+    <span class="str">"github.com/gin-gonic/gin"</span>
+    <span class="str">"net/http"</span>
+)
+
+<span class="kw">func</span> main() {
+    r := gin.Default()
+
+    api := r.Group(<span class="str">"/api/users"</span>)
+    {
+        api.GET(<span class="str">"/:id"</span>, getUser)
+        api.POST(<span class="str">""</span>, createUser)
+        api.DELETE(<span class="str">"/:id"</span>, deleteUser)
+    }
+    r.Run(<span class="str">":8080"</span>)
+}
+
+<span class="kw">func</span> getUser(c *gin.Context) {
+    id := c.Param(<span class="str">"id"</span>)
+    u, err := svc.Find(id)
+    <span class="kw">if</span> err != <span class="kw">nil</span> {
+        c.JSON(http.StatusNotFound, gin.H{
+            <span class="str">"error"</span>: err.Error(),
+        })
+        <span class="kw">return</span>
+    }
+    c.JSON(http.StatusOK, u)
+}
+
+<span class="cmt">// 标准库 net/http (1.22+)</span>
+mux := http.NewServeMux()
+mux.HandleFunc(<span class="str">"GET /api/users/{id}"</span>, getUser)</pre></div>
+  </div>
+</div>
+
+<!-- Validation -->
+<div class="section" id="validation">
+  <div class="section-title">请求校验 Validation</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// Bean Validation (Jakarta)</span>
+<span class="kw">import</span> jakarta.validation.constraints.*;
+
+<span class="kw">record</span> UserDto(
+    @NotBlank String name,
+    @Email String email,
+    @Min(<span class="num">0</span>) @Max(<span class="num">150</span>) <span class="kw">int</span> age,
+    @Pattern(regexp = <span class="str">"^1[3-9]\\d{9}$"</span>)
+    String phone
+) {}
+
+<span class="cmt">// 控制器自动校验</span>
+@PostMapping
+User create(@<span class="kw">Valid</span> @RequestBody UserDto dto) { }
+
+<span class="cmt">// 全局异常处理</span>
+@RestControllerAdvice
+<span class="kw">class</span> GlobalHandler {
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    @ResponseStatus(BAD_REQUEST)
+    Map&lt;String,Object&gt; onInvalid(MethodArgumentNotValidException e) {
+        <span class="kw">return</span> Map.of(
+            <span class="str">"error"</span>, <span class="str">"validation_failed"</span>,
+            <span class="str">"fields"</span>, e.getFieldErrors().stream()
+                .map(f -&gt; Map.of(
+                    <span class="str">"field"</span>, f.getField(),
+                    <span class="str">"msg"</span>, f.getDefaultMessage()))
+                .toList()
+        );
+    }
+}</pre></div>
+    <div class="cell"><pre><span class="cmt">// DataAnnotations + FluentValidation</span>
+<span class="kw">using</span> System.ComponentModel.DataAnnotations;
+
+<span class="kw">class</span> UserDto {
+    [Required] <span class="kw">public string</span> Name { get; set; }
+    [EmailAddress] <span class="kw">public string</span> Email { get; set; }
+    [Range(<span class="num">0</span>, <span class="num">150</span>)] <span class="kw">public int</span> Age { get; set; }
+    [RegularExpression(<span class="str">"^1[3-9]\\d{9}$"</span>)]
+    <span class="kw">public string</span> Phone { get; set; }
+}
+
+<span class="cmt">// FluentValidation (推荐)</span>
+<span class="kw">class</span> UserValidator :
+        AbstractValidator&lt;UserDto&gt; {
+    <span class="kw">public</span> UserValidator() {
+        RuleFor(x =&gt; x.Name).NotEmpty();
+        RuleFor(x =&gt; x.Email).EmailAddress();
+        RuleFor(x =&gt; x.Age).InclusiveBetween(<span class="num">0</span>, <span class="num">150</span>);
+        RuleFor(x =&gt; x.Phone)
+            .Matches(<span class="str">"^1[3-9]\\d{9}$"</span>);
+    }
+}
+
+<span class="cmt">// 全局异常</span>
+app.UseExceptionHandler(ex =&gt; ex.Run(<span class="kw">async</span> ctx =&gt; {
+    <span class="kw">await</span> ctx.Response.WriteAsJsonAsync(<span class="kw">new</span> {
+        error = <span class="str">"validation_failed"</span>
+    });
+}));</pre></div>
+    <div class="cell"><pre><span class="cmt"># Pydantic 内置校验</span>
+<span class="kw">from</span> pydantic <span class="kw">import</span> (
+    BaseModel, EmailStr, Field,
+    field_validator
+)
+<span class="kw">import</span> re
+
+<span class="kw">class</span> UserDto(BaseModel):
+    name: <span class="kw">str</span> = Field(min_length=<span class="num">1</span>)
+    email: EmailStr
+    age: <span class="kw">int</span> = Field(ge=<span class="num">0</span>, le=<span class="num">150</span>)
+    phone: <span class="kw">str</span>
+
+    @field_validator(<span class="str">"phone"</span>)
+    @classmethod
+    <span class="kw">def</span> check_phone(cls, v):
+        <span class="kw">if not</span> re.fullmatch(<span class="str">r"^1[3-9]\d{9}$"</span>, v):
+            <span class="kw">raise</span> ValueError(<span class="str">"bad phone"</span>)
+        <span class="kw">return</span> v
+
+<span class="cmt"># FastAPI 自动校验并返回 422</span>
+@app.post(<span class="str">"/api/users"</span>)
+<span class="kw">async def</span> create(dto: UserDto):
+    ...
+
+<span class="cmt"># 自定义异常处理器</span>
+@app.exception_handler(RequestValidationError)
+<span class="kw">async def</span> on_invalid(req, exc):
+    <span class="kw">return</span> JSONResponse(<span class="num">422</span>, {
+        <span class="str">"error"</span>: <span class="str">"validation_failed"</span>,
+        <span class="str">"fields"</span>: exc.errors(),
+    })</pre></div>
+    <div class="cell"><pre><span class="cmt">// go-playground/validator</span>
+<span class="kw">import</span> <span class="str">"github.com/go-playground/validator/v10"</span>
+
+<span class="kw">type</span> UserDto <span class="kw">struct</span> {
+    Name  <span class="kw">string</span> <span class="str">`validate:"required"`</span>
+    Email <span class="kw">string</span> <span class="str">`validate:"required,email"`</span>
+    Age   <span class="kw">int</span>    <span class="str">`validate:"min=0,max=150"`</span>
+    Phone <span class="kw">string</span> <span class="str">`validate:"required,len=11"`</span>
+}
+
+<span class="kw">var</span> validate = validator.New()
+
+<span class="kw">func</span> createUser(c *gin.Context) {
+    <span class="kw">var</span> dto UserDto
+    <span class="kw">if</span> err := c.ShouldBindJSON(&amp;dto); err != <span class="kw">nil</span> {
+        c.JSON(<span class="num">400</span>, gin.H{<span class="str">"error"</span>: err.Error()})
+        <span class="kw">return</span>
+    }
+    <span class="kw">if</span> err := validate.Struct(dto); err != <span class="kw">nil</span> {
+        c.JSON(<span class="num">422</span>, gin.H{
+            <span class="str">"error"</span>: <span class="str">"validation_failed"</span>,
+            <span class="str">"fields"</span>: err.Error(),
+        })
+        <span class="kw">return</span>
+    }
+    ...
+}
+
+<span class="cmt">// 统一错误响应</span>
+<span class="kw">type</span> APIError <span class="kw">struct</span> {
+    Code    <span class="kw">string</span>      <span class="str">`json:"code"`</span>
+    Message <span class="kw">string</span>      <span class="str">`json:"message"`</span>
+    Fields  []FieldError <span class="str">`json:"fields,omitempty"`</span>
+}</pre></div>
+  </div>
+</div>
+
+<!-- Middleware -->
+<div class="section" id="middleware">
+  <div class="section-title">中间件 / 拦截器 Middleware</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// Spring Filter / Interceptor</span>
+@Component
+@Order(<span class="num">1</span>)
+<span class="kw">class</span> LogFilter <span class="kw">extends</span> OncePerRequestFilter {
+    @Override
+    <span class="kw">protected void</span> doFilterInternal(
+            HttpServletRequest req,
+            HttpServletResponse res,
+            FilterChain chain)
+            <span class="kw">throws</span> ServletException, IOException {
+        <span class="kw">long</span> start = System.nanoTime();
+        chain.doFilter(req, res);
+        log.info(<span class="str">"{} {} {}ms"</span>,
+            req.getMethod(), req.getRequestURI(),
+            (System.nanoTime()-start)/1_000_000);
+    }
+}
+
+<span class="cmt">// Interceptor (感知 Handler)</span>
+@Component
+<span class="kw">class</span> AuthInterceptor
+        <span class="kw">implements</span> HandlerInterceptor {
+    @Override
+    <span class="kw">public boolean</span> preHandle(
+        req, res, handler) {
+        <span class="kw">if</span> (req.getHeader(<span class="str">"Authorization"</span>) == <span class="kw">null</span>) {
+            res.setStatus(<span class="num">401</span>);
+            <span class="kw">return false</span>;
+        }
+        <span class="kw">return true</span>;
+    }
+}
+
+<span class="cmt">// WebMvcConfigurer 注册</span>
+@Override
+<span class="kw">public void</span> addInterceptors(InterceptorRegistry r) {
+    r.addInterceptor(<span class="kw">new</span> AuthInterceptor())
+     .addPathPatterns(<span class="str">"/api/**"</span>);
+}</pre></div>
+    <div class="cell"><pre><span class="cmt">// ASP.NET Core Middleware</span>
+<span class="kw">var</span> builder = WebApplication.CreateBuilder(args);
+<span class="kw">var</span> app = builder.Build();
+
+app.Use(<span class="kw">async</span> (ctx, next) =&gt; {
+    <span class="kw">var</span> sw = Stopwatch.StartNew();
+    <span class="kw">await</span> next();  <span class="cmt">// 调用下一个</span>
+    log.LogInformation(<span class="str">"{Method} {Path} {Ms}ms"</span>,
+        ctx.Request.Method, ctx.Request.Path,
+        sw.ElapsedMilliseconds);
+});
+
+app.Use(<span class="kw">async</span> (ctx, next) =&gt; {
+    <span class="kw">if</span> (!ctx.Request.Headers
+            .ContainsKey(<span class="str">"Authorization"</span>)) {
+        ctx.Response.StatusCode = <span class="num">401</span>;
+        <span class="kw">await</span> ctx.Response.WriteAsync(<span class="str">"no auth"</span>);
+        <span class="kw">return</span>;
+    }
+    <span class="kw">await</span> next();
+});
+
+<span class="cmt">// 内置中间件 (顺序很重要)</span>
+app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseEndpoints(e =&gt; e.MapControllers());
+
+<span class="cmt">// 过滤器 (MVC 模式)</span>
+<span class="kw">public class</span> LogAttribute :
+        Attribute, IActionFilter { ... }</pre></div>
+    <div class="cell"><pre><span class="cmt"># FastAPI 中间件</span>
+<span class="kw">import</span> time
+<span class="kw">from</span> fastapi <span class="kw">import</span> Request
+
+@app.middleware(<span class="str">"http"</span>)
+<span class="kw">async def</span> log_middleware(request: Request, call_next):
+    start = time.perf_counter()
+    response = <span class="kw">await</span> call_next(request)
+    elapsed = (time.perf_counter() - start) * <span class="num">1000</span>
+    logger.info(
+        <span class="str">"%s %s %.1fms"</span>,
+        request.method, request.url.path, elapsed
+    )
+    <span class="kw">return</span> response
+
+<span class="cmt"># 依赖注入 (类似拦截器)</span>
+<span class="kw">from</span> fastapi <span class="kw">import</span> Depends, HTTPException
+
+<span class="kw">async def</span> verify_token(
+    authorization: <span class="kw">str</span> = Header(...)
+):
+    <span class="kw">if not</span> authorization.startswith(<span class="str">"Bearer "</span>):
+        <span class="kw">raise</span> HTTPException(<span class="num">401</span>, <span class="str">"invalid token"</span>)
+    <span class="kw">return</span> authorization[<span class="num">7</span>:]
+
+@app.get(<span class="str">"/api/me"</span>, dependencies=[Depends(verify_token)])
+<span class="kw">async def</span> me(): ...
+
+<span class="cmt"># 路由级依赖</span>
+api = APIRouter(dependencies=[Depends(verify_token)])</pre></div>
+    <div class="cell"><pre><span class="cmt">// Gin 中间件</span>
+r := gin.Default()
+
+<span class="cmt">// 全局中间件</span>
+r.Use(<span class="kw">func</span>(c *gin.Context) {
+    start := time.Now()
+    c.Next()
+    log.Printf(<span class="str">"%s %s %d %v"</span>,
+        c.Request.Method,
+        c.Request.URL.Path,
+        c.Writer.Status(),
+        time.Since(start))
+})
+
+<span class="cmt">// 鉴权中间件</span>
+<span class="kw">func</span> Auth() gin.HandlerFunc {
+    <span class="kw">return func</span>(c *gin.Context) {
+        token := c.GetHeader(<span class="str">"Authorization"</span>)
+        <span class="kw">if</span> token == <span class="str">""</span> {
+            c.AbortWithStatusJSON(<span class="num">401</span>, gin.H{
+                <span class="str">"error"</span>: <span class="str">"no auth"</span>,
+            })
+            <span class="kw">return</span>
+        }
+        c.Set(<span class="str">"uid"</span>, parseToken(token))
+        c.Next()
+    }
+}
+
+<span class="cmt">// 路由组级中间件</span>
+api := r.Group(<span class="str">"/api"</span>, Auth())
+
+<span class="cmt">// 标准库 net/http 中间件</span>
+<span class="kw">func</span> logging(h http.Handler) http.Handler {
+    <span class="kw">return</span> http.HandlerFunc(<span class="kw">func</span>(w, r) {
+        h.ServeHTTP(w, r)
+    })
+}</pre></div>
+  </div>
+</div>
+
+<!-- DI -->
+<div class="section" id="di">
+  <div class="section-title">依赖注入 Dependency Injection</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// Spring 内置 IoC 容器</span>
+@Service <span class="cmt">// 单例</span>
+<span class="kw">class</span> UserService {
+    <span class="kw">private final</span> UserRepo repo;
+    <span class="kw">private final</span> Mailer mailer;
+
+    UserService(UserRepo repo, Mailer mailer) {
+        <span class="kw">this</span>.repo = repo;
+        <span class="kw">this</span>.mailer = mailer;
+    }
+}
+
+<span class="cmt">// 字段注入 (不推荐)</span>
+@Autowired <span class="kw">private</span> Cache cache;
+
+<span class="cmt">// Lombok 简化</span>
+@Service
+@RequiredArgsConstructor
+<span class="kw">class</span> UserService {
+    <span class="kw">private final</span> UserRepo repo;
+    <span class="kw">private final</span> Mailer mailer;
+}
+
+<span class="cmt">// 作用域</span>
+@Scope(<span class="str">"prototype"</span>) <span class="cmt">// 每次新建</span>
+@RequestScope              <span class="cmt">// 每请求</span>
+@ApplicationScope          <span class="cmt">// 单例</span>
+
+<span class="cmt">// 接口多实现 + @Qualifier</span>
+@Autowired @Qualifier(<span class="str">"redis"</span>)
+<span class="kw">private</span> Cache cache;</pre></div>
+    <div class="cell"><pre><span class="cmt">// 内置 DI 容器</span>
+builder.Services.AddScoped&lt;UserService&gt;();
+builder.Services.AddSingleton&lt;Mailer&gt;();
+builder.Services.AddTransient&lt;DtoBuilder&gt;();
+
+<span class="cmt">// 接口绑定</span>
+builder.Services.AddScoped&lt;IUserRepo, UserRepo&gt;();
+
+<span class="cmt">// 工厂注册</span>
+builder.Services.AddScoped&lt;Cache&gt;(sp =&gt; {
+    <span class="kw">var</span> cfg = sp.GetRequiredService&lt;IConfiguration&gt;();
+    <span class="kw">return new</span> RedisCache(cfg[<span class="str">"Redis"</span>]);
+});
+
+<span class="cmt">// 构造函数注入</span>
+<span class="kw">class</span> UserService {
+    <span class="kw">private readonly</span> IUserRepo _repo;
+    <span class="kw">public</span> UserService(IUserRepo repo) =&gt; _repo = repo;
+}
+
+<span class="cmt">// Minimal API [FromServices]</span>
+app.MapGet(<span class="str">"/"</span>, (UserService svc) =&gt; ...);
+
+<span class="cmt">// 第三方: Autofac / Scrutor (程序集扫描)</span>
+builder.Services.Scan(scan =&gt; scan
+    .FromAssemblyOf&lt;Program&gt;()
+    .AddClasses()
+    .AsMatchingInterface());</pre></div>
+    <div class="cell"><pre><span class="cmt"># FastAPI 内置 Depends</span>
+<span class="kw">from</span> fastapi <span class="kw">import</span> Depends
+
+<span class="kw">class</span> UserService:
+    <span class="kw">def</span> __init__(self, repo: UserRepo, mailer: Mailer):
+        self.repo = repo
+        self.mailer = mailer
+
+<span class="kw">async def</span> get_session() -&gt; AsyncSession:
+    <span class="kw">async with</span> SessionLocal() <span class="kw">as</span> s:
+        <span class="kw">yield</span> s  <span class="cmt"># 请求级生命周期</span>
+
+<span class="kw">async def</span> get_service(
+    session: AsyncSession = Depends(get_session),
+) -&gt; UserService:
+    <span class="kw">return</span> UserService(
+        UserRepo(session), Mailer()
+    )
+
+@app.get(<span class="str">"/api/users/{id}"</span>)
+<span class="kw">async def</span> get_user(
+    id: <span class="kw">int</span>,
+    svc: UserService = Depends(get_service),
+):
+    <span class="kw">return</span> <span class="kw">await</span> svc.find(id)
+
+<span class="cmt"># 全局单例</span>
+app.dependency_overrides[Mailer] = <span class="kw">lambda</span>: MockMailer()
+
+<span class="cmt"># 第三方: dependency-injector / Lagom</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// Go 无内置 DI，手动构造</span>
+<span class="cmt">// 或使用 wire / fx</span>
+
+<span class="kw">type</span> UserService <span class="kw">struct</span> {
+    repo   UserRepo
+    mailer Mailer
+}
+
+<span class="kw">func</span> NewUserService(r UserRepo, m Mailer) *UserService {
+    <span class="kw">return</span> &amp;UserService{repo: r, mailer: m}
+}
+
+<span class="cmt">// main.go 手动装配</span>
+<span class="kw">func</span> main() {
+    db := NewDB(cfg)
+    repo := NewUserRepo(db)
+    mailer := NewMailer(cfg)
+    svc := NewUserService(repo, mailer)
+    handler := NewHandler(svc)
+
+    r := gin.Default()
+    handler.Register(r)
+    r.Run(<span class="str">":8080"</span>)
+}
+
+<span class="cmt">// google/wire 编译期生成</span>
+<span class="cmt">// wire.go</span>
+<span class="cmt">// //go:build wireinject</span>
+<span class="kw">func</span> InitializeApp(cfg Config) *App {
+    wire.Build(
+        NewDB, NewUserRepo, NewMailer,
+        NewUserService, NewHandler, NewApp,
+    )
+    <span class="kw">return nil</span>
+}
+<span class="cmt">// 运行 wire 生成 wire_gen.go</span>
+
+<span class="cmt">// 接口 + 小类型, 便于替换</span></pre></div>
+  </div>
+</div>
+
+<!-- Config -->
+<div class="section" id="config">
+  <div class="section-title">配置管理 Configuration</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// application.yml</span>
+<span class="tag">server</span>:
+  <span class="tag">port</span>: <span class="num">8080</span>
+<span class="tag">db</span>:
+  <span class="tag">url</span>: <span class="str">${DB_URL:jdbc:postgres://localhost/app}</span>
+<span class="tag">redis</span>:
+  <span class="tag">host</span>: <span class="str">${REDIS_HOST:localhost}</span>
+
+<span class="cmt">// 绑定到 record</span>
+@ConfigurationProperties(<span class="str">"db"</span>)
+<span class="kw">record</span> DbConfig(String url, <span class="kw">int</span> pool) {}
+
+<span class="cmt">// 注入</span>
+@Configuration
+@EnableConfigurationProperties(DbConfig.class)
+<span class="kw">class</span> AppConfig {}
+
+<span class="cmt">// 多环境 profile</span>
+<span class="cmt">// application-prod.yml</span>
+java -jar app.jar --spring.profiles.active=prod
+
+<span class="cmt">// 启用 K8s ConfigMap</span>
+<span class="cmt">// spring-cloud-kubernetes</span>
+&lt;dependency&gt;
+  &lt;artifactId&gt;spring-cloud-kubernetes-config&lt;/artifactId&gt;
+&lt;/dependency&gt;
+
+<span class="cmt">// 热刷新</span>
+@RefreshScope
+<span class="kw">class</span> PriceService { ... }</pre></div>
+    <div class="cell"><pre><span class="cmt">// appsettings.json</span>
+{
+  <span class="str">"Server"</span>: { <span class="str">"Port"</span>: <span class="num">8080</span> },
+  <span class="str">"Db"</span>: { <span class="str">"Url"</span>: <span class="str">"..."</span> }
+}
+
+<span class="cmt">// 强类型 Options</span>
+<span class="kw">class</span> DbOptions {
+    <span class="kw">public const string</span> Name = <span class="str">"Db"</span>;
+    <span class="kw">public string</span> Url { get; set; }
+    <span class="kw">public int</span> Pool { get; set; }
+}
+
+builder.Services
+    .Configure&lt;DbOptions&gt;(
+        builder.Configuration.GetSection(<span class="str">"Db"</span>));
+
+<span class="cmt">// 注入使用</span>
+<span class="kw">class</span> UserService {
+    <span class="kw">public</span> UserService(
+        IOptions&lt;DbOptions&gt; opt) {
+        <span class="kw">var</span> url = opt.Value.Url;
+    }
+}
+
+<span class="cmt">// 多环境</span>
+dotnet run --environment=Production
+appsettings.Production.json
+
+<span class="cmt">// 环境变量覆盖</span>
+<span class="cmt">// Db__Url=xxx (双下划线分层)</span>
+
+<span class="cmt">// K8s ConfigMap 挂载为文件</span></pre></div>
+    <div class="cell"><pre><span class="cmt"># config.py (pydantic-settings)</span>
+<span class="kw">from</span> pydantic_settings <span class="kw">import</span> BaseSettings
+
+<span class="kw">class</span> Settings(BaseSettings):
+    server_port: <span class="kw">int</span> = <span class="num">8000</span>
+    db_url: <span class="kw">str</span> = <span class="str">"postgresql://localhost/app"</span>
+    redis_host: <span class="kw">str</span> = <span class="str">"localhost"</span>
+    debug: <span class="kw">bool</span> = <span class="kw">False</span>
+
+    <span class="kw">class</span> Config:
+        env_file = <span class="str">".env"</span>
+        env_prefix = <span class="str">"APP_"</span>  <span class="cmt"># APP_DB_URL</span>
+
+settings = Settings()
+
+<span class="cmt"># 使用</span>
+@app.get(<span class="str">"/"</span>)
+<span class="kw">async def</span> root():
+    <span class="kw">return</span> {<span class="str">"db"</span>: settings.db_url}
+
+<span class="cmt"># 多环境</span>
+APP_ENV=prod uvicorn main:app
+<span class="cmt"># 加载 .env.prod</span>
+
+<span class="cmt"># K8s ConfigMap 注入环境变量</span>
+<span class="cmt"># 或挂载为 /etc/app/config.yml</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// config.yaml 或 env</span>
+<span class="tag">server</span>:
+  <span class="tag">port</span>: <span class="num">8080</span>
+<span class="tag">db</span>:
+  <span class="tag">url</span>: postgres://localhost/app
+
+<span class="cmt">// viper 读取多来源</span>
+<span class="kw">import</span> <span class="str">"github.com/spf13/viper"</span>
+
+<span class="kw">type</span> Config <span class="kw">struct</span> {
+    Server <span class="kw">struct</span> {
+        Port <span class="kw">int</span> <span class="str">`mapstructure:"port"`</span>
+    } <span class="str">`mapstructure:"server"`</span>
+    DB <span class="kw">struct</span> {
+        URL <span class="kw">string</span> <span class="str">`mapstructure:"url"`</span>
+    } <span class="str">`mapstructure:"db"`</span>
+}
+
+viper.SetConfigName(<span class="str">"config"</span>)
+viper.SetConfigType(<span class="str">"yaml"</span>)
+viper.AddConfigPath(<span class="str">"/etc/app"</span>)
+viper.AddConfigPath(<span class="str">"."</span>)
+viper.AutomaticEnv()                <span class="cmt">// 读环境变量</span>
+viper.SetEnvPrefix(<span class="str">"APP"</span>)
+viper.ReadInConfig()
+
+<span class="kw">var</span> cfg Config
+viper.Unmarshal(&amp;cfg)
+
+<span class="cmt">// 热更新监听</span>
+viper.OnConfigChange(<span class="kw">func</span>(e fsnotify.Event) {
+    viper.Unmarshal(&amp;cfg)
+})
+viper.WatchConfig()</pre></div>
+  </div>
+</div>
+
+<!-- Logging -->
+<div class="section" id="logging">
+  <div class="section-title">结构化日志 Structured Logging</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// SLF4J + Logback / Log4j2</span>
+<span class="kw">import</span> org.slf4j.*;
+
+<span class="kw">private static final</span> Logger log =
+    LoggerFactory.getLogger(MyService.class);
+
+<span class="cmt">// 占位符 (结构化友好)</span>
+log.info(<span class="str">"user {} login from {}"</span>, uid, ip);
+
+<span class="cmt">// JSON 输出 (logstash-logback-encoder)</span>
+<span class="cmt">// logback-spring.xml</span>
+&lt;encoder class=<span class="str">"net.logstash.logback.encoder
+    .LogstashEncoder"</span>/&gt;
+
+<span class="cmt">// MDC 上下文</span>
+MDC.put(<span class="str">"traceId"</span>, traceId);
+log.info(<span class="str">"processing"</span>);
+MDC.clear();
+
+<span class="cmt">// Spring Boot 默认级别</span>
+logging.level.com.example=DEBUG
+logging.level.root=INFO
+
+<span class="cmt">// 异步日志 (Log4j2)</span>
+&lt;AsyncLogger name=<span class="str">"com.example"</span>
+             level=<span class="str">"INFO"</span>/&gt;
+
+<span class="cmt">// 输出示例</span>
+{<span class="str">"@timestamp"</span>:<span class="str">"..."</span>,
+ <span class="str">"level"</span>:<span class="str">"INFO"</span>,
+ <span class="str">"logger"</span>:<span class="str">"MyService"</span>,
+ <span class="str">"traceId"</span>:<span class="str">"a1b2"</span>,
+ <span class="str">"message"</span>:<span class="str">"..."</span>}</pre></div>
+    <div class="cell"><pre><span class="cmt">// 内置 ILogger + Serilog</span>
+<span class="kw">using</span> Serilog;
+
+Log.Logger = <span class="kw">new</span> LoggerConfiguration()
+    .Enrich.FromLogContext()
+    .Enrich.WithProperty(<span class="str">"service"</span>, <span class="str">"user-api"</span>)
+    .WriteTo.Console(
+        formatter: <span class="kw">new</span> RenderedCompactJsonFormatter())
+    .CreateLogger();
+
+builder.Host.UseSerilog();
+
+<span class="cmt">// 构造函数注入</span>
+<span class="kw">class</span> UserService {
+    <span class="kw">private readonly</span> ILogger&lt;UserService&gt; _log;
+    <span class="kw">public</span> UserService(ILogger&lt;UserService&gt; log)
+        =&gt; _log = log;
+}
+
+<span class="cmt">// 结构化模板 (非字符串拼接)</span>
+_log.LogInformation(
+    <span class="str">"user {UserId} login from {Ip}"</span>,
+    uid, ip);
+
+<span class="cmt">// 作用域 BeginScope</span>
+<span class="kw">using</span> (_log.BeginScope(<span class="str">"trace:{TraceId}"</span>, tid)) {
+    ...
+}
+
+<span class="cmt">// 日志级别</span>
+appsettings.json:
+<span class="str">"Logging"</span>: {
+  <span class="str">"LogLevel"</span>: {
+    <span class="str">"Default"</span>: <span class="str">"Information"</span>,
+    <span class="str">"Microsoft.AspNetCore"</span>: <span class="str">"Warning"</span>
+  }
+}</pre></div>
+    <div class="cell"><pre><span class="cmt"># structlog / loguru (推荐)</span>
+<span class="kw">import</span> structlog
+<span class="kw">import</span> logging
+
+logging.basicConfig(format=<span class="str">"%(message)s"</span>)
+structlog.configure(
+    processors=[
+        structlog.processors.add_log_level,
+        structlog.processors.TimeStamper(fmt=<span class="str">"iso"</span>),
+        structlog.processors.JSONRenderer(),
+    ],
+)
+
+log = structlog.get_logger()
+
+<span class="cmt"># 结构化字段</span>
+log.info(<span class="str">"user_login"</span>,
+         user_id=uid,
+         ip=ip,
+         trace_id=tid)
+
+<span class="cmt"># 输出</span>
+{<span class="str">"event"</span>:<span class="str">"user_login"</span>,
+ <span class="str">"user_id"</span>:<span class="num">1</span>,
+ <span class="str">"ip"</span>:<span class="str">"1.2.3.4"</span>,
+ <span class="str">"trace_id"</span>:<span class="str">"a1b2"</span>,
+ <span class="str">"level"</span>:<span class="str">"info"</span>,
+ <span class="str">"timestamp"</span>:<span class="str">"..."</span>}
+
+<span class="cmt"># 绑定上下文</span>
+log = log.bind(trace_id=tid)
+log.info(<span class="str">"processing"</span>)
+
+<span class="cmt"># 标准 logging</span>
+<span class="kw">import</span> logging
+log = logging.getLogger(__name__)
+log.info(<span class="str">"user %s login"</span>, uid)</pre></div>
+    <div class="cell"><pre><span class="cmt">// log/slog (Go 1.21+ 内置)</span>
+<span class="kw">import</span> <span class="str">"log/slog"</span>
+
+logger := slog.New(slog.NewJSONHandler(os.Stdout, <span class="kw">nil</span>))
+
+<span class="cmt">// 结构化字段</span>
+logger.Info(<span class="str">"user_login"</span>,
+    <span class="str">"user_id"</span>, uid,
+    <span class="str">"ip"</span>, ip,
+    <span class="str">"trace_id"</span>, tid)
+
+<span class="cmt">// 上下文传播</span>
+ctx := context.WithValue(ctx, <span class="str">"trace_id"</span>, tid)
+slog.InfoContext(ctx, <span class="str">"processing"</span>)
+
+<span class="cmt">// 第三方高性能</span>
+<span class="cmt">// zap (uber-go)</span>
+<span class="kw">import</span> <span class="str">"go.uber.org/zap"</span>
+
+logger, _ := zap.NewProduction()
+<span class="kw">defer</span> logger.Sync()
+logger.Info(<span class="str">"user_login"</span>,
+    zap.Int64(<span class="str">"user_id"</span>, uid),
+    zap.String(<span class="str">"ip"</span>, ip))
+
+<span class="cmt">// zerolog (零分配)</span>
+<span class="kw">import</span> <span class="str">"github.com/rs/zerolog/log"</span>
+
+log.Info().
+    Int64(<span class="str">"user_id"</span>, uid).
+    Str(<span class="str">"ip"</span>, ip).
+    Msg(<span class="str">"user_login"</span>)
+
+<span class="cmt">// gin.DefaultWriter 重定向</span></pre></div>
+  </div>
+</div>
+
+<!-- Observability -->
+<div class="section" id="observability">
+  <div class="section-title">可观测性 Observability (Metrics/Tracing)</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// Spring Boot Actuator</span>
+&lt;dependency&gt;
+  &lt;artifactId&gt;spring-boot-starter-actuator&lt;/artifactId&gt;
+&lt;/dependency&gt;
+
+management.endpoints.web.exposure.include=*
+management.endpoint.health.show-details=always
+management.metrics.export.prometheus.enabled=<span class="kw">true</span>
+
+<span class="cmt">// /actuator/metrics, /actuator/prometheus</span>
+
+<span class="cmt">// Micrometer 自定义指标</span>
+@Autowired MeterRegistry registry;
+
+registry.counter(<span class="str">"user.created"</span>,
+    <span class="str">"tenant"</span>, tenant).increment();
+
+registry.timer(<span class="str">"user.query"</span>)
+       .record(() -&gt; repo.find(id));
+
+<span class="cmt">// OpenTelemetry (推荐)</span>
+<span class="cmt">// opentelemetry-spring-boot-starter</span>
+
+<span class="cmt">// 自动埋点: HTTP/JDBC/Kafka</span>
+Tracer tracer = GlobalOpenTelemetry
+    .getTracer(<span class="str">"user-service"</span>);
+
+<span class="cmt">// 分布式追踪</span>
+<span class="cmt">// OTLP exporter -&gt; Jaeger/Tempo</span>
+
+<span class="cmt">// Sentry / SkyWalking 也可</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// OpenTelemetry .NET</span>
+<span class="kw">using</span> OpenTelemetry.Metrics;
+<span class="kw">using</span> OpenTelemetry.Trace;
+<span class="kw">using</span> OpenTelemetry.Exporter;
+
+builder.Services.AddOpenTelemetry()
+    .WithMetrics(m =&gt; m
+        .AddAspNetCoreInstrumentation()
+        .AddHttpClientInstrumentation()
+        .AddPrometheusExporter())
+    .WithTracing(t =&gt; t
+        .AddAspNetCoreInstrumentation()
+        .AddHttpClientInstrumentation()
+        .AddOtlpExporter());
+
+app.MapPrometheusScrapingEndpoint(<span class="str">"/metrics"</span>);
+
+<span class="cmt">// System.Diagnostics.Metrics</span>
+<span class="kw">using</span> System.Diagnostics.Metrics;
+
+<span class="kw">var</span> meter = <span class="kw">new</span> Meter(<span class="str">"UserService"</span>);
+<span class="kw">var</span> counter = meter.CreateCounter&lt;<span class="kw">long</span>&gt;(<span class="str">"user.created"</span>);
+counter.Add(<span class="num">1</span>, <span class="kw">new</span> KeyValuePair&lt;string,object?&gt;(
+    <span class="str">"tenant"</span>, tenant));
+
+<span class="cmt">// ActivitySource (Tracing)</span>
+<span class="kw">using var</span> activity = MyActivitySource
+    .StartActivity(<span class="str">"FindUser"</span>);
+
+<span class="cmt">// Sentry / Application Insights</span></pre></div>
+    <div class="cell"><pre><span class="cmt"># OpenTelemetry Python</span>
+<span class="kw">from</span> opentelemetry <span class="kw">import</span> trace
+<span class="kw">from</span> opentelemetry.sdk.resources <span class="kw">import</span> Resource
+<span class="kw">from</span> opentelemetry.sdk.trace <span class="kw">import</span> TracerProvider
+<span class="kw">from</span> opentelemetry.exporter.otlp.proto.grpc
+    <span class="kw">import</span> trace_exporter
+<span class="kw">from</span> opentelemetry.instrumentation.fastapi
+    <span class="kw">import</span> FastAPIInstrumentor
+
+trace.set_tracer_provider(TracerProvider(
+    resource=Resource.create({<span class="str">"service.name"</span>: <span class="str">"user-api"</span>})
+))
+
+FastAPIInstrumentor.instrument_app(app)
+
+tracer = trace.get_tracer(__name__)
+<span class="kw">with</span> tracer.start_as_current_span(<span class="str">"find_user"</span>):
+    ...
+
+<span class="cmt"># prometheus_client 指标</span>
+<span class="kw">from</span> prometheus_client <span class="kw">import</span> Counter, make_asgi_app
+
+user_created = Counter(
+    <span class="str">"user_created_total"</span>,
+    <span class="str">"created users"</span>,
+    [<span class="str">"tenant"</span>]
+)
+user_created.labels(tenant=t).inc()
+
+app.mount(<span class="str">"/metrics"</span>, make_asgi_app())
+
+<span class="cmt"># Sentry SDK</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// OpenTelemetry Go</span>
+<span class="kw">import</span> (
+    <span class="str">"go.opentelemetry.io/otel"</span>
+    <span class="str">"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc"</span>
+    <span class="str">"go.opentelemetry.io/otel/sdk/trace"</span>
+)
+
+<span class="kw">func</span> initTracer() {
+    exp, _ := otlptracegrpc.New(ctx)
+    tp := trace.NewTracerProvider(
+        trace.WithBatcher(exp),
+        trace.WithResource(resource.NewWithAttributes(
+            semconv.SchemaURL,
+            semconv.ServiceName(<span class="str">"user-api"</span>),
+        )),
+    )
+    otel.SetTracerProvider(tp)
+}
+
+<span class="cmt">// prometheus client</span>
+<span class="kw">import</span> <span class="str">"github.com/prometheus/client_golang/prometheus"</span>
+
+<span class="kw">var</span> userCreated = prometheus.NewCounterVec(
+    prometheus.CounterOpts{
+        Name: <span class="str">"user_created_total"</span>,
+    },
+    []<span class="kw">string</span>{<span class="str">"tenant"</span>},
+)
+prometheus.MustRegister(userCreated)
+userCreated.WithLabelValues(t).Inc()
+
+<span class="cmt">// HTTP 指标端点</span>
+r.GET(<span class="str">"/metrics"</span>,
+    gin.WrapH(promhttp.Handler()))
+
+<span class="cmt">// pprof 性能分析</span>
+<span class="kw">import</span> _ <span class="str">"net/http/pprof"</span></pre></div>
+  </div>
+</div>
+
+<!-- gRPC -->
+<div class="section" id="grpc">
+  <div class="section-title">gRPC / 接口定义 gRPC / Protobuf</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// proto/user.proto (通用)</span>
+<span class="kw">syntax</span> = <span class="str">"proto3"</span>;
+<span class="kw">package</span> user.v1;
+<span class="kw">option</span> java_package = <span class="str">"com.example.user"</span>;
+
+<span class="kw">service</span> UserService {
+  <span class="kw">rpc</span> GetUser(GetUserReq) <span class="kw">returns</span> (User);
+  <span class="kw">rpc</span> StreamUsers(StreamReq)
+      <span class="kw">returns</span> (<span class="kw">stream</span> User);
+}
+
+<span class="cmt">// grpc-spring-boot-starter</span>
+@GrpcService
+<span class="kw">class</span> UserGrpcService
+        <span class="kw">extends</span> UserServiceGrpc.UserServiceImplBase {
+    @Override
+    <span class="kw">public void</span> getUser(GetUserReq req,
+            StreamObserver&lt;User&gt; resp) {
+        User u = service.find(req.getId());
+        resp.onNext(u);
+        resp.onCompleted();
+    }
+}
+
+<span class="cmt">// 调用方</span>
+@GrpcClient(<span class="str">"user-service"</span>)
+<span class="kw">private</span> UserServiceGrpc.UserServiceBlockingStub stub;
+User u = stub.getUser(GetUserReq.newBuilder()
+    .setId(<span class="num">1</span>).build());</pre></div>
+    <div class="cell"><pre><span class="cmt">// Grpc.AspNetCore</span>
+&lt;PackageReference Include=<span class="str">"Grpc.AspNetCore"</span>/&gt;
+&lt;Protobuf Include=<span class="str">"Protos/user.proto"</span>/&gt;
+
+<span class="kw">public class</span> UserGrpcService
+        : UserService.UserServiceBase {
+    <span class="kw">private readonly</span> UserService _svc;
+    <span class="kw">public</span> UserGrpcService(UserService svc) =&gt; _svc = svc;
+
+    <span class="kw">public override async Task</span>&lt;User&gt; GetUser(
+        GetUserReq req, ServerCallContext ctx) {
+        <span class="kw">return</span> <span class="kw">await</span> _svc.FindAsync(req.Id);
+    }
+
+    <span class="kw">public override async Task</span> StreamUsers(
+        StreamReq req,
+        IServerStreamWriter&lt;User&gt; stream,
+        ServerCallContext ctx) {
+        <span class="kw">await foreach</span> (<span class="kw">var</span> u <span class="kw">in</span> _svc.AllAsync())
+            <span class="kw">await</span> stream.WriteAsync(u);
+    }
+}
+
+<span class="cmt">// Program.cs</span>
+builder.Services.AddGrpc();
+app.MapGrpcService&lt;UserGrpcService&gt;();
+
+<span class="cmt">// 客户端</span>
+&lt;PackageReference Include=<span class="str">"Grpc.Net.Client"</span>/&gt;
+<span class="kw">using var</span> channel = GrpcChannel
+    .ForAddress(<span class="str">"https://user-svc:5001"</span>);
+<span class="kw">var</span> client = <span class="kw">new</span> UserService.UserServiceClient(channel);
+
+<span class="cmt">// gRPC JSON 转码 (.NET 8+)</span></pre></div>
+    <div class="cell"><pre><span class="cmt"># grpcio + grpcio-tools</span>
+<span class="kw">from</span> grpc <span class="kw">import</span> servicer_method, RpcMethodHandler
+<span class="kw">import</span> user_pb2, user_pb2_grpc
+
+<span class="kw">class</span> UserServicer(user_pb2_grpc.UserServiceServicer):
+
+    <span class="kw">def</span> GetUser(self, request, context):
+        u = service.find(request.id)
+        <span class="kw">if</span> u <span class="kw">is None</span>:
+            context.abort(grpc.StatusCode.NOT_FOUND,
+                          <span class="str">"not found"</span>)
+        <span class="kw">return</span> user_pb2.User(
+            id=u.id, name=u.name
+        )
+
+    <span class="kw">async def</span> StreamUsers(self, request, context):
+        <span class="kw">async for</span> u <span class="kw">in</span> service.all():
+            <span class="kw">yield</span> user_pb2.User(id=u.id, name=u.name)
+
+<span class="cmt"># 注册 (grpc.aio)</span>
+<span class="kw">import</span> grpc
+<span class="kw">from</span> grpc aio <span class="kw">import</span> add_Servicer_to_server
+
+server = grpc.aio.server()
+user_pb2_grpc.add_UserServiceServicer_to_server(
+    UserServicer(), server
+)
+server.add_insecure_port(<span class="str">"[::]:50051"</span>)
+<span class="kw">await</span> server.start()
+<span class="kw">await</span> server.wait_for_termination()</pre></div>
+    <div class="cell"><pre><span class="cmt">// google.golang.org/grpc</span>
+<span class="kw">type</span> userServer <span class="kw">struct</span> {
+    userpb.UnimplementedUserServiceServer
+    svc *UserService
+}
+
+<span class="kw">func</span> (s *userServer) GetUser(
+    ctx context.Context,
+    req *userpb.GetUserReq,
+) (*userpb.User, error) {
+    u, err := s.svc.Find(ctx, req.GetId())
+    <span class="kw">if</span> err != <span class="kw">nil</span> {
+        <span class="kw">return nil</span>, status.Errorf(
+            codes.NotFound, <span class="str">"not found"</span>)
+    }
+    <span class="kw">return</span> &amp;userpb.User{Id: u.ID, Name: u.Name}, <span class="kw">nil</span>
+}
+
+<span class="cmt">// 启动 gRPC server</span>
+<span class="kw">func</span> main() {
+    lis, _ := net.Listen(<span class="str">"tcp"</span>, <span class="str">":50051"</span>)
+    s := grpc.NewServer(
+        grpc.UnaryInterceptor(grpcMiddleware),
+    )
+    userpb.RegisterUserServiceServer(s, &amp;userServer{
+        svc: NewUserService(),
+    })
+    log.Println(<span class="str">"listening :50051"</span>)
+    s.Serve(lis)
+}
+
+<span class="cmt">// gRPC-Gateway 自动转 REST</span>
+<span class="cmt">// grpcurl 调试</span>
+<span class="cmt">// grpcurl -plaintext localhost:50051 list</span>
+
+<span class="cmt">// buf connect / reflection</span></pre></div>
+  </div>
+</div>
+
+<!-- Dockerfile -->
+<div class="section" id="docker">
+  <div class="section-title">Dockerfile 最佳实践</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt"># 多阶段构建 - Spring Boot</span>
+<span class="kw">FROM</span> eclipse-temurin:21-jdk AS build
+WORKDIR /app
+COPY . .
+RUN ./mvnw -q package -DskipTests
+
+<span class="kw">FROM</span> eclipse-temurin:21-jre-jammy
+RUN useradd -r -u 10001 app
+USER app
+WORKDIR /app
+COPY --from=build /app/target/*.jar app.jar
+ENV JAVA_OPTS=<span class="str">"-XX:MaxRAMPercentage=75.0 \
+  -XX:+UseG1GC -Djava.security.egd=file:/dev/./urandom"</span>
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=3s \
+  CMD curl -f http://localhost:8080/actuator/health || exit 1
+ENTRYPOINT [<span class="str">"sh"</span>, <span class="str">"-c"</span>, \
+  <span class="str">"java $JAVA_OPTS -jar app.jar"</span>]
+
+<span class="cmt"># Spring Boot 分层 jar (更优缓存)</span>
+<span class="kw">FROM</span> eclipse-temurin:21-jre-jammy
+COPY --from=build /app/target/app.jar /app.jar
+RUN java -Djarmode=layertools -jar /app.jar extract
+COPY dependencies/ ./
+COPY spring-boot-loader/ ./
+COPY snapshot-dependencies/ ./
+COPY application/ ./
+ENTRYPOINT [<span class="str">"java"</span>, <span class="str">"org.springframework.boot.loader.launch.JarLauncher"</span>]
+
+<span class="cmt"># Native (GraalVM)</span>
+<span class="kw">FROM</span> ghcr.io/graalvm/native-image-community:21 AS build
+RUN ./mvnw -Pnative package
+<span class="kw">FROM</span> debian:bookworm-slim
+COPY --from=build /app/target/app /app</pre></div>
+    <div class="cell"><pre><span class="cmt"># 多阶段构建 - ASP.NET Core</span>
+<span class="kw">FROM</span> mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+COPY *.csproj .
+RUN dotnet restore
+COPY . .
+RUN dotnet publish -c Release -o /app/publish \
+    /p:UseAppHost=<span class="kw">false</span>
+
+<span class="cmt"># 运行时 (chiseled 更小)</span>
+<span class="kw">FROM</span> mcr.microsoft.com/dotnet/aspnet:8.0-noble-chiseled
+WORKDIR /app
+COPY --from=build /app/publish .
+ENV ASPNETCORE_URLS=http://+:8080
+ENV ASPNETCORE_ENVIRONMENT=Production
+EXPOSE 8080
+USER $APP_UID
+ENTRYPOINT [<span class="str">"dotnet"</span>, <span class="str">"App.dll"</span>]
+
+<span class="cmt"># Self-contained (无运行时依赖)</span>
+RUN dotnet publish -c Release -r linux-x64 \
+    --self-contained <span class="kw">true</span> \
+    -p:PublishSingleFile=<span class="kw">true</span> \
+    -p:PublishTrimmed=<span class="kw">true</span> \
+    -o /app/publish
+<span class="kw">FROM</span> mcr.microsoft.com/dotnet/runtime-deps:8.0-noble-chiseled
+COPY --from=build /app/publish /app
+ENTRYPOINT [<span class="str">"/app/App"</span>]
+
+<span class="cmt"># NativeAOT (最小)</span>
+RUN dotnet publish -c Release -r linux-x64 \
+    -p:PublishAot=<span class="kw">true</span>
+<span class="kw">FROM</span> debian:bookworm-slim
+COPY --from=build /app/publish/App /app
+ENTRYPOINT [<span class="str">"/app/App"</span>]</pre></div>
+    <div class="cell"><pre><span class="cmt"># 多阶段构建 - Python</span>
+<span class="kw">FROM</span> python:3.12-slim AS build
+WORKDIR /app
+ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+RUN python -m venv /opt/venv
+ENV PATH=<span class="str">"/opt/venv/bin:$PATH"</span>
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+
+<span class="kw">FROM</span> python:3.12-slim
+RUN useradd -r -u 10001 app
+WORKDIR /app
+COPY --from=build /opt/venv /opt/venv
+COPY . .
+ENV PATH=<span class="str">"/opt/venv/bin:$PATH"</span> \
+     PYTHONUNBUFFERED=1 \
+     PYTHONDONTWRITEBYTECODE=1
+USER app
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=3s \
+  CMD python -c <span class="str">"import urllib.request;\
+urllib.request.urlopen('http://localhost:8000/healthz')"</span> || exit 1
+ENTRYPOINT [<span class="str">"gunicorn"</span>, <span class="str">"--bind"</span>, <span class="str">":8000"</span>, \
+  <span class="str">"--worker-class"</span>, <span class="str">"uvicorn.workers.UvicornWorker"</span>, \
+  <span class="str">"--workers"</span>, <span class="str">"4"</span>, <span class="str">"main:app"</span>]
+
+<span class="cmt"># 单文件打包: PyInstaller / Nuitka</span>
+<span class="cmt"># 注意: 多 worker 提升吞吐</span></pre></div>
+    <div class="cell"><pre><span class="cmt"># 多阶段构建 - Go (最小镜像)</span>
+<span class="kw">FROM</span> golang:1.23 AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 GOOS=linux go build \
+    -ldflags=<span class="str">"-s -w -X main.version=$(git describe --tags)"</span> \
+    -trimpath -o /out/app .
+
+<span class="cmt"># 方式 1: scratch (零基础镜像, 最小)</span>
+<span class="kw">FROM</span> scratch
+COPY --from=build /out/app /app
+COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
+ENV TZ=Asia/Shanghai
+EXPOSE 8080
+ENTRYPOINT [<span class="str">"/app"</span>]
+
+<span class="cmt"># 方式 2: distroless/static (无 shell)</span>
+<span class="kw">FROM</span> gcr.io/distroless/static-debian12:nonroot
+COPY --from=build /out/app /app
+USER nonroot:nonroot
+ENTRYPOINT [<span class="str">"/app"</span>]
+
+<span class="cmt"># 方式 3: alpine (调试友好)</span>
+<span class="kw">FROM</span> alpine:3.20
+RUN apk add --no-cache ca-certificates tzdata
+COPY --from=build /out/app /app
+ENTRYPOINT [<span class="str">"/app"</span>]
+
+<span class="cmt"># 镜像大小: ~10-20MB</span></pre></div>
+  </div>
+</div>
+
+<!-- K8s Deployment -->
+<div class="section" id="k8s">
+  <div class="section-title common">K8s Deployment 通用模板 (跨语言)</div>
+  <div class="grid common">
+    <div class="col-head common">Universal (适用于所有语言)</div>
+  </div>
+  <div class="grid common">
+    <div class="cell common"><pre><span class="cmt"># k8s/deployment.yaml</span>
+<span class="tag">apiVersion</span>: apps/v1
+<span class="tag">kind</span>: Deployment
+<span class="tag">metadata</span>:
+  <span class="tag">name</span>: user-service
+  <span class="tag">labels</span>: { <span class="tag">app</span>: user-service, <span class="tag">tier</span>: backend }
+<span class="tag">spec</span>:
+  <span class="tag">replicas</span>: <span class="num">3</span>
+  <span class="tag">strategy</span>:
+    <span class="tag">type</span>: RollingUpdate
+    <span class="tag">rollingUpdate</span>: { <span class="tag">maxSurge</span>: <span class="num">1</span>, <span class="tag">maxUnavailable</span>: <span class="num">0</span> }
+  <span class="tag">selector</span>:
+    <span class="tag">matchLabels</span>: { <span class="tag">app</span>: user-service }
+  <span class="tag">template</span>:
+    <span class="tag">metadata</span>:
+      <span class="tag">labels</span>: { <span class="tag">app</span>: user-service }
+      <span class="tag">annotations</span>:
+        <span class="tag">prometheus.io/scrape</span>: <span class="str">"true"</span>
+        <span class="tag">prometheus.io/port</span>: <span class="str">"8080"</span>
+        <span class="tag">prometheus.io/path</span>: <span class="str">"/metrics"</span>
+    <span class="tag">spec</span>:
+      <span class="tag">serviceAccountName</span>: user-service
+      <span class="tag">securityContext</span>:                  <span class="cmt"># Pod 级安全</span>
+        <span class="tag">runAsNonRoot</span>: <span class="kw">true</span>
+        <span class="tag">runAsUser</span>: <span class="num">10001</span>
+        <span class="tag">fsGroup</span>: <span class="num">10001</span>
+        <span class="tag">seccompProfile</span>: { <span class="tag">type</span>: RuntimeDefault }
+      <span class="tag">containers</span>:
+      - <span class="tag">name</span>: app
+        <span class="tag">image</span>: registry.example.com/user-service:<span class="str">v1.0.0</span>
+        <span class="tag">imagePullPolicy</span>: IfNotPresent
+        <span class="tag">ports</span>:
+        - { <span class="tag">name</span>: http, <span class="tag">containerPort</span>: <span class="num">8080</span> }
+        <span class="tag">envFrom</span>:
+        - <span class="tag">configMapRef</span>: { <span class="tag">name</span>: user-config }
+        - <span class="tag">secretRef</span>:    { <span class="tag">name</span>: user-secret }
+        <span class="tag">resources</span>:                         <span class="cmt"># 必填: 资源请求/限制</span>
+          <span class="tag">requests</span>: { <span class="tag">cpu</span>: <span class="str">"100m"</span>, <span class="tag">memory</span>: <span class="str">"128Mi"</span> }
+          <span class="tag">limits</span>:   { <span class="tag">cpu</span>: <span class="str">"500m"</span>, <span class="tag">memory</span>: <span class="str">"512Mi"</span> }
+        <span class="tag">securityContext</span>:                   <span class="cmt"># 容器级</span>
+          <span class="tag">allowPrivilegeEscalation</span>: <span class="kw">false</span>
+          <span class="tag">readOnlyRootFilesystem</span>: <span class="kw">true</span>
+          <span class="tag">capabilities</span>: { <span class="tag">drop</span>: [<span class="str">"ALL"</span>] }
+        <span class="tag">readinessProbe</span>:                    <span class="cmt"># 就绪检查</span>
+          <span class="tag">httpGet</span>: { <span class="tag">path</span>: <span class="str">/readyz</span>, <span class="tag">port</span>: http }
+          <span class="tag">initialDelaySeconds</span>: <span class="num">5</span>
+          <span class="tag">periodSeconds</span>: <span class="num">10</span>
+          <span class="tag">failureThreshold</span>: <span class="num">3</span>
+        <span class="tag">livenessProbe</span>:                     <span class="cmt"># 存活检查</span>
+          <span class="tag">httpGet</span>: { <span class="tag">path</span>: <span class="str">/healthz</span>, <span class="tag">port</span>: http }
+          <span class="tag">initialDelaySeconds</span>: <span class="num">15</span>
+          <span class="tag">periodSeconds</span>: <span class="num">20</span>
+        <span class="tag">startupProbe</span>:                      <span class="cmt"># 启动检查 (慢启动服务)</span>
+          <span class="tag">httpGet</span>: { <span class="tag">path</span>: <span class="str">/healthz</span>, <span class="tag">port</span>: http }
+          <span class="tag">failureThreshold</span>: <span class="num">30</span>
+          <span class="tag">periodSeconds</span>: <span class="num">10</span>
+        <span class="tag">lifecycle</span>:                         <span class="cmt"># 优雅终止</span>
+          <span class="tag">preStop</span>:
+            <span class="tag">exec</span>: { <span class="tag">command</span>: [<span class="str">"sleep"</span>, <span class="str">"5"</span>] }   <span class="cmt"># 等 endpoint 摘除</span>
+      <span class="tag">terminationGracePeriodSeconds</span>: <span class="num">60</span>
+      <span class="tag">affinity</span>:                           <span class="cmt"># 反亲和 (跨节点)</span>
+        <span class="tag">podAntiAffinity</span>:
+          <span class="tag">preferredDuringSchedulingIgnoredDuringExecution</span>:
+          - <span class="tag">weight</span>: <span class="num">100</span>
+            <span class="tag">podAffinityTerm</span>:
+              <span class="tag">labelSelector</span>:
+                <span class="tag">matchLabels</span>: { <span class="tag">app</span>: user-service }
+              <span class="tag">topologyKey</span>: kubernetes.io/hostname
+      <span class="tag">topologySpreadConstraints</span>:         <span class="cmt"># 跨可用区打散</span>
+      - <span class="tag">maxSkew</span>: <span class="num">1</span>
+        <span class="tag">topologyKey</span>: topology.kubernetes.io/zone
+        <span class="tag">whenUnsatisfiable</span>: DoNotSchedule
+        <span class="tag">labelSelector</span>:
+          <span class="tag">matchLabels</span>: { <span class="tag">app</span>: user-service }
+---
+<span class="tag">apiVersion</span>: v1
+<span class="tag">kind</span>: Service
+<span class="tag">metadata</span>:
+  <span class="tag">name</span>: user-service
+<span class="tag">spec</span>:
+  <span class="tag">selector</span>: { <span class="tag">app</span>: user-service }
+  <span class="tag">ports</span>:
+  - { <span class="tag">name</span>: http, <span class="tag">port</span>: <span class="num">80</span>, <span class="tag">targetPort</span>: http }
+---
+<span class="tag">apiVersion</span>: v1
+<span class="tag">kind</span>: ServiceAccount
+<span class="tag">metadata</span>: { <span class="tag">name</span>: user-service }
+<span class="tag">automountServiceAccountToken</span>: <span class="kw">false</span></pre></div>
+  </div>
+</div>
+
+<!-- Health/Graceful -->
+<div class="section" id="healthz">
+  <div class="section-title">健康检查 / 优雅终止 Health &amp; Graceful Shutdown</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// Spring Actuator</span>
+management.endpoint.health.probes.enabled=<span class="kw">true</span>
+<span class="cmt">// /actuator/health/liveness</span>
+<span class="cmt">// /actuator/health/readiness</span>
+
+<span class="cmt">// 自定义健康指标</span>
+@Component
+<span class="kw">class</span> DbHealth <span class="kw">implements</span> HealthIndicator {
+    @Override
+    <span class="kw">public</span> Health health() {
+        <span class="kw">return</span> repo.ping()
+            ? Health.up().build()
+            : Health.down().build();
+    }
+}
+
+<span class="cmt">// 优雅关闭</span>
+server.shutdown=graceful
+spring.lifecycle.timeout-per-shutdown-phase=30s
+
+<span class="cmt">// ContextClosedEvent 监听</span>
+@EventListener
+<span class="kw">public void</span> onShutdown(ContextClosedEvent e) {
+    log.info(<span class="str">"draining..."</span>);
+}
+
+<span class="cmt">// JVM 接收 SIGTERM 自动触发</span>
+<span class="cmt">// Dockerfile: STOPSIGNAL SIGTERM</span>
+
+<span class="cmt">// Pod preStop + terminationGracePeriod</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// ASP.NET Core 内置健康检查</span>
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck&lt;AppDb&gt;()
+    .AddUrlGroup(<span class="kw">new</span> Uri(<span class="str">"http://dep/health"</span>));
+
+app.MapHealthChecks(<span class="str">"/healthz"</span>);
+app.MapHealthChecks(<span class="str">"/readyz"</span>,
+    <span class="kw">new</span> HealthCheckOptions {
+        Predicate = _ =&gt; <span class="kw">true</span>,
+        ResponseWriter = UIResponseWriter
+            .WriteHealthCheckUIResponse
+    });
+
+<span class="cmt">// IHostApplicationLifetime 优雅关闭</span>
+<span class="kw">var</span> lifetime = app.Lifetime;
+lifetime.ApplicationStopping.Register(() =&gt; {
+    log.LogInformation(<span class="str">"draining..."</span>);
+});
+
+<span class="cmt">// 内置优雅关闭</span>
+builder.WebHost.ConfigureKestrel(o =&gt; {
+    o.Limits.KeepAliveTimeout = TimeSpan.FromSeconds(<span class="num">30</span>);
+});
+<span class="cmt">// 默认: 收到 SIGTERM 后停止接收新连接, 等待在途请求</span>
+
+<span class="cmt">// .NET 8+ ServerGarbageCollection</span>
+DOTNET_GCServer=<span class="num">1</span></pre></div>
+    <div class="cell"><pre><span class="cmt"># FastAPI 健康端点</span>
+@app.get(<span class="str">"/healthz"</span>)
+<span class="kw">async def</span> liveness():
+    <span class="kw">return</span> {<span class="str">"status"</span>: <span class="str">"up"</span>}
+
+@app.get(<span class="str">"/readyz"</span>)
+<span class="kw">async def</span> readiness(db: Session = Depends(get_db)):
+    <span class="kw">try</span>:
+        db.execute(text(<span class="str">"SELECT 1"</span>))
+    <span class="kw">except</span> Exception:
+        <span class="kw">raise</span> HTTPException(<span class="num">503</span>, <span class="str">"db down"</span>)
+    <span class="kw">return</span> {<span class="str">"status"</span>: <span class="str">"ready"</span>}
+
+<span class="cmt"># 优雅关闭: signal + asyncio.Event</span>
+<span class="kw">import</span> signal
+shutdown = asyncio.Event()
+
+<span class="kw">def</span> trigger_shutdown(*_):
+    shutdown.set()
+
+signal.signal(signal.SIGTERM, trigger_shutdown)
+
+@app.on_event(<span class="str">"shutdown"</span>)
+<span class="kw">async def</span> on_shutdown():
+    logger.info(<span class="str">"draining..."</span>)
+
+<span class="cmt"># gunicorn --graceful-timeout 30</span>
+<span class="cmt"># uvicorn --limit-concurrency 等待完成</span>
+
+<span class="cmt"># Lifespan (推荐)</span>
+@asynccontextmanager
+<span class="kw">async def</span> lifespan(app):
+    <span class="kw">yield</span>
+    <span class="cmt"># 关闭逻辑</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// 健康端点</span>
+r.GET(<span class="str">"/healthz"</span>, <span class="kw">func</span>(c *gin.Context) {
+    c.JSON(<span class="num">200</span>, gin.H{<span class="str">"status"</span>: <span class="str">"up"</span>})
+})
+
+r.GET(<span class="str">"/readyz"</span>, <span class="kw">func</span>(c *gin.Context) {
+    <span class="kw">if</span> err := db.Ping(); err != <span class="kw">nil</span> {
+        c.JSON(<span class="num">503</span>, gin.H{<span class="str">"status"</span>: <span class="str">"db down"</span>})
+        <span class="kw">return</span>
+    }
+    c.JSON(<span class="num">200</span>, gin.H{<span class="str">"status"</span>: <span class="str">"ready"</span>})
+})
+
+<span class="cmt">// 优雅关闭: signal.Notify + http.Server.Shutdown</span>
+srv := &amp;http.Server{Addr: <span class="str">":8080"</span>, Handler: r}
+<span class="kw">go func</span>() {
+    <span class="kw">if</span> err := srv.ListenAndServe(); err != <span class="kw">nil</span> &amp;&amp;
+       err != http.ErrServerClosed {
+        log.Fatal(err)
+    }
+}()
+
+quit := make(<span class="kw">chan</span> os.Signal, <span class="num">1</span>)
+signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
+&lt;-quit
+log.Println(<span class="str">"shutting down..."</span>)
+
+ctx, cancel := context.WithTimeout(
+    context.Background(), <span class="num">30</span>*time.Second)
+<span class="kw">defer</span> cancel()
+<span class="kw">if</span> err := srv.Shutdown(ctx); err != <span class="kw">nil</span> {
+    log.Fatal(err)
+}
+log.Println(<span class="str">"stopped"</span>)</pre></div>
+  </div>
+</div>
+
+<!-- ConfigMap -->
+<div class="section" id="configmap">
+  <div class="section-title common">ConfigMap / Secret 通用方案</div>
+  <div class="grid common">
+    <div class="col-head common">Universal (适用于所有语言)</div>
+  </div>
+  <div class="grid common">
+    <div class="cell common"><pre><span class="cmt"># 方案 1: 环境变量注入 (最通用, 跨语言无侵入)</span>
+<span class="tag">apiVersion</span>: v1
+<span class="tag">kind</span>: ConfigMap
+<span class="tag">metadata</span>: { <span class="tag">name</span>: user-config }
+<span class="tag">data</span>:
+  <span class="tag">APP_DB_URL</span>: <span class="str">"postgresql://db:5432/app"</span>
+  <span class="tag">APP_REDIS_HOST</span>: <span class="str">"redis:6379"</span>
+  <span class="tag">APP_LOG_LEVEL</span>: <span class="str">"info"</span>
+---
+<span class="tag">apiVersion</span>: v1
+<span class="tag">kind</span>: Secret
+<span class="tag">metadata</span>: { <span class="tag">name</span>: user-secret }
+<span class="tag">type</span>: Opaque
+<span class="tag">stringData</span>:
+  <span class="tag">APP_DB_PASSWORD</span>: <span class="str">"s3cr3t"</span>
+  <span class="tag">APP_JWT_SECRET</span>: <span class="str">"..."</span>
+---
+<span class="cmt"># Deployment 引用</span>
+<span class="tag">spec</span>:
+  <span class="tag">containers</span>:
+  - <span class="tag">name</span>: app
+    <span class="tag">envFrom</span>:
+    - <span class="tag">configMapRef</span>: { <span class="tag">name</span>: user-config }
+    - <span class="tag">secretRef</span>:    { <span class="tag">name</span>: user-secret }
+
+<span class="cmt"># 方案 2: 挂载为文件 (适合 YAML/TOML 配置)</span>
+<span class="tag">spec</span>:
+  <span class="tag">containers</span>:
+  - <span class="tag">name</span>: app
+    <span class="tag">volumeMounts</span>:
+    - { <span class="tag">name</span>: cfg, <span class="tag">mountPath</span>: <span class="str">/etc/app</span>, <span class="tag">readOnly</span>: <span class="kw">true</span> }
+  <span class="tag">volumes</span>:
+  - <span class="tag">name</span>: cfg
+    <span class="tag">configMap</span>: { <span class="tag">name</span>: user-config }
+    <span class="cmt"># 挂载后文件更新自动滚动 (symlink 原子切换)</span>
+
+<span class="cmt"># 方案 3: 外部 Secret Store (生产推荐)</span>
+<span class="cmt"># External Secrets Operator + AWS Secrets Manager / Vault</span>
+<span class="tag">apiVersion</span>: external-secrets.io/v1beta1
+<span class="tag">kind</span>: ExternalSecret
+<span class="tag">spec</span>:
+  <span class="tag">secretStoreRef</span>: { <span class="tag">name</span>: vault-backend, <span class="tag">kind</span>: SecretStore }
+  <span class="tag">target</span>: { <span class="tag">name</span>: user-secret }
+  <span class="tag">data</span>:
+  - { <span class="tag">remoteRef</span>: { <span class="tag">key</span>: prod/user/db-password }, <span class="tag">secretKey</span>: APP_DB_PASSWORD }
+
+<span class="cmt"># 12-Factor App 最佳实践</span>
+<span class="cmt"># 1. 环境变量优先, 配置即代码</span>
+<span class="cmt"># 2. Secret 不入镜像不入 Git</span>
+<span class="cmt"># 3. 不同环境 (dev/staging/prod) 用不同 namespace + ConfigMap</span>
+<span class="cmt"># 4. 配置变更通过 Reloader 自动滚动 Deployment</span></pre></div>
+  </div>
+</div>
+
+<!-- HPA -->
+<div class="section" id="hpa">
+  <div class="section-title common">HPA 自动伸缩 通用方案</div>
+  <div class="grid common">
+    <div class="col-head common">Universal (适用于所有语言)</div>
+  </div>
+  <div class="grid common">
+    <div class="cell common"><pre><span class="cmt"># 基于 CPU/内存的 HPA</span>
+<span class="tag">apiVersion</span>: autoscaling/v2
+<span class="tag">kind</span>: HorizontalPodAutoscaler
+<span class="tag">metadata</span>: { <span class="tag">name</span>: user-service }
+<span class="tag">spec</span>:
+  <span class="tag">scaleTargetRef</span>:
+    <span class="tag">apiVersion</span>: apps/v1
+    <span class="tag">kind</span>: Deployment
+    <span class="tag">name</span>: user-service
+  <span class="tag">minReplicas</span>: <span class="num">3</span>
+  <span class="tag">maxReplicas</span>: <span class="num">20</span>
+  <span class="tag">metrics</span>:
+  - <span class="tag">type</span>: Resource
+    <span class="tag">resource</span>:
+      <span class="tag">name</span>: cpu
+      <span class="tag">target</span>: { <span class="tag">type</span>: Utilization, <span class="tag">averageUtilization</span>: <span class="num">70</span> }
+  - <span class="tag">type</span>: Resource
+    <span class="tag">resource</span>:
+      <span class="tag">name</span>: memory
+      <span class="tag">target</span>: { <span class="tag">type</span>: Utilization, <span class="tag">averageUtilization</span>: <span class="num">80</span> }
+  <span class="tag">behavior</span>:                              <span class="cmt"># 防抖 (必填)</span>
+    <span class="tag">scaleUp</span>:
+      <span class="tag">policies</span>:
+      - { <span class="tag">type</span>: Percent, <span class="tag">value</span>: <span class="num">100</span>, <span class="tag">periodSeconds</span>: <span class="num">60</span> }
+      <span class="tag">selectPolicy</span>: Max
+      <span class="tag">stabilizationWindowSeconds</span>: <span class="num">0</span>
+    <span class="tag">scaleDown</span>:
+      <span class="tag">policies</span>:
+      - { <span class="tag">type</span>: Percent, <span class="tag">value</span>: <span class="num">50</span>, <span class="tag">periodSeconds</span>: <span class="num">60</span> }
+      <span class="tag">stabilizationWindowSeconds</span>: <span class="num">300</span>   <span class="cmt"># 5 分钟稳定期</span>
+---
+<span class="cmt"># 基于自定义指标 (Prometheus Adapter / KEDA)</span>
+<span class="tag">apiVersion</span>: autoscaling/v2
+<span class="tag">kind</span>: HorizontalPodAutoscaler
+<span class="tag">spec</span>:
+  <span class="tag">metrics</span>:
+  - <span class="tag">type</span>: Pods
+    <span class="tag">pods</span>:
+      <span class="tag">metric</span>: { <span class="tag">name</span>: http_requests_per_second }
+      <span class="tag">target</span>: { <span class="tag">type</span>: AverageValue, <span class="tag">averageValue</span>: <span class="str">"1000"</span> }
+
+<span class="cmt"># KEDA (事件驱动伸缩, 推荐)</span>
+<span class="tag">apiVersion</span>: keda.sh/v1alpha1
+<span class="tag">kind</span>: ScaledObject
+<span class="tag">spec</span>:
+  <span class="tag">scaleTargetRef</span>: { <span class="tag">name</span>: user-service }
+  <span class="tag">minReplicaCount</span>: <span class="num">0</span>      <span class="cmt"># 可缩到 0 (省成本)</span>
+  <span class="tag">maxReplicaCount</span>: <span class="num">50</span>
+  <span class="tag">triggers</span>:
+  - <span class="tag">type</span>: prometheus
+    <span class="tag">metadata</span>:
+      <span class="tag">serverAddress</span>: <span class="str">http://prometheus:9090</span>
+      <span class="tag">metricName</span>: http_rps
+      <span class="tag">threshold</span>: <span class="str">"1000"</span>
+      <span class="tag">query</span>: <span class="str">sum(rate(http_requests_total[1m]))</span>
+
+<span class="cmt"># 注意事项 (跨语言)</span>
+<span class="cmt"># 1. resources.requests/limits 必填, 否则 CPU HPA 失效</span>
+<span class="cmt"># 2. JVM/.NET 启动慢, 配 startupProbe 避免误杀</span>
+<span class="cmt"># 3. Python GIL 限制: CPU 密集场景增加 worker 数而非线程</span>
+<span class="cmt"># 4. Go 单 Pod 可扛高并发, 副本数可更少</span>
+<span class="cmt"># 5. 配合 PodDisruptionBudget 保障最小可用</span>
+---
+<span class="tag">apiVersion</span>: policy/v1
+<span class="tag">kind</span>: PodDisruptionBudget
+<span class="tag">metadata</span>: { <span class="tag">name</span>: user-service-pdb }
+<span class="tag">spec</span>:
+  <span class="tag">minAvailable</span>: <span class="num">2</span>
+  <span class="tag">selector</span>: { <span class="tag">matchLabels</span>: { <span class="tag">app</span>: user-service } }</pre></div>
+  </div>
+</div>
+
+<!-- Common Deploy Checklist -->
+<div class="section" id="common-deploy">
+  <div class="section-title common">通用部署清单 (跨语言独立于运行时)</div>
+  <div class="grid common">
+    <div class="col-head common">Universal Production Checklist</div>
+  </div>
+  <div class="grid common">
+    <div class="cell common"><pre><span class="kw">[镜像]</span>
+□ 使用多阶段构建, 最终镜像不含编译工具链
+□ 使用确定的基础镜像版本 (tag 而非 latest)
+□ 非 root 用户运行 (USER 10001 / nonroot)
+□ 只读根文件系统 + capabilities drop ALL
+□ 镜像扫描 (Trivy / Grype) 集成到 CI
+□ 镜像签名 (cosign) 验证供应链
+
+<span class="kw">[配置]</span>
+□ 12-Factor: 配置通过环境变量注入, 不打入镜像
+□ Secret 走 External Secrets / Vault, 不入 Git
+□ 不同环境 (dev/staging/prod) 隔离 namespace
+□ 敏感信息加密存储 (etcd encryption at rest)
+
+<span class="kw">[K8s]</span>
+□ resources.requests/limits 必填 (CPU + Memory)
+□ readiness/liveness/startup probe 配置
+□ preStop hook + terminationGracePeriodSeconds 优雅终止
+□ PodAntiAffinity / topologySpreadConstraints 高可用分布
+□ PodDisruptionBudget 保障维护期最小可用
+□ NetworkPolicy 限制东西向流量
+□ PriorityClass / ResourceQuota / LimitRange
+
+<span class="kw">[伸缩]</span>
+□ HPA 基于 CPU/内存 + 自定义指标
+□ KEDA 事件驱动伸缩 (Kafka/Redis 队列)
+□ scaleDown stabilizationWindow 防抖
+
+<span class="kw">[可观测性]</span>
+□ 结构化 JSON 日志 + trace_id 串联
+□ 集中日志 (ELK / Loki)
+□ Prometheus 指标 + Grafana 仪表盘
+□ OpenTelemetry 分布式追踪 (Jaeger / Tempo)
+□ Sentry 错误聚合
+□ Golden Signals: 延迟/流量/错误/饱和度
+
+<span class="kw">[网络]</span>
+□ Ingress + TLS 终止
+□ mTLS (Istio / Linkerd) 服务间加密
+□ gRPC 走 HTTP/2, 注意 ingress 配置
+□ 限流 (Envoy / Nginx Ingress rate-limit)
+□ Circuit Breaker (Resilience4j / Polly / opossum)
+
+<span class="kw">[CI/CD]</span>
+□ GitOps (ArgoCD / Flux) 声明式部署
+□ 蓝绿 / 金丝雀 (Argo Rollouts / Flagger)
+□ Helm / Kustomize 模板管理
+□ 自动化测试 + 安全扫描门禁
+□ 制品库 (Harbor / GAR) 版本化
+
+<span class="kw">[韧性]</span>
+□ 超时设置 (HTTP client / DB pool)
+□ 重试 + 指数退避 + 抖动
+□ 断路器防止级联故障
+□ Bulkhead 隔离舱避免资源耗尽
+□ Chaos Engineering (Chaos Mesh) 验证
+
+<span class="kw">[安全]</span>
+□ 镜像最小化 (distroless / scratch / chiseled)
+□ Pod Security Standards: restricted
+□ RBAC 最小权限 (ServiceAccount + Role)
+□ NetworkPolicy 默认拒绝
+□ Secret 轮换机制
+□ 审计日志 (Audit Policy)</pre></div>
+  </div>
+</div>
+
+<!-- Checklist per language -->
+<div class="section" id="checklist">
+  <div class="section-title">语言专属上线 Checklist</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="kw">[JVM 调优]</span>
+□ 容器感知: -XX:MaxRAMPercentage=75.0
+□ GC: G1 (默认) / ZGC (低延迟)
+□ -XX:+ExitOnOutOfMemoryError
+  (避免 OOM 后僵死)
+□ -Djava.security.egd=file:/dev/./urandom
+  (加速 SecureRandom 启动)
+□ 关闭 JMX/RMI 远程端口
+
+<span class="kw">[Spring Boot]</span>
+□ spring.profiles.active=prod
+□ management.endpoints 最小暴露
+□ server.shutdown=graceful
+□ 连接池: HikariCP maximumPoolSize
+□ Resilience4j 断路器/限流
+
+<span class="kw">[镜像]</span>
+□ jlink 自定义 JRE 减小体积
+□ 或 GraalVM Native Image (启动快)
+□ 分层 jar 优化缓存命中
+□ eclipse-temurin 官方基础镜像
+
+<span class="kw">[监控]</span>
+□ Micrometer + Prometheus
+□ JVM 指标: heap/thread/gc
+□ OpenTelemetry Agent 自动埋点
+□ Arthas 在线诊断 (慎用)</pre></div>
+    <div class="cell"><pre><span class="kw">[.NET 调优]</span>
+□ DOTNET_GCServer=1 (服务器 GC)
+□ DOTNET_GCHeapCount (多核分组)
+□ DOTNET_SYSTEM_NET_HTTP_SOCKETSHTTPCONNECTIONS2
+□ Server GC + Concurrent GC
+□ ReadyToRun (R2R) 加速启动
+□ NativeAOT (启动 &lt;100ms)
+
+<span class="kw">[ASP.NET Core]</span>
+□ ASPNETCORE_ENVIRONMENT=Production
+□ Kestrel 限制: MaxConcurrentConnections
+□ 输出缓存 / 响应压缩
+□ Polly 断路器/重试
+□ 身份认证: JWT Bearer / Cookie
+
+<span class="kw">[镜像]</span>
+□ chiseled 镜像 (无 shell, ~50MB)
+□ self-contained + PublishSingleFile
+□ INI duble underscore 环境变量覆盖
+□ mcr.microsoft.com 官方镜像
+
+<span class="kw">[监控]</span>
+□ OpenTelemetry .NET SDK
+□ EventCounters 指标
+□ dotnet-counters / dotnet-trace 诊断
+□ dotnet-dump 内存分析
+□ Application Insights / Sentry</pre></div>
+    <div class="cell"><pre><span class="kw">[运行时]</span>
+□ PYTHONUNBUFFERED=1 (实时日志)
+□ PYTHONDONTWRITEBYTECODE=1
+□ Python 3.12+ (性能提升)
+□ uvloop 加速事件循环
+□ orjson 替代 json (10x 速度)
+□ CPU 密集: 多进程 (gunicorn workers)
+□ IO 密集: asyncio + uvicorn
+
+<span class="kw">[FastAPI]</span>
+□ gunicorn + UvicornWorker (生产)
+□ workers = (2*CPU)+1
+□ --limit-concurrency 防过载
+□ --timeout-keep-alive
+□ Pydantic v2 (Rust 内核, 50x 快)
+□ 异步 DB: asyncpg / SQLAlchemy 2.0
+
+<span class="kw">[镜像]</span>
+□ python:3.12-slim (非 alpine, 兼容性更好)
+□ 多阶段构建 + venv
+□ .dockerignore 排除 __pycache__/.venv
+□ pip install --no-cache-dir
+
+<span class="kw">[监控]</span>
+□ OpenTelemetry Python SDK
+□ prometheus_client
+□ structlog JSON 日志
+□ Sentry SDK (异步)
+□ py-spy 性能采样</pre></div>
+    <div class="cell"><pre><span class="kw">[构建]</span>
+□ CGO_ENABLED=0 (静态二进制)
+□ -ldflags="-s -w" (去调试信息)
+□ -trimpath (去本地路径)
+□ go mod vendor (可重复构建)
+□ UPX 压缩 (可选, 注意启动开销)
+
+<span class="kw">[运行时]</span>
+□ GOMAXPROCS (默认 = CPU 限制, 1.22+ 自动)
+□ GOGC=100 (默认) / GOMEMLIMIT (软限制)
+□ GODEBUG=madvdontneed=1 (内存归还)
+□ net/http: ReadTimeout/WriteTimeout
+□ IdleConnTimeout 控制连接复用
+
+<span class="kw">[服务]</span>
+□ http.Server.SetKeepAlivesEnabled
+□ MaxHeaderBytes 防大 header 攻击
+□ context.Context 全链路传递
+□ errgroup 并发 + 错误传播
+□ fx / wire 依赖注入
+
+<span class="kw">[镜像]</span>
+□ FROM scratch (零基础镜像)
+□ 或 distroless/static (有 CA 证书)
+□ 必须包含 ca-certificates.crt (HTTPS)
+□ 非 root: USER 65532:65532
+□ 单一二进制, 启动 &lt;50ms
+
+<span class="kw">[监控]</span>
+□ log/slog (1.21+) 或 zap/zerolog
+□ expvar / pprof 性能指标
+□ OpenTelemetry Go SDK
+□ runtime/metrics (GC/Goroutine)
+□ dtm / fgprof 火焰图</pre></div>
+  </div>
+</div>
+
+<footer>
+  <p>Java (Spring Boot) / C# (ASP.NET Core) / Python (FastAPI) / Go (Gin) REST API · 微服务 · K8s 部署最佳实践对比</p>
+  <p>通用部署与运维部分独立成节, 便于跨语言复用</p>
+</footer>
+
+</body>
+</html>

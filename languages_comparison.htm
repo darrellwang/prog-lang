@@ -1,0 +1,2960 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java / C# / Python / Go 语法对比</title>
+<meta name="description" content="Java, C# (.NET Core), Python, Golang 语法对比与示例">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    font-size: 14px;
+    margin: 0;
+    padding: 0 16px 80px;
+    background: #fafafa;
+    color: #222;
+  }
+  header {
+    text-align: center;
+    padding: 28px 8px 8px;
+  }
+  header h1 {
+    color: #c0392b;
+    margin: 0 0 6px;
+    font-size: 30px;
+    letter-spacing: 1px;
+  }
+  header p {
+    color: #555;
+    font-size: 13px;
+    margin: 4px 0;
+  }
+  nav {
+    background: #eef2f7;
+    border: 1px solid #d6dde7;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 18px auto;
+    max-width: 1180px;
+    column-count: 4;
+    column-gap: 18px;
+    font-size: 13px;
+  }
+  nav a {
+    color: #2a6496;
+    text-decoration: none;
+    display: block;
+    padding: 2px 0;
+    break-inside: avoid;
+  }
+  nav a:hover { text-decoration: underline; }
+  .section {
+    max-width: 1180px;
+    margin: 26px auto 0;
+    border: 1px solid #e1e6ec;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .section-title {
+    background: #2c3e50;
+    color: #fff;
+    padding: 12px 16px;
+    font-size: 17px;
+    letter-spacing: 1.5px;
+    font-weight: 600;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .col-head {
+    background: #eaf0f6;
+    padding: 8px 10px;
+    font-weight: 700;
+    font-size: 13px;
+    border-right: 1px solid #e1e6ec;
+    text-align: center;
+  }
+  .col-head:last-child { border-right: none; }
+  .col-head.java { color: #b07219; }
+  .col-head.csharp { color: #178600; }
+  .col-head.python { color: #3572A5; }
+  .col-head.go { color: #00ADD8; }
+  .cell {
+    padding: 12px 14px;
+    border-right: 1px solid #eef1f5;
+    border-top: 1px solid #eef1f5;
+    vertical-align: top;
+    font-size: 12.5px;
+  }
+  .cell:last-child { border-right: none; }
+  pre {
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: "JetBrains Mono", "Fira Code", Consolas, "Courier New", monospace;
+    font-size: 12px;
+    line-height: 1.55;
+    color: #1f2933;
+  }
+  .cmt { color: #2e8b57; font-style: italic; }
+  .kw  { color: #b41a1a; font-weight: 600; }
+  .str { color: #8b0000; }
+  .num { color: #005cc5; }
+  .none { color: #999; font-style: italic; }
+  footer {
+    text-align: center;
+    color: #888;
+    font-size: 12px;
+    margin-top: 36px;
+  }
+  @media (max-width: 980px) {
+    .grid { grid-template-columns: 1fr; }
+    .col-head { border-right: none; border-bottom: 1px solid #e1e6ec; }
+    .cell { border-right: none; }
+    nav { column-count: 2; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Java / C# / Python / Go 语法对比</h1>
+  <p>这是一份 Java、C# (.NET Core)、Python、Golang 四种主流编程语言在语法层面的速查对比与示例。</p>
+  <p>仅覆盖常见语法差异，并非语言完整概览。希望对你有帮助！</p>
+</header>
+
+<nav>
+  <a href="#program">程序结构</a>
+  <a href="#comments">注释</a>
+  <a href="#datatypes">数据类型</a>
+  <a href="#constants">常量</a>
+  <a href="#enumerations">枚举</a>
+  <a href="#operators">运算符</a>
+  <a href="#choices">选择结构</a>
+  <a href="#loops">循环</a>
+  <a href="#arrays">数组</a>
+  <a href="#functions">函数</a>
+  <a href="#strings">字符串</a>
+  <a href="#exceptions">异常处理</a>
+  <a href="#packages">命名空间 / 包</a>
+  <a href="#classes">类 / 接口</a>
+  <a href="#constructors">构造 / 析构</a>
+  <a href="#objects">对象</a>
+  <a href="#properties">属性</a>
+  <a href="#structs">结构体</a>
+  <a href="#generics">泛型</a>
+  <a href="#concurrency">并发</a>
+  <a href="#consoleio">控制台 I/O</a>
+  <a href="#fileio">文件 I/O</a>
+  <a href="#errorparadigm">错误处理范式</a>
+  <a href="#unittest">单元测试</a>
+  <a href="#json">JSON 处理</a>
+  <a href="#http">HTTP 服务</a>
+  <a href="#datetime">日期时间</a>
+  <a href="#collections">集合 / 容器</a>
+  <a href="#regex">正则表达式</a>
+</nav>
+
+<!-- Program Structure -->
+<div class="section" id="program">
+  <div class="section-title">程序结构 Program Structure</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="kw">package</span> hello;
+
+<span class="kw">public class</span> HelloWorld {
+    <span class="kw">public static void</span> <span class="kw">main</span>(String[] args) {
+        String name = <span class="str">"Java"</span>;
+
+        <span class="cmt">// 从命令行读取参数</span>
+        <span class="kw">if</span> (args.length == <span class="num">1</span>)
+            name = args[<span class="num">0</span>];
+
+        System.out.println(<span class="str">"Hello, "</span> + name + <span class="str">"!"</span>);
+    }
+}</pre></div>
+    <div class="cell"><pre><span class="kw">using</span> System;
+
+<span class="kw">namespace</span> Hello {
+    <span class="kw">public class</span> HelloWorld {
+        <span class="kw">public static void</span> <span class="kw">Main</span>(string[] args) {
+            string name = <span class="str">"C#"</span>;
+
+            <span class="cmt">// 从命令行读取参数</span>
+            <span class="kw">if</span> (args.Length == <span class="num">1</span>)
+                name = args[<span class="num">0</span>];
+
+            Console.WriteLine(<span class="str">$"Hello, {name}!"</span>);
+        }
+    }
+}</pre></div>
+    <div class="cell"><pre><span class="cmt"># hello.py</span>
+<span class="kw">import</span> sys
+
+<span class="kw">def</span> main():
+    name = <span class="str">"Python"</span>
+
+    <span class="cmt"># 从命令行读取参数</span>
+    <span class="kw">if</span> len(sys.argv) == <span class="num">2</span>:
+        name = sys.argv[<span class="num">1</span>]
+
+    print(<span class="str">f"Hello, {name}!"</span>)
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    main()</pre></div>
+    <div class="cell"><pre><span class="cmt">// hello.go</span>
+<span class="kw">package</span> main
+
+<span class="kw">import</span> (
+    <span class="str">"fmt"</span>
+    <span class="str">"os"</span>
+)
+
+<span class="kw">func</span> main() {
+    name := <span class="str">"Go"</span>
+
+    <span class="cmt">// 从命令行读取参数</span>
+    <span class="kw">if</span> len(os.Args) == <span class="num">2</span> {
+        name = os.Args[<span class="num">1</span>]
+    }
+
+    fmt.Printf(<span class="str">"Hello, %s!\n"</span>, name)
+}</pre></div>
+  </div>
+</div>
+
+<!-- Comments -->
+<div class="section" id="comments">
+  <div class="section-title">注释 Comments</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// 单行注释</span>
+
+<span class="cmt">/* 多行
+   注释 */</span>
+
+<span class="cmt">/** Javadoc 文档注释
+ *  @param name 用户名
+ */</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// 单行注释</span>
+
+<span class="cmt">/* 多行
+   注释 */</span>
+
+<span class="cmt">/// XML 单行文档注释</span>
+<span class="cmt">/** XML 多行文档注释 */</span>
+<span class="cmt">/// &lt;summary&gt;描述&lt;/summary&gt;</span></pre></div>
+    <div class="cell"><pre><span class="cmt"># 单行注释</span>
+
+<span class="str">"""多行字符串常用作
+   文档注释 (docstring)"""</span>
+
+<span class="str">'''同样可使用
+   三引号'''</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// 单行注释</span>
+
+<span class="cmt">/* 多行
+   注释 */</span>
+
+<span class="cmt">// Go 文档注释紧邻声明
+// 以 // 开头，由 go doc / godoc 解析</span></pre></div>
+  </div>
+</div>
+
+<!-- Data Types -->
+<div class="section" id="datatypes">
+  <div class="section-title">数据类型 Data Types</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// 基本类型 (primitive)</span>
+<span class="kw">boolean</span>  <span class="kw">byte</span>  <span class="kw">char</span>
+<span class="kw">short</span>  <span class="kw">int</span>  <span class="kw">long</span>
+<span class="kw">float</span>  <span class="kw">double</span>
+
+<span class="cmt">// 引用类型</span>
+Object  String
+数组、类、接口
+
+<span class="cmt">// int 转 String</span>
+<span class="kw">int</span> x = <span class="num">123</span>;
+String s = Integer.toString(x);
+
+<span class="cmt">// String 转 int</span>
+x = Integer.parseInt(<span class="str">"456"</span>);
+
+<span class="cmt">// double 转 int (截断)</span>
+<span class="kw">double</span> z = <span class="num">3.5</span>;
+x = (<span class="kw">int</span>) z;  <span class="cmt">// 3</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// 值类型</span>
+<span class="kw">bool</span> <span class="kw">byte</span> <span class="kw">sbyte</span> <span class="kw">char</span>
+<span class="kw">short</span> <span class="kw">ushort</span> <span class="kw">int</span> <span class="kw">uint</span>
+<span class="kw">long</span> <span class="kw">ulong</span> <span class="kw">float</span>
+<span class="kw">double</span> <span class="kw">decimal</span>
+
+<span class="cmt">// 引用类型</span>
+object string
+数组、类、接口、委托
+
+<span class="cmt">// int 转 string</span>
+<span class="kw">int</span> x = <span class="num">123</span>;
+string s = x.ToString();
+
+<span class="cmt">// string 转 int</span>
+x = <span class="kw">int</span>.Parse(<span class="str">"456"</span>);
+x = Convert.ToInt32(<span class="str">"456"</span>);
+
+<span class="cmt">// double 转 int</span>
+<span class="kw">double</span> z = <span class="num">3.5</span>;
+x = (<span class="kw">int</span>) z;  <span class="cmt">// 3</span></pre></div>
+    <div class="cell"><pre><span class="cmt"># 动态类型，无需声明</span>
+<span class="kw">int</span>     <span class="num">123</span>
+<span class="kw">float</span>   <span class="num">3.14</span>
+<span class="kw">bool</span>    <span class="kw">True</span> / <span class="kw">False</span>
+<span class="kw">str</span>     <span class="str">"hi"</span>
+<span class="kw">bytes</span>   b<span class="str">"hi"</span>
+<span class="kw">None</span>    <span class="kw">None</span>
+
+<span class="cmt"># 类型提示 (Python 3.6+)</span>
+x: <span class="kw">int</span> = <span class="num">123</span>
+
+<span class="cmt"># int 转 str</span>
+x = <span class="num">123</span>
+s = str(x)
+
+<span class="cmt"># str 转 int</span>
+x = <span class="kw">int</span>(<span class="str">"456"</span>)
+
+<span class="cmt"># float 转 int (截断)</span>
+z = <span class="num">3.5</span>
+x = <span class="kw">int</span>(z)  <span class="cmt"># 3</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// 基本类型</span>
+<span class="kw">bool</span> <span class="kw">string</span>
+<span class="kw">int</span> <span class="kw">int8</span> <span class="kw">int16</span> <span class="kw">int32</span> <span class="kw">int64</span>
+<span class="kw">uint</span> <span class="kw">uint8</span> ... <span class="kw">uint64</span>
+<span class="kw">float32</span> <span class="kw">float64</span>
+<span class="kw">complex64</span> <span class="kw">complex128</span>
+<span class="kw">byte</span> <span class="kw">rune</span>
+
+<span class="cmt">// int 转 string</span>
+x := <span class="num">123</span>
+s := strconv.Itoa(x)
+s = fmt.Sprintf(<span class="str">"%d"</span>, x)
+
+<span class="cmt">// string 转 int</span>
+x, _ = strconv.Atoi(<span class="str">"456"</span>)
+
+<span class="cmt">// float64 转 int (截断)</span>
+z := <span class="num">3.5</span>
+x = <span class="kw">int</span>(z)  <span class="cmt">// 3</span></pre></div>
+  </div>
+</div>
+
+<!-- Constants -->
+<div class="section" id="constants">
+  <div class="section-title">常量 Constants</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// 编译期常量</span>
+<span class="kw">final</span> <span class="kw">double</span> PI = <span class="num">3.14</span>;
+
+<span class="cmt">// 类内静态常量</span>
+<span class="kw">public static final</span> <span class="kw">int</span> MAX = <span class="num">100</span>;
+
+<span class="cmt">// interface 中字段默认 public static final</span>
+<span class="kw">interface</span> Cfg {
+    <span class="kw">int</span> TIMEOUT = <span class="num">30</span>;
+}</pre></div>
+    <div class="cell"><pre><span class="cmt">// 编译期常量</span>
+<span class="kw">const</span> <span class="kw">double</span> PI = <span class="num">3.14</span>;
+
+<span class="cmt">// 运行期只读，可在构造函数中赋值</span>
+<span class="kw">readonly</span> <span class="kw">int</span> MAX_HEIGHT = <span class="num">9</span>;
+
+<span class="cmt">// 全局常量</span>
+<span class="kw">public static const</span> <span class="kw">int</span> MAX = <span class="num">100</span>;</pre></div>
+    <div class="cell"><pre><span class="cmt"># Python 无真正的编译期常量</span>
+<span class="cmt"># 约定：全大写表示常量</span>
+PI = <span class="num">3.14</span>
+MAX_HEIGHT = <span class="num">9</span>
+
+<span class="cmt"># 使用 Enum / dataclass 冻结</span>
+<span class="kw">from</span> enum <span class="kw">import</span> Enum
+<span class="kw">class</span> Cfg(Enum):
+    TIMEOUT = <span class="num">30</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// 编译期常量</span>
+<span class="kw">const</span> PI = <span class="num">3.14</span>
+<span class="kw">const</span> MaxHeight <span class="kw">int</span> = <span class="num">9</span>
+
+<span class="cmt">// iota 自增常量</span>
+<span class="kw">const</span> (
+    Sunday = <span class="kw">iota</span>
+    Monday
+    Tuesday
+)</pre></div>
+  </div>
+</div>
+
+<!-- Enumerations -->
+<div class="section" id="enumerations">
+  <div class="section-title">枚举 Enumerations</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="kw">enum</span> Action {
+    Start, Stop, Rewind, Forward
+}
+
+<span class="cmt">// 可带构造参数（本质是类）</span>
+<span class="kw">enum</span> Status {
+    Flunk(<span class="num">50</span>), Pass(<span class="num">70</span>), Excel(<span class="num">90</span>);
+    <span class="kw">private final int</span> value;
+    Status(<span class="kw">int</span> v) { <span class="kw">this</span>.value = v; }
+    <span class="kw">public int</span> value() { <span class="kw">return</span> value; }
+}
+
+Action a = Action.Stop;
+System.out.println(a);      <span class="cmt">// Stop</span></pre></div>
+    <div class="cell"><pre><span class="kw">enum</span> Action {
+    Start, Stop, Rewind, Forward
+}
+
+<span class="cmt">// 直接指定底层值</span>
+<span class="kw">enum</span> Status {
+    Flunk = <span class="num">50</span>, Pass = <span class="num">70</span>, Excel = <span class="num">90</span>
+}
+
+Action a = Action.Stop;
+Console.WriteLine(a);             <span class="cmt">// Stop</span>
+Console.WriteLine((<span class="kw">int</span>)Status.Pass); <span class="cmt">// 70</span></pre></div>
+    <div class="cell"><pre><span class="kw">from</span> enum <span class="kw">import</span> Enum, auto
+
+<span class="kw">class</span> Action(Enum):
+    Start = auto()
+    Stop = auto()
+    Rewind = auto()
+    Forward = auto()
+
+<span class="kw">class</span> Status(Enum):
+    Flunk = <span class="num">50</span>
+    Pass = <span class="num">70</span>
+    Excel = <span class="num">90</span>
+
+a = Action.Stop
+print(a)          <span class="cmt"># Action.Stop</span>
+print(a.value)    <span class="cmt"># 2</span>
+print(Status.Pass.value)  <span class="cmt"># 70</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// Go 无内置 enum，使用 const + iota</span>
+<span class="kw">type</span> Action <span class="kw">int</span>
+
+<span class="kw">const</span> (
+    Start Action = <span class="kw">iota</span>
+    Stop
+    Rewind
+    Forward
+)
+
+<span class="cmt">// 实现 Stringer 接口</span>
+<span class="kw">func</span> (a Action) String() <span class="kw">string</span> {
+    names = [...]string{<span class="str">"Start"</span>, <span class="str">"Stop"</span>, <span class="str">"Rewind"</span>, <span class="str">"Forward"</span>}
+    <span class="kw">return</span> names[a]
+}
+
+a := Stop
+fmt.Println(a)   <span class="cmt">// Stop</span></pre></div>
+  </div>
+</div>
+
+<!-- Operators -->
+<div class="section" id="operators">
+  <div class="section-title">运算符 Operators</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// 比较</span>
+==  &lt;  &gt;  &lt;=  &gt;=  !=
+
+<span class="cmt">// 算术</span>
++  -  *  /  %
+Math.pow(x, y)
+
+<span class="cmt">// 赋值</span>
+=  +=  -=  *=  /=  %=
+&amp;=  |=  ^=  &lt;&lt;=  &gt;&gt;=
+&gt;&gt;&gt;=  ++  --
+
+<span class="cmt">// 位运算</span>
+&amp;  |  ^  ~  &lt;&lt;  &gt;&gt;  &gt;&gt;&gt;
+
+<span class="cmt">// 逻辑 (短路)</span>
+&amp;&amp;  ||  !  &amp;  |  ^
+
+<span class="cmt">// 字符串拼接</span>
+<span class="str">"a"</span> + <span class="str">"b"</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// 比较</span>
+==  &lt;  &gt;  &lt;=  &gt;=  !=
+
+<span class="cmt">// 算术</span>
++  -  *  /  %
+Math.Pow(x, y)
+
+<span class="cmt">// 赋值</span>
+=  +=  -=  *=  /=  %=
+&amp;=  |=  ^=  &lt;&lt;=  &gt;&gt;=
+++  --
+
+<span class="cmt">// 位运算</span>
+&amp;  |  ^  ~  &lt;&lt;  &gt;&gt;
+
+<span class="cmt">// 逻辑 (短路)</span>
+&amp;&amp;  ||  !  &amp;  |  ^
+
+<span class="cmt">// 可空运算符</span>
+?.  ??  ??=
+
+<span class="cmt">// 字符串拼接</span>
+<span class="str">"a"</span> + <span class="str">"b"</span></pre></div>
+    <div class="cell"><pre><span class="cmt"># 比较</span>
+==  !=  &lt;  &gt;  &lt;=  &gt;=
+is  is not  <span class="cmt"># 身份</span>
+in  not in  <span class="cmt"># 成员</span>
+
+<span class="cmt"># 算术</span>
++  -  *  /   <span class="cmt"># 真除法</span>
+//  %   <span class="cmt"># 整除、取模</span>
+**     <span class="cmt"># 幂</span>
+
+<span class="cmt"># 赋值</span>
+=  +=  -=  *=  /=  //=
+%=  **=  &amp;=  |=  ^=
+&gt;&gt;=  &lt;&lt;=
+<span class="cmt"># 无 ++ --</span>
+
+<span class="cmt"># 位运算</span>
+&amp;  |  ^  ~  &lt;&lt;  &gt;&gt;
+
+<span class="cmt"># 逻辑 (短路)</span>
+<span class="kw">and</span>  <span class="kw">or</span>  <span class="kw">not</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// 比较</span>
+==  !=  &lt;  &gt;  &lt;=  &gt;=
+
+<span class="cmt">// 算术</span>
++  -  *  /  %
+math.Pow(x, y)
+
+<span class="cmt">// 赋值</span>
+=  +=  -=  *=  /=  %=
+&amp;=  |=  ^=  &lt;&lt;=  &gt;&gt;=
+&amp;^=     <span class="cmt">// 位清空</span>
+<span class="cmt">// 无 ++ --，只有</span>
+++  --  <span class="cmt">// 但作为语句，不能用在表达式里</span>
+
+<span class="cmt">// 位运算</span>
+&amp;  |  ^  &amp;^  &lt;&lt;  &gt;&gt;
+
+<span class="cmt">// 逻辑 (短路)</span>
+&amp;&amp;  ||  !
+
+<span class="cmt">// 字符串拼接</span>
+<span class="str">"a"</span> + <span class="str">"b"</span></pre></div>
+  </div>
+</div>
+
+<!-- Choices -->
+<div class="section" id="choices">
+  <div class="section-title">选择结构 Choices</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre>String g = age &lt; <span class="num">20</span> ? <span class="str">"What's up?"</span> : <span class="str">"Hello"</span>;
+
+<span class="kw">if</span> (x &lt; y)
+    System.out.println(<span class="str">"greater"</span>);
+
+<span class="kw">if</span> (x != <span class="num">100</span>) {
+    x *= <span class="num">5</span>;
+    y *= <span class="num">2</span>;
+} <span class="kw">else</span> {
+    z *= <span class="num">6</span>;
+}
+
+<span class="kw">switch</span> (selection) {  <span class="cmt">// int/enum/String</span>
+    <span class="kw">case</span> <span class="num">1</span>:
+    <span class="kw">case</span> <span class="num">2</span>: y++; <span class="kw">break</span>;
+    <span class="kw">case</span> <span class="num">3</span>: z++; <span class="kw">break</span>;
+    <span class="kw">default</span>: other++;
+}</pre></div>
+    <div class="cell"><pre>string g = age &lt; <span class="num">20</span> ? <span class="str">"What's up?"</span> : <span class="str">"Hello"</span>;
+
+<span class="kw">if</span> (x &lt; y)
+    Console.WriteLine(<span class="str">"greater"</span>);
+
+<span class="kw">if</span> (x != <span class="num">100</span>) {
+    x *= <span class="num">5</span>;
+} <span class="kw">else</span> {
+    z *= <span class="num">6</span>;
+}
+
+<span class="kw">switch</span> (color) {  <span class="cmt">// 任意类型，禁止隐式 fall-through</span>
+    <span class="kw">case</span> <span class="str">"red"</span>: r++; <span class="kw">break</span>;
+    <span class="kw">case</span> <span class="str">"blue"</span>: b++; <span class="kw">break</span>;
+    <span class="kw">default</span>: other++; <span class="kw">break</span>;
+}
+
+<span class="cmt">// C# 8+ 模式匹配 switch 表达式</span>
+g = color <span class="kw">switch</span> {
+    <span class="str">"red"</span> =&gt; <span class="str">"R"</span>,
+    <span class="str">"blue"</span> =&gt; <span class="str">"B"</span>,
+    _ =&gt; <span class="str">"?"</span>
+};</pre></div>
+    <div class="cell"><pre>g = <span class="str">"What's up?"</span> <span class="kw">if</span> age &lt; <span class="num">20</span> <span class="kw">else</span> <span class="str">"Hello"</span>
+
+<span class="kw">if</span> x &lt; y:
+    print(<span class="str">"greater"</span>)
+
+<span class="kw">if</span> x != <span class="num">100</span>:
+    x *= <span class="num">5</span>
+    y *= <span class="num">2</span>
+<span class="kw">else</span>:
+    z *= <span class="num">6</span>
+
+<span class="cmt"># 3.10+ 支持 match-case</span>
+<span class="kw">match</span> color:
+    <span class="kw">case</span> <span class="str">"red"</span>: r += <span class="num">1</span>
+    <span class="kw">case</span> <span class="str">"blue"</span>: b += <span class="num">1</span>
+    <span class="kw">case</span> _: other += <span class="num">1</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// Go 没有三元运算符</span>
+<span class="kw">var</span> g <span class="kw">string</span>
+<span class="kw">if</span> age &lt; <span class="num">20</span> {
+    g = <span class="str">"What's up?"</span>
+} <span class="kw">else</span> {
+    g = <span class="str">"Hello"</span>
+}
+
+<span class="kw">if</span> x &lt; y {
+    fmt.Println(<span class="str">"greater"</span>)
+}
+
+<span class="cmt">// if 可带初始化语句</span>
+<span class="kw">if</span> n := len(s); n &gt; <span class="num">0</span> {
+    fmt.Println(n)
+}
+
+<span class="kw">switch</span> selection {  <span class="cmt">// 默认不 fall-through</span>
+<span class="kw">case</span> <span class="num">1</span>, <span class="num">2</span>:
+    y++
+<span class="kw">case</span> <span class="num">3</span>:
+    z++
+<span class="kw">default</span>:
+    other++
+}
+
+<span class="cmt">// 无条件 switch 替代 if-else 链</span>
+<span class="kw">switch</span> {
+<span class="kw">case</span> x &lt; <span class="num">0</span>: ...
+<span class="kw">case</span> x == <span class="num">0</span>: ...
+}</pre></div>
+  </div>
+</div>
+
+<!-- Loops -->
+<div class="section" id="loops">
+  <div class="section-title">循环 Loops</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="kw">while</span> (i &lt; <span class="num">10</span>)
+    i++;
+
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">2</span>; i &lt;= <span class="num">10</span>; i += <span class="num">2</span>)
+    System.out.println(i);
+
+<span class="kw">do</span> {
+    i++;
+} <span class="kw">while</span> (i &lt; <span class="num">10</span>);
+
+<span class="cmt">// for-each</span>
+<span class="kw">for</span> (<span class="kw">int</span> n : nums)
+    sum += n;
+
+<span class="cmt">// Java 8+ forEach</span>
+list.forEach(n -&gt; System.out.println(n));</pre></div>
+    <div class="cell"><pre><span class="kw">while</span> (i &lt; <span class="num">10</span>)
+    i++;
+
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">2</span>; i &lt;= <span class="num">10</span>; i += <span class="num">2</span>)
+    Console.WriteLine(i);
+
+<span class="kw">do</span> {
+    i++;
+} <span class="kw">while</span> (i &lt; <span class="num">10</span>);
+
+<span class="cmt">// foreach</span>
+<span class="kw">foreach</span> (<span class="kw">int</span> n <span class="kw">in</span> nums)
+    sum += n;
+
+<span class="cmt">// LINQ + lambda</span>
+nums.ForEach(n =&gt; Console.WriteLine(n));</pre></div>
+    <div class="cell"><pre><span class="kw">while</span> i &lt; <span class="num">10</span>:
+    i += <span class="num">1</span>
+
+<span class="kw">for</span> i <span class="kw">in</span> range(<span class="num">2</span>, <span class="num">11</span>, <span class="num">2</span>):
+    print(i)
+
+<span class="cmt"># 无 do-while</span>
+<span class="kw">while True</span>:
+    i += <span class="num">1</span>
+    <span class="kw">if</span> i &gt;= <span class="num">10</span>:
+        <span class="kw">break</span>
+
+<span class="cmt"># for-each</span>
+<span class="kw">for</span> n <span class="kw">in</span> nums:
+    sum += n
+
+<span class="cmt"># 同时取下标和值</span>
+<span class="kw">for</span> i, n <span class="kw">in</span> enumerate(nums):
+    print(i, n)</pre></div>
+    <div class="cell"><pre><span class="cmt">// Go 只有 for，可当 while 用</span>
+<span class="kw">for</span> i &lt; <span class="num">10</span> {
+    i++
+}
+
+<span class="kw">for</span> i := <span class="num">2</span>; i &lt;= <span class="num">10</span>; i += <span class="num">2</span> {
+    fmt.Println(i)
+}
+
+<span class="cmt">// 死循环</span>
+<span class="kw">for</span> {
+    <span class="kw">if</span> i &gt;= <span class="num">10</span> {
+        <span class="kw">break</span>
+    }
+    i++
+}
+
+<span class="cmt">// for-range</span>
+<span class="kw">for</span> _, n := <span class="kw">range</span> nums {
+    sum += n
+}
+
+<span class="cmt">// 取下标</span>
+<span class="kw">for</span> i := <span class="kw">range</span> nums {
+    fmt.Println(i, nums[i])
+}</pre></div>
+  </div>
+</div>
+
+<!-- Arrays -->
+<div class="section" id="arrays">
+  <div class="section-title">数组 / 切片 Arrays</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="kw">int</span>[] nums = {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>};
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; nums.length; i++)
+    System.out.println(nums[i]);
+
+String[] names = <span class="kw">new</span> String[<span class="num">5</span>];
+names[<span class="num">0</span>] = <span class="str">"David"</span>;
+
+<span class="cmt">// 二维数组</span>
+<span class="kw">int</span>[][] grid = <span class="kw">new int</span>[<span class="num">3</span>][<span class="num">4</span>];
+grid[<span class="num">2</span>][<span class="num">0</span>] = <span class="num">5</span>;
+
+<span class="cmt">// 动态集合</span>
+List&lt;Integer&gt; list = <span class="kw">new</span> ArrayList&lt;&gt;();
+list.add(<span class="num">1</span>);
+list.add(<span class="num">2</span>);</pre></div>
+    <div class="cell"><pre><span class="kw">int</span>[] nums = {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>};
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; nums.Length; i++)
+    Console.WriteLine(nums[i]);
+
+string[] names = <span class="kw">new</span> string[<span class="num">5</span>];
+names[<span class="num">0</span>] = <span class="str">"David"</span>;
+
+<span class="cmt">// 多维数组</span>
+<span class="kw">int</span>[,] grid = <span class="kw">new int</span>[<span class="num">3</span>, <span class="num">4</span>];
+grid[<span class="num">2</span>, <span class="num">0</span>] = <span class="num">5</span>;
+
+<span class="cmt">// 交错数组</span>
+<span class="kw">int</span>[][] jagged = <span class="kw">new</span> <span class="kw">int</span>[<span class="num">3</span>][];
+
+<span class="cmt">// 动态集合</span>
+var list = <span class="kw">new</span> List&lt;<span class="kw">int</span>&gt; { <span class="num">1</span>, <span class="num">2</span> };</pre></div>
+    <div class="cell"><pre>nums = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>]
+<span class="kw">for</span> i <span class="kw">in</span> range(len(nums)):
+    print(nums[i])
+
+names = [<span class="str">""</span>] * <span class="num">5</span>
+names[<span class="num">0</span>] = <span class="str">"David"</span>
+
+<span class="cmt"># 列表 (动态数组)</span>
+lst = [<span class="num">1</span>, <span class="num">2</span>]
+lst.append(<span class="num">3</span>)
+
+<span class="cmt"># 元组 (不可变)</span>
+t = (<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>)
+
+<span class="cmt"># 切片</span>
+print(nums[<span class="num">1</span>:<span class="num">3</span>])   <span class="cmt"># [2, 3]</span>
+print(nums[::-<span class="num">1</span>])     <span class="cmt"># 反转</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// 固定长度数组</span>
+<span class="kw">var</span> nums = [<span class="num">3</span>]<span class="kw">int</span>{<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>}
+<span class="kw">for</span> i := <span class="num">0</span>; i &lt; len(nums); i++ {
+    fmt.Println(nums[i])
+}
+
+<span class="cmt">// 切片 (动态数组)</span>
+<span class="kw">var</span> s []<span class="kw">int</span> = []<span class="kw">int</span>{<span class="num">1</span>, <span class="num">2</span>}
+s = append(s, <span class="num">3</span>)
+
+<span class="cmt">// make 创建</span>
+s2 := make([]<span class="kw">int</span>, <span class="num">5</span>)
+
+<span class="cmt">// 切片操作</span>
+sub := s[<span class="num">1</span>:<span class="num">3</span>]
+
+<span class="cmt">// 二维</span>
+grid := [<span class="num">3</span>][<span class="num">4</span>]<span class="kw">int</span>{}
+grid[<span class="num">2</span>][<span class="num">0</span>] = <span class="num">5</span></pre></div>
+  </div>
+</div>
+
+<!-- Functions -->
+<div class="section" id="functions">
+  <div class="section-title">函数 Functions</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// 返回单个值</span>
+<span class="kw">int</span> add(<span class="kw">int</span> x, <span class="kw">int</span> y) {
+    <span class="kw">return</span> x + y;
+}
+<span class="kw">int</span> sum = add(<span class="num">2</span>, <span class="num">3</span>);
+
+<span class="cmt">// 无返回值</span>
+<span class="kw">void</span> printSum(<span class="kw">int</span> x, <span class="kw">int</span> y) {
+    System.out.println(x + y);
+}
+
+<span class="cmt">// 可变参数</span>
+<span class="kw">int</span> sum(<span class="kw">int</span>... nums) {
+    <span class="kw">int</span> s = <span class="num">0</span>;
+    <span class="kw">for</span> (<span class="kw">int</span> n : nums) s += n;
+    <span class="kw">return</span> s;
+}
+
+<span class="cmt">// Lambda</span>
+Runnable r = () -&gt; System.out.println(<span class="str">"hi"</span>);
+BinaryOperator&lt;Integer&gt; add = (a, b) -&gt; a + b;</pre></div>
+    <div class="cell"><pre><span class="cmt">// 返回单个值</span>
+<span class="kw">int</span> Add(<span class="kw">int</span> x, <span class="kw">int</span> y) =&gt; x + y;
+<span class="kw">int</span> sum = Add(<span class="num">2</span>, <span class="num">3</span>);
+
+<span class="cmt">// 无返回值</span>
+<span class="kw">void</span> PrintSum(<span class="kw">int</span> x, <span class="kw">int</span> y) {
+    Console.WriteLine(x + y);
+}
+
+<span class="cmt">// 引用 / 输出参数</span>
+<span class="kw">void</span> Swap(<span class="kw">ref int</span> a, <span class="kw">ref int</span> b) {
+    (a, b) = (b, a);
+}
+<span class="kw">void</span> Init(<span class="kw">out int</span> x) { x = <span class="num">0</span>; }
+
+<span class="cmt">// 可变参数</span>
+<span class="kw">int</span> Sum(<span class="kw">params</span> <span class="kw">int</span>[] nums) {
+    <span class="kw">return</span> nums.Sum();
+}
+
+<span class="cmt">// Lambda</span>
+Func&lt;<span class="kw">int</span>,<span class="kw">int</span>,<span class="kw">int</span>&gt; add = (a, b) =&gt; a + b;</pre></div>
+    <div class="cell"><pre><span class="cmt"># 返回单个值</span>
+<span class="kw">def</span> add(x: <span class="kw">int</span>, y: <span class="kw">int</span>) -&gt; <span class="kw">int</span>:
+    <span class="kw">return</span> x + y
+
+sum = add(<span class="num">2</span>, <span class="num">3</span>)
+
+<span class="cmt"># 无返回值 (隐式返回 None)</span>
+<span class="kw">def</span> print_sum(x, y):
+    print(x + y)
+
+<span class="cmt"># 默认参数 / 关键字参数</span>
+<span class="kw">def</span> f(a, b=<span class="num">2</span>, *args, **kwargs):
+    ...
+
+<span class="cmt"># 多返回值 (元组)</span>
+<span class="kw">def</span> divmod_(a, b):
+    <span class="kw">return</span> a // b, a % b
+
+q, r = divmod_(<span class="num">10</span>, <span class="num">3</span>)
+
+<span class="cmt"># Lambda</span>
+add = <span class="kw">lambda</span> a, b: a + b</pre></div>
+    <div class="cell"><pre><span class="cmt">// 返回单个值</span>
+<span class="kw">func</span> add(x <span class="kw">int</span>, y <span class="kw">int</span>) <span class="kw">int</span> {
+    <span class="kw">return</span> x + y
+}
+sum := add(<span class="num">2</span>, <span class="num">3</span>)
+
+<span class="cmt">// 同类型参数可合并</span>
+<span class="kw">func</span> add2(x, y <span class="kw">int</span>) <span class="kw">int</span> { <span class="kw">return</span> x + y }
+
+<span class="cmt">// 多返回值 (常用 error 模式)</span>
+<span class="kw">func</span> divmod(a, b <span class="kw">int</span>) (<span class="kw">int</span>, <span class="kw">int</span>) {
+    <span class="kw">return</span> a / b, a % b
+}
+q, r := divmod(<span class="num">10</span>, <span class="num">3</span>)
+
+<span class="cmt">// 可变参数</span>
+<span class="kw">func</span> sum(nums ...<span class="kw">int</span>) <span class="kw">int</span> {
+    s := <span class="num">0</span>
+    <span class="kw">for</span> _, n := <span class="kw">range</span> nums { s += n }
+    <span class="kw">return</span> s
+}
+
+<span class="cmt">// 闭包</span>
+add := <span class="kw">func</span>(a, b <span class="kw">int</span>) <span class="kw">int</span> { <span class="kw">return</span> a + b }</pre></div>
+  </div>
+</div>
+
+<!-- Strings -->
+<div class="section" id="strings">
+  <div class="section-title">字符串 Strings</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre>String s = <span class="str">"Harding "</span>;
+s = s + <span class="str">"University"</span>;
+
+<span class="cmt">// 比较</span>
+<span class="kw">if</span> (s.equals(<span class="str">"Harding University"</span>)) { }
+<span class="kw">if</span> (s.equalsIgnoreCase(<span class="str">"HARDING"</span>)) { }
+
+<span class="cmt">// 子串 (起, 止)</span>
+System.out.println(s.substring(<span class="num">2</span>, <span class="num">5</span>));
+
+<span class="cmt">// 格式化</span>
+String out = String.format(<span class="str">"%s costs $%.2f"</span>,
+                           <span class="str">"studio"</span>, <span class="num">499.0</span>);
+
+<span class="cmt">// 可变字符串</span>
+StringBuilder sb = <span class="kw">new</span> StringBuilder();
+sb.append(<span class="str">"a"</span>).append(<span class="str">"b"</span>);</pre></div>
+    <div class="cell"><pre>string s = <span class="str">"Harding "</span>;
+s = s + <span class="str">"University"</span>;
+
+<span class="cmt">// 比较 (== 已重载为值比较)</span>
+<span class="kw">if</span> (s == <span class="str">"Harding University"</span>) { }
+<span class="kw">if</span> (s.Equals(<span class="str">"Harding"</span>)) { }
+
+<span class="cmt">// 子串 (起, 长度)</span>
+Console.WriteLine(s.Substring(<span class="num">2</span>, <span class="num">3</span>));
+
+<span class="cmt">// 字符串插值</span>
+string out = <span class="str">$"{"</span>studio<span class="str">"} costs {499.0:C}"</span>;
+
+<span class="cmt">// 可变字符串</span>
+var sb = <span class="kw">new</span> System.Text.StringBuilder();
+sb.Append(<span class="str">"a"</span>).Append(<span class="str">"b"</span>);
+
+<span class="cmt">// 原始字符串字面量 (C# 11)</span>
+<span class="kw">var</span> raw = <span class="str">"""多行 "原始" 字符串"""</span>;</pre></div>
+    <div class="cell"><pre>s = <span class="str">"Harding "</span>
+s = s + <span class="str">"University"</span>
+
+<span class="cmt"># 比较</span>
+<span class="kw">if</span> s == <span class="str">"Harding University"</span>: ...
+<span class="kw">if</span> s.lower() == <span class="str">"harding"</span>: ...
+
+<span class="cmt"># 切片 [起:止]</span>
+print(s[<span class="num">2</span>:<span class="num">5</span>])
+
+<span class="cmt"># f-string 格式化</span>
+out = <span class="str">f"{'studio'} costs {499.0:.2f}"</span>
+
+<span class="cmt"># 多行字符串</span>
+multi = <span class="str">"""line1
+line2"""</span>
+
+<span class="cmt"># 字符串方法</span>
+s.upper()  s.split(<span class="str">","</span>)
+s.replace(<span class="str">"a"</span>, <span class="str">"b"</span>)
+<span class="str">","</span>.join([<span class="str">"a"</span>, <span class="str">"b"</span>])</pre></div>
+    <div class="cell"><pre>s := <span class="str">"Harding "</span>
+s = s + <span class="str">"University"</span>
+
+<span class="cmt">// 比较</span>
+<span class="kw">if</span> s == <span class="str">"Harding University"</span> { }
+<span class="kw">if</span> strings.EqualFold(s, <span class="str">"HARDING"</span>) { }
+
+<span class="cmt">// 子串 [起:止]</span>
+fmt.Println(s[<span class="num">2</span>:<span class="num">5</span>])
+
+<span class="cmt">// 格式化</span>
+out := fmt.Sprintf(<span class="str">"%s costs $%.2f"</span>,
+                   <span class="str">"studio"</span>, <span class="num">499.0</span>)
+
+<span class="cmt">// strings 包</span>
+strings.ToUpper(s)
+strings.Split(s, <span class="str">" "</span>)
+strings.Replace(s, <span class="str">"a"</span>, <span class="str">"b"</span>, -<span class="num">1</span>)
+strings.Join([]string{<span class="str">"a"</span>,<span class="str">"b"</span>}, <span class="str">","</span>)
+
+<span class="cmt">// 字符串不可变；拼接高效方式</span>
+<span class="kw">var</span> sb strings.Builder
+sb.WriteString(<span class="str">"a"</span>)</pre></div>
+  </div>
+</div>
+
+<!-- Exception Handling -->
+<div class="section" id="exceptions">
+  <div class="section-title">异常处理 Exception Handling</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="kw">throw new</span> Exception(<span class="str">"Something wrong"</span>);
+
+<span class="kw">try</span> {
+    <span class="kw">int</span> x = <span class="num">10</span> / <span class="num">0</span>;
+} <span class="kw">catch</span> (ArithmeticException e) {
+    System.out.println(e.getMessage());
+} <span class="kw">catch</span> (Exception e) {
+    System.out.println(<span class="str">"other"</span>);
+} <span class="kw">finally</span> {
+    <span class="cmt">// 总会执行</span>
+}
+
+<span class="cmt">// try-with-resources (自动关闭)</span>
+<span class="kw">try</span> (var r = <span class="kw">new</span> FileReader(<span class="str">"f"</span>)) {
+    ...
+}
+
+<span class="cmt">// 受检异常需声明</span>
+<span class="kw">void</span> f() <span class="kw">throws</span> IOException { }</pre></div>
+    <div class="cell"><pre><span class="kw">throw new</span> Exception(<span class="str">"Something wrong"</span>);
+
+<span class="kw">try</span> {
+    <span class="kw">int</span> x = <span class="num">10</span> / <span class="num">0</span>;
+} <span class="kw">catch</span> (DivideByZeroException e) {
+    Console.WriteLine(e.Message);
+} <span class="kw">catch</span> (Exception e) <span class="kw">when</span> (e.Message != <span class="str">""</span>) {
+    <span class="cmt">// 异常过滤器</span>
+} <span class="kw">finally</span> {
+    <span class="cmt">// 总会执行</span>
+}
+
+<span class="cmt">// using 自动释放</span>
+<span class="kw">using</span> <span class="kw">var</span> fs = File.OpenRead(<span class="str">"f"</span>);
+
+<span class="cmt">// 无受检异常</span></pre></div>
+    <div class="cell"><pre><span class="kw">raise</span> ValueError(<span class="str">"Something wrong"</span>)
+
+<span class="kw">try</span>:
+    x = <span class="num">10</span> / <span class="num">0</span>
+<span class="kw">except</span> ZeroDivisionError <span class="kw">as</span> e:
+    print(e)
+<span class="kw">except</span> Exception <span class="kw">as</span> e:
+    print(<span class="str">"other"</span>)
+<span class="kw">else</span>:
+    print(<span class="str">"无异常时执行"</span>)
+<span class="kw">finally</span>:
+    print(<span class="str">"总会执行"</span>)
+
+<span class="cmt"># with 自动管理资源</span>
+<span class="kw">with</span> open(<span class="str">"f"</span>) <span class="kw">as</span> f:
+    data = f.read()
+
+<span class="cmt"># 自定义异常</span>
+<span class="kw">class</span> MyError(Exception): ...</pre></div>
+    <div class="cell"><pre><span class="cmt">// Go 无 try/catch，使用 error 返回值</span>
+<span class="kw">import</span> <span class="str">"errors"</span>
+
+err := errors.New(<span class="str">"something wrong"</span>)
+
+result, err := doSomething()
+<span class="kw">if</span> err != <span class="kw">nil</span> {
+    log.Fatal(err)
+}
+
+<span class="cmt">// panic / recover (类似异常，慎用)</span>
+<span class="kw">func</span> safe() {
+    <span class="kw">defer func</span>() {
+        <span class="kw">if</span> r := recover(); r != <span class="kw">nil</span> {
+            fmt.Println(<span class="str">"recovered:"</span>, r)
+        }
+    }()
+    panic(<span class="str">"boom"</span>)
+}
+
+<span class="cmt">// defer 类似 finally</span>
+<span class="kw">defer</span> file.Close()</pre></div>
+  </div>
+</div>
+
+<!-- Packages -->
+<div class="section" id="packages">
+  <div class="section-title">命名空间 / 包 Namespaces</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// 文件首行声明包，须与目录一致</span>
+<span class="kw">package</span> harding.compsci.graphics;
+
+<span class="cmt">// 导入单个类</span>
+<span class="kw">import</span> harding.compsci.graphics.Rectangle;
+
+<span class="cmt">// 导入整个包</span>
+<span class="kw">import</span> harding.compsci.graphics.*;
+
+<span class="cmt">// 静态导入</span>
+<span class="kw">import static</span> java.lang.Math.PI;
+
+<span class="cmt">// 模块系统 (Java 9+)</span>
+module my.mod {
+    requires java.sql;
+    exports harding.compsci;
+}</pre></div>
+    <div class="cell"><pre><span class="kw">namespace</span> Harding.Compsci.Graphics {
+    ...
+}
+
+<span class="cmt">// 嵌套命名空间</span>
+<span class="kw">namespace</span> Harding {
+    <span class="kw">namespace</span> Compsci { ... }
+}
+
+<span class="cmt">// 导入整个命名空间</span>
+<span class="kw">using</span> Harding.Compsci.Graphics;
+
+<span class="cmt">// 别名</span>
+<span class="kw">using</span> R = Harding.Compsci.Graphics.Rectangle;
+
+<span class="cmt">// 全局 using (.NET 6+)</span>
+<span class="kw">global using</span> System.IO;
+
+<span class="cmt">// 文件范围命名空间 (.NET 6+)</span>
+<span class="kw">namespace</span> MyApp;</pre></div>
+    <div class="cell"><pre><span class="cmt"># 模块即文件，包即目录(含 __init__.py)</span>
+<span class="cmt"># mypkg/graphics/rectangle.py</span>
+
+<span class="cmt"># 导入模块</span>
+<span class="kw">import</span> mypkg.graphics.rectangle
+
+<span class="cmt"># 导入具体名字</span>
+<span class="kw">from</span> mypkg.graphics.rectangle <span class="kw">import</span> Rectangle
+
+<span class="cmt"># 别名</span>
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cmt"># 相对导入</span>
+<span class="kw">from</span> . <span class="kw">import</span> utils
+
+<span class="cmt"># __all__ 控制 from pkg import *</span>
+__all__ = [<span class="str">"Rectangle"</span>]</pre></div>
+    <div class="cell"><pre><span class="cmt">// 每个文件首行声明包</span>
+<span class="kw">package</span> graphics
+
+<span class="cmt">// 导入路径，包名可与目录不同</span>
+<span class="kw">import</span> (
+    <span class="str">"fmt"</span>
+    <span class="str">"github.com/me/pkgs/graphics"</span>
+
+    r <span class="str">"github.com/me/pkgs/rectangle"</span>  <span class="cmt">// 别名</span>
+    . <span class="str">"github.com/me/pkgs/utils"</span>     <span class="cmt">// 直接导入</span>
+    _ <span class="str">"github.com/me/pkgs/init"</span>      <span class="cmt">// 仅副作用</span>
+)
+
+<span class="cmt">// 可见性：首字母大写 = 导出</span>
+<span class="kw">func</span> Exported() {}   <span class="cmt">// 可被外部调用</span>
+<span class="kw">func</span> internal() {}  <span class="cmt">// 仅包内可见</span></pre></div>
+  </div>
+</div>
+
+<!-- Classes / Interfaces -->
+<div class="section" id="classes">
+  <div class="section-title">类 / 接口 Classes / Interfaces</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// 访问修饰符</span>
+public private protected
+<span class="cmt">// 默认包级私有</span>
+
+<span class="cmt">// 继承</span>
+<span class="kw">class</span> Football <span class="kw">extends</span> Sport { ... }
+
+<span class="cmt">// 接口定义</span>
+<span class="kw">interface</span> IClock { <span class="kw">void</span> tick(); }
+
+<span class="cmt">// 接口可含默认方法 (Java 8+)</span>
+<span class="kw">interface</span> IClock {
+    <span class="kw">default void</span> tick() { }
+}
+
+<span class="cmt">// 实现接口</span>
+<span class="kw">class</span> Watch <span class="kw">implements</span> IClock, ITimer { ... }
+
+<span class="cmt">// 单继承 + 多接口</span>
+<span class="kw">class</span> A <span class="kw">extends</span> B <span class="kw">implements</span> I1, I2 { ... }</pre></div>
+    <div class="cell"><pre><span class="cmt">// 访问修饰符</span>
+public private protected
+internal protected internal
+
+<span class="cmt">// 继承 (单继承)</span>
+<span class="kw">class</span> Football : Sport { ... }
+
+<span class="cmt">// 接口定义 (可含默认方法)</span>
+<span class="kw">interface</span> IClock {
+    <span class="kw">void</span> Tick();
+    <span class="kw">void</span> Reset() { } <span class="cmt">// 默认实现</span>
+}
+
+<span class="cmt">// 实现接口</span>
+<span class="kw">class</span> Watch : IClock, ITimer { ... }
+
+<span class="cmt">// record 类型 (C# 9+)</span>
+<span class="kw">record</span> Point(<span class="kw">int</span> X, <span class="kw">int</span> Y);
+
+<span class="cmt">// 密封类</span>
+<span class="kw">sealed class</span> Shape <span class="kw">permits</span> Circle, Square;</pre></div>
+    <div class="cell"><pre><span class="cmt"># 一切公开，约定 _protected / __private</span>
+<span class="kw">class</span> Football(Sport):
+    <span class="kw">def</span> __init__(self):
+        super().__init__()
+        self._score = <span class="num">0</span>      <span class="cmt"># 约定 protected</span>
+        self.__secret = <span class="num">1</span>     <span class="cmt"># 名称改写 private</span>
+
+<span class="cmt"># 多继承</span>
+<span class="kw">class</span> Watch(IClock, ITimer):
+    ...
+
+<span class="cmt"># 抽象基类</span>
+<span class="kw">from</span> abc <span class="kw">import</span> ABC, abstractmethod
+<span class="kw">class</span> Shape(ABC):
+    @abstractmethod
+    <span class="kw">def</span> area(self): ...
+
+<span class="cmt"># dataclass</span>
+<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass
+@dataclass
+<span class="kw">class</span> Point:
+    x: <span class="kw">int</span>
+    y: <span class="kw">int</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// Go 无 class，用 struct + 方法</span>
+<span class="kw">type</span> Sport <span class="kw">struct</span> {
+    name <span class="kw">string</span>
+}
+
+<span class="kw">func</span> (s Sport) Play() { fmt.Println(s.name) }
+
+<span class="cmt">// 组合 (类似继承)</span>
+<span class="kw">type</span> Football <span class="kw">struct</span> {
+    Sport          <span class="cmt">// 嵌入字段</span>
+    team <span class="kw">string</span>
+}
+
+<span class="cmt">// 隐式接口 (鸭子类型)</span>
+<span class="kw">type</span> Clock <span class="kw">interface</span> {
+    Tick()
+}
+
+<span class="kw">type</span> Watch <span class="kw">struct</span> {}
+<span class="kw">func</span> (w Watch) Tick() {}
+
+<span class="kw">var</span> c Clock = Watch{}</pre></div>
+  </div>
+</div>
+
+<!-- Constructors / Destructors -->
+<div class="section" id="constructors">
+  <div class="section-title">构造 / 析构 Constructors / Destructors</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="kw">class</span> Hero {
+    <span class="kw">private int</span> power;
+
+    <span class="kw">public</span> Hero() {
+        <span class="kw">this</span>(<span class="num">0</span>);  <span class="cmt">// 调用另一构造</span>
+    }
+
+    <span class="kw">public</span> Hero(<span class="kw">int</span> power) {
+        <span class="kw">this</span>.power = power;
+    }
+
+    <span class="cmt">// 无析构，重写 finalize (已废弃)</span>
+    <span class="cmt">// 推荐用 try-with-resources / Cleaner</span>
+}
+
+Hero h = <span class="kw">new</span> Hero(<span class="num">5</span>);</pre></div>
+    <div class="cell"><pre><span class="kw">class</span> Hero {
+    <span class="kw">private int</span> Power { get; set; }
+
+    <span class="kw">public</span> Hero() : <span class="kw">this</span>(<span class="num">0</span>) { }
+
+    <span class="kw">public</span> Hero(<span class="kw">int</span> power) {
+        Power = power;
+    }
+
+    <span class="cmt">// 析构函数 (Finalize)</span>
+    ~Hero() {
+        <span class="cmt">// 释放非托管资源</span>
+    }
+
+    <span class="cmt">// 推荐 IDisposable</span>
+    <span class="kw">public void</span> Dispose() { }
+}
+
+<span class="kw">var</span> h = <span class="kw">new</span> Hero(<span class="num">5</span>);</pre></div>
+    <div class="cell"><pre><span class="kw">class</span> Hero:
+    <span class="kw">def</span> __init__(self, power=<span class="num">0</span>):
+        self.power = power
+
+    <span class="cmt"># 析构 (由 GC 触发，慎用)</span>
+    <span class="kw">def</span> __del__(self):
+        print(<span class="str">"destroyed"</span>)
+
+    <span class="cmt"># 上下文管理更常用</span>
+    <span class="kw">def</span> __enter__(self):
+        <span class="kw">return</span> self
+    <span class="kw">def</span> __exit__(self, *exc):
+        print(<span class="str">"cleaned"</span>)
+
+h = Hero(<span class="num">5</span>)
+<span class="kw">with</span> Hero(<span class="num">5</span>) <span class="kw">as</span> h2:
+    ...</pre></div>
+    <div class="cell"><pre><span class="cmt">// Go 无构造/析构函数</span>
+<span class="cmt">// 约定：NewXxx 工厂函数</span>
+
+<span class="kw">type</span> Hero <span class="kw">struct</span> {
+    power <span class="kw">int</span>
+}
+
+<span class="kw">func</span> NewHero(power <span class="kw">int</span>) *Hero {
+    <span class="kw">return</span> &amp;Hero{power: power}
+}
+
+<span class="cmt">// 释放资源用 defer</span>
+<span class="kw">func</span> work() {
+    f, _ := os.Open(<span class="str">"f"</span>)
+    <span class="kw">defer</span> f.Close()  <span class="cmt">// 函数返回时执行</span>
+    ...
+}
+
+h := NewHero(<span class="num">5</span>)</pre></div>
+  </div>
+</div>
+
+<!-- Objects -->
+<div class="section" id="objects">
+  <div class="section-title">对象 Objects</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre>Hero hero = <span class="kw">new</span> Hero();
+hero.setName(<span class="str">"SpamMan"</span>);
+hero.setPower(<span class="num">3</span>);
+Hero.rest();  <span class="cmt">// 静态方法</span>
+
+Hero h2 = hero;  <span class="cmt">// 共享引用</span>
+h2.setName(<span class="str">"Worm"</span>);
+System.out.println(hero.getName());
+
+hero = <span class="kw">null</span>;
+
+<span class="kw">if</span> (hero == <span class="kw">null</span>)
+    hero = <span class="kw">new</span> Hero();
+
+<span class="cmt">// 类型判断</span>
+Object o = hero;
+<span class="kw">if</span> (o <span class="kw">instanceof</span> Hero h) {  <span class="cmt">// 模式匹配</span>
+    System.out.println(h);
+}</pre></div>
+    <div class="cell"><pre><span class="kw">var</span> hero = <span class="kw">new</span> Hero();
+hero.Name = <span class="str">"SpamMan"</span>;
+hero.Power = <span class="num">3</span>;
+Hero.Rest();
+
+Hero h2 = hero;
+h2.Name = <span class="str">"Worm"</span>;
+Console.WriteLine(hero.Name);
+
+hero = <span class="kw">null</span>;
+
+<span class="kw">if</span> (hero == <span class="kw">null</span>)
+    hero = <span class="kw">new</span> Hero();
+
+<span class="cmt">// 类型判断 / 模式匹配</span>
+object o = hero;
+<span class="kw">if</span> (o <span class="kw">is</span> Hero h) {
+    Console.WriteLine(h);
+}
+
+<span class="cmt">// 非空简化</span>
+hero ??= <span class="kw">new</span> Hero();</pre></div>
+    <div class="cell"><pre>hero = Hero()
+hero.name = <span class="str">"SpamMan"</span>
+hero.power = <span class="num">3</span>
+Hero.rest()  <span class="cmt"># 类方法</span>
+
+h2 = hero  <span class="cmt"># 共享引用</span>
+h2.name = <span class="str">"Worm"</span>
+print(hero.name)
+
+hero = <span class="kw">None</span>
+
+<span class="kw">if</span> hero <span class="kw">is None</span>:
+    hero = Hero()
+
+<span class="cmt"># 类型判断</span>
+o = hero
+<span class="kw">if</span> <span class="kw">isinstance</span>(o, Hero):
+    print(o)
+
+<span class="cmt"># 浅拷贝 / 深拷贝</span>
+<span class="kw">import</span> copy
+h3 = copy.deepcopy(hero)</pre></div>
+    <div class="cell"><pre>hero := &amp;Hero{}
+hero.name = <span class="str">"SpamMan"</span>
+hero.power = <span class="num">3</span>
+Hero.rest()  <span class="cmt">// 包函数 / 全局函数</span>
+
+h2 := hero  <span class="cmt">// 共享指针</span>
+h2.name = <span class="str">"Worm"</span>
+fmt.Println(hero.name)
+
+hero = <span class="kw">nil</span>
+
+<span class="kw">if</span> hero == <span class="kw">nil</span> {
+    hero = &amp;Hero{}
+}
+
+<span class="cmt">// 类型断言</span>
+<span class="kw">var</span> i <span class="kw">interface{}</span> = hero
+<span class="kw">if</span> h, ok := i.(*Hero); ok {
+    fmt.Println(h)
+}
+
+<span class="cmt">// type switch</span>
+<span class="kw">switch</span> v := i.(<span class="kw">type</span>) {
+<span class="kw">case</span> *Hero: fmt.Println(v)
+}</pre></div>
+  </div>
+</div>
+
+<!-- Properties -->
+<div class="section" id="properties">
+  <div class="section-title">属性 Properties</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// Java 无原生属性，使用 getter/setter</span>
+<span class="kw">private int</span> size;
+
+<span class="kw">public int</span> getSize() { <span class="kw">return</span> size; }
+<span class="kw">public void</span> setSize(<span class="kw">int</span> value) {
+    size = value &lt; <span class="num">0</span> ? <span class="num">0</span> : value;
+}
+
+<span class="cmt">// 调用</span>
+Shoe shoe = <span class="kw">new</span> Shoe();
+shoe.setSize(<span class="num">10</span>);
+<span class="kw">int</span> s = shoe.getSize();
+
+<span class="cmt">// Lombok @Getter/@Setter 可生成</span>
+<span class="cmt">// Java 16+ record 提供访问器</span></pre></div>
+    <div class="cell"><pre><span class="kw">private int</span> _size;
+
+<span class="kw">public int</span> Size {
+    <span class="kw">get</span> { <span class="kw">return</span> _size; }
+    <span class="kw">set</span> { _size = value &lt; <span class="num">0</span> ? <span class="num">0</span> : value; }
+}
+
+<span class="cmt">// 自动属性</span>
+<span class="kw">public int</span> Size { get; set; }
+
+<span class="cmt">// init-only (C# 9+)</span>
+<span class="kw">public int</span> Size { get; init; }
+
+<span class="cmt">// 调用</span>
+<span class="kw">var</span> shoe = <span class="kw">new</span> Shoe();
+shoe.Size++;
+<span class="kw">int</span> s = shoe.Size;</pre></div>
+    <div class="cell"><pre><span class="kw">class</span> Shoe:
+    <span class="kw">def</span> __init__(self):
+        self._size = <span class="num">0</span>
+
+    @property
+    <span class="kw">def</span> size(self):
+        <span class="kw">return</span> self._size
+
+    @size.setter
+    <span class="kw">def</span> size(self, value):
+        self._size = <span class="num">0</span> <span class="kw">if</span> value &lt; <span class="num">0</span> <span class="kw">else</span> value
+
+<span class="cmt"># 调用像字段访问</span>
+shoe = Shoe()
+shoe.size += <span class="num">1</span>
+s = shoe.size</pre></div>
+    <div class="cell"><pre><span class="cmt">// Go 无属性语法，直接字段访问</span>
+<span class="kw">type</span> Shoe <span class="kw">struct</span> {
+    size <span class="kw">int</span>
+}
+
+<span class="cmt">// 通过方法封装 getter/setter</span>
+<span class="kw">func</span> (s *Shoe) Size() <span class="kw">int</span> {
+    <span class="kw">return</span> s.size
+}
+
+<span class="kw">func</span> (s *Shoe) SetSize(v <span class="kw">int</span>) {
+    <span class="kw">if</span> v &lt; <span class="num">0</span> {
+        v = <span class="num">0</span>
+    }
+    s.size = v
+}
+
+<span class="cmt">// 约定：getter 不加 Get 前缀</span>
+shoe := &amp;Shoe{}
+shoe.SetSize(<span class="num">10</span>)
+s := shoe.Size()</pre></div>
+  </div>
+</div>
+
+<!-- Structs -->
+<div class="section" id="structs">
+  <div class="section-title">结构体 Structs</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// Java 无 struct，使用 class</span>
+<span class="cmt">// Java 16+ record 提供值语义</span>
+
+<span class="kw">record</span> Student(String name, <span class="kw">float</span> gpa) {}
+
+Student s1 = <span class="kw">new</span> Student(<span class="str">"Bob"</span>, <span class="num">3.5f</span>);
+Student s2 = s1;
+<span class="cmt">// record 不可变，需新建</span>
+Student s3 = <span class="kw">new</span> Student(<span class="str">"Sue"</span>, s1.gpa());
+
+System.out.println(s1.name()); <span class="cmt">// Bob</span>
+System.out.println(s3.name()); <span class="cmt">// Sue</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// struct 是值类型，分配在栈</span>
+<span class="kw">struct</span> StudentRecord {
+    <span class="kw">public string</span> Name;
+    <span class="kw">public float</span> Gpa;
+
+    <span class="kw">public</span> StudentRecord(<span class="kw">string</span> n, <span class="kw">float</span> g) {
+        Name = n; Gpa = g;
+    }
+}
+
+<span class="kw">var</span> s1 = <span class="kw">new</span> StudentRecord(<span class="str">"Bob"</span>, <span class="num">3.5f</span>);
+<span class="kw">var</span> s2 = s1;       <span class="cmt">// 值拷贝</span>
+s2.Name = <span class="str">"Sue"</span>;
+
+Console.WriteLine(s1.Name); <span class="cmt">// Bob</span>
+Console.WriteLine(s2.Name); <span class="cmt">// Sue</span>
+
+<span class="cmt">// readonly struct (C# 7.2+)</span>
+<span class="kw">public readonly struct</span> P(<span class="kw">int</span> X, <span class="kw">int</span> Y);</pre></div>
+    <div class="cell"><pre><span class="cmt"># Python 无 struct，使用 dataclass / namedtuple</span>
+<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass
+
+@dataclass
+<span class="kw">class</span> Student:
+    name: <span class="kw">str</span>
+    gpa: <span class="kw">float</span>
+
+<span class="kw">import</span> copy
+s1 = Student(<span class="str">"Bob"</span>, <span class="num">3.5</span>)
+s2 = copy.copy(s1)  <span class="cmt"># 浅拷贝</span>
+s2.name = <span class="str">"Sue"</span>
+
+print(s1.name)  <span class="cmt"># Bob</span>
+print(s2.name)  <span class="cmt"># Sue</span>
+
+<span class="cmt"># 不可变</span>
+<span class="kw">from</span> collections <span class="kw">import</span> namedtuple
+Point = namedtuple(<span class="str">"Point"</span>, [<span class="str">"x"</span>, <span class="str">"y"</span>])</pre></div>
+    <div class="cell"><pre><span class="cmt">// struct 是值类型</span>
+<span class="kw">type</span> Student <span class="kw">struct</span> {
+    Name <span class="kw">string</span>
+    Gpa  <span class="kw">float32</span>
+}
+
+s1 := Student{Name: <span class="str">"Bob"</span>, Gpa: <span class="num">3.5</span>}
+s2 := s1          <span class="cmt">// 值拷贝</span>
+s2.Name = <span class="str">"Sue"</span>
+
+fmt.Println(s1.Name) <span class="cmt">// Bob</span>
+fmt.Println(s2.Name) <span class="cmt">// Sue</span>
+
+<span class="cmt">// 指针类型</span>
+sp := &amp;Student{Name: <span class="str">"Bob"</span>}
+sp.Name = <span class="str">"Sue"</span>   <span class="cmt">// 自动解引用</span>
+
+<span class="cmt">// 空结构体 (零内存)</span>
+<span class="kw">var</span> x <span class="kw">struct</span>{}</pre></div>
+  </div>
+</div>
+
+<!-- Generics -->
+<div class="section" id="generics">
+  <div class="section-title">泛型 Generics</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// 类型擦除，无原始类型泛型</span>
+<span class="kw">class</span> Box&lt;T&gt; {
+    <span class="kw">private</span> T value;
+    <span class="kw">public</span> T get() { <span class="kw">return</span> value; }
+    <span class="kw">public void</span> set(T v) { value = v; }
+}
+
+Box&lt;String&gt; b = <span class="kw">new</span> Box&lt;&gt;();
+b.set(<span class="str">"hi"</span>);
+
+<span class="cmt">// 泛型方法</span>
+&lt;T&gt; T first(List&lt;T&gt; list) {
+    <span class="kw">return</span> list.get(<span class="num">0</span>);
+}
+
+<span class="cmt">// 边界</span>
+&lt;T <span class="kw">extends</span> Comparable&lt;T&gt;&gt; T max(T a, T b) {
+    <span class="kw">return</span> a.compareTo(b) &gt;= <span class="num">0</span> ? a : b;
+}</pre></div>
+    <div class="cell"><pre><span class="cmt">// 真实泛型，reified</span>
+<span class="kw">class</span> Box&lt;T&gt; {
+    <span class="kw">public</span> T Value { get; set; }
+}
+
+<span class="kw">var</span> b = <span class="kw">new</span> Box&lt;string&gt;();
+b.Value = <span class="str">"hi"</span>;
+
+<span class="cmt">// 泛型方法</span>
+T First&lt;T&gt;(IList&lt;T&gt; list) =&gt; list[<span class="num">0</span>];
+
+<span class="cmt">// 约束</span>
+T Max&lt;T&gt;(T a, T b) <span class="kw">where</span> T : IComparable&lt;T&gt;
+    =&gt; a.CompareTo(b) &gt;= <span class="num">0</span> ? a : b;
+
+<span class="cmt">// new() 约束</span>
+T Create&lt;T&gt;() <span class="kw">where</span> T : <span class="kw">new</span>() =&gt; <span class="kw">new</span> T();</pre></div>
+    <div class="cell"><pre><span class="cmt"># 动态类型，泛型多为类型提示</span>
+<span class="kw">from</span> typing <span class="kw">import</span> TypeVar, Generic
+
+T = TypeVar(<span class="str">"T"</span>)
+
+<span class="kw">class</span> Box(Generic[T]):
+    <span class="kw">def</span> __init__(self):
+        self._value: T
+    <span class="kw">def</span> get(self) -&gt; T: <span class="kw">return</span> self._value
+    <span class="kw">def</span> set(self, v: T): self._value = v
+
+b: Box[<span class="kw">str</span>] = Box()
+b.set(<span class="str">"hi"</span>)
+
+<span class="cmt"># 泛型函数</span>
+<span class="kw">def</span> first(lst: list[T]) -&gt; T:
+    <span class="kw">return</span> lst[<span class="num">0</span>]
+
+<span class="cmt"># 有界 TypeVar</span>
+T = TypeVar(<span class="str">"T"</span>, bound=Comparable)</pre></div>
+    <div class="cell"><pre><span class="cmt">// Go 1.18+ 泛型，类型参数</span>
+<span class="kw">type</span> Box[T <span class="kw">any</span>] <span class="kw">struct</span> {
+    Value T
+}
+
+b := Box[string]{Value: <span class="str">"hi"</span>}
+
+<span class="cmt">// 泛型函数</span>
+<span class="kw">func</span> First[T <span class="kw">any</span>](list []T) T {
+    <span class="kw">return</span> list[<span class="num">0</span>]
+}
+
+<span class="cmt">// 类型约束 (comparable / 自定义)</span>
+<span class="kw">func</span> Max[T cmp.Ordered](a, b T) T {
+    <span class="kw">if</span> a &gt;= b {
+        <span class="kw">return</span> a
+    }
+    <span class="kw">return</span> b
+}
+
+<span class="cmt">// 接口约束</span>
+<span class="kw">type</span> Number <span class="kw">interface</span> {
+    ~<span class="kw">int</span> | ~<span class="kw">float64</span>
+}</pre></div>
+  </div>
+</div>
+
+<!-- Concurrency -->
+<div class="section" id="concurrency">
+  <div class="section-title">并发 Concurrency</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// 虚拟线程 (Java 21+)</span>
+Thread.startVirtualThread(() -&gt; {
+    System.out.println(<span class="str">"running"</span>);
+});
+
+<span class="cmt">// ExecutorService</span>
+<span class="kw">try</span> (<span class="kw">var</span> pool = Executors.newFixedThreadPool(<span class="num">4</span>)) {
+    Future&lt;Integer&gt; f = pool.submit(() -&gt; <span class="num">42</span>);
+    <span class="kw">int</span> r = f.get();
+}
+
+<span class="cmt">// CompletableFuture 异步</span>
+CompletableFuture
+    .supplyAsync(() -&gt; <span class="str">"hello"</span>)
+    .thenApply(s -&gt; s + <span class="str">" world"</span>)
+    .thenAccept(System.out::println);
+
+<span class="cmt">// synchronized / Lock</span>
+<span class="kw">synchronized</span> (lock) { ... }</pre></div>
+    <div class="cell"><pre><span class="cmt">// async / await</span>
+<span class="kw">async Task</span>&lt;string&gt; Fetch() {
+    <span class="kw">using var</span> client = <span class="kw">new</span> HttpClient();
+    <span class="kw">return</span> <span class="kw">await</span> client.GetStringAsync(<span class="str">"https://..."</span>);
+}
+
+string s = <span class="kw">await</span> Fetch();
+
+<span class="cmt">// Task 并行</span>
+<span class="kw">await</span> Task.WhenAll(t1, t2);
+
+<span class="cmt">// lock</span>
+<span class="kw">private readonly object</span> _lock = <span class="kw">new</span>();
+<span class="kw">lock</span> (_lock) { ... }
+
+<span class="cmt">// Channel (生产者-消费者)</span>
+<span class="kw">var</span> ch = Channel.CreateUnbounded&lt;<span class="kw">int</span>&gt;();
+<span class="kw">await</span> ch.Writer.WriteAsync(<span class="num">1</span>);
+<span class="kw">int</span> v = <span class="kw">await</span> ch.Reader.ReadAsync();</pre></div>
+    <div class="cell"><pre><span class="cmt"># asyncio 协程</span>
+<span class="kw">import</span> asyncio
+
+<span class="kw">async def</span> fetch():
+    <span class="kw">await</span> asyncio.sleep(<span class="num">1</span>)
+    <span class="kw">return</span> <span class="str">"hello"</span>
+
+<span class="kw">async def</span> main():
+    results = <span class="kw">await</span> asyncio.gather(
+        fetch(), fetch()
+    )
+
+asyncio.run(main())
+
+<span class="cmt"># threading (受 GIL 限制)</span>
+<span class="kw">from</span> threading <span class="kw">import</span> Thread
+t = Thread(target=work)
+t.start(); t.join()
+
+<span class="cmt"># multiprocessing 真并行</span>
+<span class="kw">from</span> multiprocessing <span class="kw">import</span> Pool
+
+<span class="cmt"># Lock</span>
+<span class="kw">from</span> threading <span class="kw">import</span> Lock
+<span class="kw">with</span> lock: ...</pre></div>
+    <div class="cell"><pre><span class="cmt">// goroutine (轻量级线程)</span>
+<span class="kw">go</span> func() {
+    fmt.Println(<span class="str">"running"</span>)
+}()
+
+<span class="cmt">// channel 通信</span>
+ch := make(<span class="kw">chan</span> <span class="kw">int</span>)
+<span class="kw">go func</span>() {
+    ch &lt;- <span class="num">42</span>  <span class="cmt">// 发送</span>
+}()
+v := &lt;-ch    <span class="cmt">// 接收</span>
+
+<span class="cmt">// buffered channel</span>
+ch2 := make(<span class="kw">chan</span> <span class="kw">int</span>, <span class="num">10</span>)
+
+<span class="cmt">// select 多路复用</span>
+<span class="kw">select</span> {
+<span class="kw">case</span> v := &lt;-ch: fmt.Println(v)
+<span class="kw">case</span> &lt;-time.After(time.Second): ...
+}
+
+<span class="cmt">// sync.Mutex</span>
+<span class="kw">var</span> mu sync.Mutex
+mu.Lock(); <span class="kw">defer</span> mu.Unlock()
+
+<span class="cmt">// errgroup 并发 + 错误</span>
+<span class="kw">var</span> g errgroup.Group</pre></div>
+  </div>
+</div>
+
+<!-- Console I/O -->
+<div class="section" id="consoleio">
+  <div class="section-title">控制台 I/O Console I/O</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="kw">import</span> java.util.Scanner;
+
+Scanner sc = <span class="kw">new</span> Scanner(System.in);
+System.out.print(<span class="str">"Name? "</span>);
+String name = sc.nextLine();
+System.out.print(<span class="str">"Age? "</span>);
+<span class="kw">int</span> age = sc.nextInt();
+
+System.out.println(name + <span class="str">" is "</span> + age);
+
+<span class="cmt">// 格式化输出</span>
+System.out.printf(<span class="str">"%s costs $%.2f%n"</span>,
+                  <span class="str">"studio"</span>, <span class="num">499.0</span>);
+
+<span class="cmt">// 读取单字符</span>
+<span class="kw">int</span> c = System.in.read();</pre></div>
+    <div class="cell"><pre>Console.Write(<span class="str">"Name? "</span>);
+string name = Console.ReadLine();
+Console.Write(<span class="str">"Age? "</span>);
+<span class="kw">int</span> age = <span class="kw">int</span>.Parse(Console.ReadLine());
+
+Console.WriteLine(<span class="str">$"{name} is {age}"</span>);
+
+<span class="cmt">// 格式化</span>
+Console.WriteLine(<span class="str">"{0} costs {1:C}"</span>,
+                  <span class="str">"studio"</span>, <span class="num">499.0</span>);
+
+<span class="cmt">// 读取单字符</span>
+<span class="kw">int</span> c = Console.Read();
+
+<span class="cmt">// 标准错误</span>
+Console.Error.WriteLine(<span class="str">"warn"</span>);</pre></div>
+    <div class="cell"><pre>name = input(<span class="str">"Name? "</span>)
+age = <span class="kw">int</span>(input(<span class="str">"Age? "</span>))
+
+print(<span class="str">f"{name} is {age}"</span>)
+
+<span class="cmt"># 格式化</span>
+print(<span class="str">"%s costs $%.2f"</span> % (<span class="str">"studio"</span>, <span class="num">499.0</span>))
+print(<span class="str">"{} costs ${:.2f}"</span>.format(<span class="str">"studio"</span>, <span class="num">499.0</span>))
+
+<span class="cmt"># 读取单字符</span>
+<span class="kw">import</span> sys
+c = sys.stdin.read(<span class="num">1</span>)
+
+<span class="cmt"># 标准错误</span>
+print(<span class="str">"warn"</span>, file=sys.stderr)</pre></div>
+    <div class="cell"><pre><span class="kw">import</span> <span class="str">"bufio"</span>
+
+reader := bufio.NewReader(os.Stdin)
+fmt.Print(<span class="str">"Name? "</span>)
+name, _ := reader.ReadString(<span class="str">'\n'</span>)
+name = strings.TrimSpace(name)
+
+fmt.Print(<span class="str">"Age? "</span>)
+<span class="kw">var</span> age <span class="kw">int</span>
+fmt.Scanf(<span class="str">"%d"</span>, &amp;age)
+
+fmt.Printf(<span class="str">"%s is %d\n"</span>, name, age)
+
+<span class="cmt">// 格式化</span>
+fmt.Printf(<span class="str">"%s costs $%.2f\n"</span>, <span class="str">"studio"</span>, <span class="num">499.0</span>)
+
+<span class="cmt">// 标准错误</span>
+fmt.Fprintln(os.Stderr, <span class="str">"warn"</span>)</pre></div>
+  </div>
+</div>
+
+<!-- File I/O -->
+<div class="section" id="fileio">
+  <div class="section-title">文件 I/O File I/O</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// 字符写入 (try-with-resources)</span>
+<span class="kw">try</span> (<span class="kw">var</span> w = <span class="kw">new</span> FileWriter(<span class="str">"f.txt"</span>)) {
+    w.write(<span class="str">"Hello\n"</span>);
+}
+
+<span class="cmt">// 字符读取</span>
+<span class="kw">try</span> (<span class="kw">var</span> br = <span class="kw">new</span> BufferedReader(
+        <span class="kw">new</span> FileReader(<span class="str">"f.txt"</span>))) {
+    String line;
+    <span class="kw">while</span> ((line = br.readLine()) != <span class="kw">null</span>)
+        System.out.println(line);
+}
+
+<span class="cmt">// 一次性读取 (Java 11+)</span>
+String all = Files.readString(
+    Path.of(<span class="str">"f.txt"</span>));
+
+<span class="cmt">// 写入</span>
+Files.writeString(Path.of(<span class="str">"f.txt"</span>), <span class="str">"hi"</span>);</pre></div>
+    <div class="cell"><pre><span class="kw">using</span> System.IO;
+
+<span class="cmt">// 写入</span>
+File.WriteAllText(<span class="str">"f.txt"</span>, <span class="str">"Hello\n"</span>);
+
+<span class="cmt">// 读取</span>
+<span class="kw">foreach</span> (<span class="kw">var</span> line <span class="kw">in</span> File.ReadLines(<span class="str">"f.txt"</span>))
+    Console.WriteLine(line);
+
+<span class="cmt">// 流式写入</span>
+<span class="kw">using</span> <span class="kw">var</span> sw = <span class="kw">new</span> StreamWriter(<span class="str">"f.txt"</span>);
+sw.WriteLine(<span class="str">"Hello"</span>);
+
+<span class="cmt">// 异步 I/O</span>
+<span class="kw">await</span> File.WriteAllTextAsync(<span class="str">"f.txt"</span>, <span class="str">"hi"</span>);
+string all = <span class="kw">await</span> File.ReadAllTextAsync(<span class="str">"f.txt"</span>);
+
+<span class="cmt">// 二进制</span>
+<span class="kw">await</span> File.WriteAllBytesAsync(<span class="str">"f.bin"</span>, bytes);</pre></div>
+    <div class="cell"><pre><span class="cmt"># 写入</span>
+<span class="kw">with</span> open(<span class="str">"f.txt"</span>, <span class="str">"w"</span>, encoding=<span class="str">"utf-8"</span>) <span class="kw">as</span> f:
+    f.write(<span class="str">"Hello\n"</span>)
+
+<span class="cmt"># 读取</span>
+<span class="kw">with</span> open(<span class="str">"f.txt"</span>, encoding=<span class="str">"utf-8"</span>) <span class="kw">as</span> f:
+    <span class="kw">for</span> line <span class="kw">in</span> f:
+        print(line.rstrip())
+
+<span class="cmt"># 一次性读取</span>
+text = Path(<span class="str">"f.txt"</span>).read_text(encoding=<span class="str">"utf-8"</span>)
+
+<span class="cmt"># 二进制</span>
+<span class="kw">with</span> open(<span class="str">"f.bin"</span>, <span class="str">"wb"</span>) <span class="kw">as</span> f:
+    f.write(b<span class="str">"\x00\x01"</span>)
+
+<span class="cmt"># pathlib (推荐)</span>
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path</pre></div>
+    <div class="cell"><pre><span class="cmt">// 写入</span>
+err := os.WriteFile(<span class="str">"f.txt"</span>,
+    []byte(<span class="str">"Hello\n"</span>), <span class="num">0644</span>)
+
+<span class="cmt">// 读取</span>
+data, err := os.ReadFile(<span class="str">"f.txt"</span>)
+fmt.Println(string(data))
+
+<span class="cmt">// 流式读取</span>
+f, _ := os.Open(<span class="str">"f.txt"</span>)
+<span class="kw">defer</span> f.Close()
+
+scanner := bufio.NewScanner(f)
+<span class="kw">for</span> scanner.Scan() {
+    fmt.Println(scanner.Text())
+}
+
+<span class="cmt">// 流式写入</span>
+f2, _ := os.Create(<span class="str">"f.txt"</span>)
+<span class="kw">defer</span> f2.Close()
+f2.WriteString(<span class="str">"Hello\n"</span>)
+
+<span class="cmt">// 路径处理</span>
+path := filepath.Join(<span class="str">"a"</span>, <span class="str">"b.txt"</span>)</pre></div>
+  </div>
+</div>
+
+<!-- Error Handling Paradigm -->
+<div class="section" id="errorparadigm">
+  <div class="section-title">错误处理范式 Error Handling Paradigm</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// 受检异常强制声明/处理</span>
+<span class="kw">public</span> Result load(Path p)
+        <span class="kw">throws</span> IOException {
+    <span class="kw">try</span> (var r = Files.newBufferedReader(p)) {
+        <span class="kw">return</span> parse(r);
+    }
+}
+
+<span class="cmt">// 调用方必须处理或继续抛出</span>
+<span class="kw">try</span> {
+    Result r = load(path);
+} <span class="kw">catch</span> (IOException e) {
+    log.error(<span class="str">"load fail"</span>, e);
+    <span class="kw">throw new</span> RuntimeException(e);
+}
+
+<span class="cmt">// 自定义异常</span>
+<span class="kw">class</span> AppException
+        <span class="kw">extends</span> RuntimeException {
+    <span class="kw">private final int</span> code;
+    AppException(<span class="kw">int</span> code, String msg) {
+        <span class="kw">super</span>(msg);
+        <span class="kw">this</span>.code = code;
+    }
+}
+
+<span class="cmt">// Optional 替代 null</span>
+Optional&lt;User&gt; u = findUser(id);
+u.ifPresentOrElse(
+    this::greet,
+    () -&gt; log.warn(<span class="str">"no user"</span>)
+);</pre></div>
+    <div class="cell"><pre><span class="cmt">// 无受检异常，全靠约定</span>
+<span class="kw">public</span> Result Load(string path) {
+    <span class="kw">try</span> {
+        <span class="kw">using var</span> r = File.OpenText(path);
+        <span class="kw">return</span> Parse(r);
+    }
+    <span class="kw">catch</span> (FileNotFoundException ex) {
+        log.LogError(ex, <span class="str">"load fail"</span>);
+        <span class="kw">throw</span>;  <span class="cmt">// 重抛</span>
+    }
+}
+
+<span class="cmt">// 自定义异常</span>
+<span class="kw">class</span> AppException : Exception {
+    <span class="kw">public int</span> Code { get; }
+    <span class="kw">public</span> AppException(<span class="kw">int</span> code, string msg)
+        : <span class="kw">base</span>(msg) =&gt; Code = code;
+}
+
+<span class="cmt">// 异常过滤器</span>
+<span class="kw">catch</span> (Exception e) <span class="kw">when</span>
+    (e is not OperationCanceledException) { ... }
+
+<span class="cmt">// Nullable&lt;T&gt; / ? 替代 null</span>
+User? u = FindUser(id);
+<span class="kw">if</span> (u <span class="kw">is</span> { } user) Greet(user);
+
+<span class="cmt">// Result 模式 (CommunityToolkit)</span>
+<span class="kw">var</span> r = TryLoad(path);
+<span class="kw">if</span> (r.HasError) { ... }</pre></div>
+    <div class="cell"><pre><span class="cmt"># 异常驱动，无受检异常</span>
+<span class="kw">def</span> load(path: Path) -&gt; Result:
+    <span class="kw">try</span>:
+        <span class="kw">with</span> path.open() <span class="kw">as</span> f:
+            <span class="kw">return</span> parse(f)
+    <span class="kw">except</span> FileNotFoundError <span class="kw">as</span> e:
+        log.error(<span class="str">"load fail: %s"</span>, e)
+        <span class="kw">raise</span>
+
+<span class="cmt"># 自定义异常，可继承链</span>
+<span class="kw">class</span> AppError(Exception):
+    <span class="kw">def</span> __init__(self, code: <span class="kw">int</span>, msg: <span class="kw">str</span>):
+        <span class="kw">super</span>().__init__(msg)
+        self.code = code
+
+<span class="cmt"># 异常链 (raise from)</span>
+<span class="kw">try</span>:
+    ...
+<span class="kw">except</span> ValueError <span class="kw">as</span> e:
+    <span class="kw">raise</span> AppError(<span class="num">1</span>, <span class="str">"bad"</span>) <span class="kw">from</span> e
+
+<span class="cmt"># 显式 None + 类型提示</span>
+<span class="kw">def</span> find(uid: <span class="kw">int</span>) -&gt; User | <span class="kw">None</span>:
+    ...
+
+<span class="cmt"># Result 模式 (returns 库)</span>
+<span class="kw">from</span> returns.result <span class="kw">import</span> Result, Success, Failure</pre></div>
+    <div class="cell"><pre><span class="cmt">// 无异常，error 值返回 (显式)</span>
+<span class="kw">func</span> Load(path <span class="kw">string</span>) (*Result, error) {
+    f, err := os.Open(path)
+    <span class="kw">if</span> err != <span class="kw">nil</span> {
+        <span class="kw">return nil</span>, fmt.Errorf(
+            <span class="str">"load %s: %w"</span>, path, err)
+    }
+    <span class="kw">defer</span> f.Close()
+    <span class="kw">return</span> parse(f)
+}
+
+<span class="cmt">// 调用方必须检查 error</span>
+r, err := Load(path)
+<span class="kw">if</span> err != <span class="kw">nil</span> {
+    log.Printf(<span class="str">"load fail: %v"</span>, err)
+    <span class="kw">return</span> err
+}
+
+<span class="cmt">// 错误包装与解包 (Go 1.13+)</span>
+errors.Is(err, os.ErrNotExist)
+
+<span class="kw">var</span> pe *PathError
+errors.As(err, &amp;pe)
+
+<span class="cmt">// 自定义 error 类型</span>
+<span class="kw">type</span> AppError <span class="kw">struct</span> {
+    Code <span class="kw">int</span>
+    Msg  <span class="kw">string</span>
+}
+<span class="kw">func</span> (e *AppError) Error() <span class="kw">string</span> {
+    <span class="kw">return</span> fmt.Sprintf(<span class="str">"[%d] %s"</span>, e.Code, e.Msg)
+}</pre></div>
+  </div>
+</div>
+
+<!-- Unit Testing -->
+<div class="section" id="unittest">
+  <div class="section-title">单元测试 Unit Testing</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// JUnit 5</span>
+<span class="kw">import static</span> org.junit.jupiter.api.Assertions.*;
+
+<span class="kw">class</span> CalculatorTest {
+
+    <span class="kw">private final</span> Calculator calc = <span class="kw">new</span> Calculator();
+
+    @Test
+    <span class="kw">void</span> add() {
+        assertEquals(<span class="num">5</span>, calc.add(<span class="num">2</span>, <span class="num">3</span>));
+    }
+
+    @ParameterizedTest
+    @CsvSource({<span class="str">"1,1,2"</span>, <span class="str">"2,3,5"</span>})
+    <span class="kw">void</span> add(<span class="kw">int</span> a, <span class="kw">int</span> b, <span class="kw">int</span> expected) {
+        assertEquals(expected, calc.add(a, b));
+    }
+
+    @Test
+    <span class="kw">void</span> divideByZero() {
+        assertThrows(ArithmeticException.class,
+            () -&gt; calc.divide(<span class="num">1</span>, <span class="num">0</span>));
+    }
+
+    @BeforeEach <span class="kw">void</span> setup() { }
+    @AfterEach  <span class="kw">void</span> teardown() { }
+}
+
+<span class="cmt">// 运行：mvn test</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// xUnit.NET</span>
+<span class="kw">using</span> Xunit;
+
+<span class="kw">public class</span> CalculatorTest {
+    <span class="kw">private readonly</span> Calculator _calc = <span class="kw">new</span>();
+
+    [Fact]
+    <span class="kw">public void</span> Add() {
+        Assert.Equal(<span class="num">5</span>, _calc.Add(<span class="num">2</span>, <span class="num">3</span>));
+    }
+
+    [Theory]
+    [InlineData(<span class="num">1</span>, <span class="num">1</span>, <span class="num">2</span>)]
+    [InlineData(<span class="num">2</span>, <span class="num">3</span>, <span class="num">5</span>)]
+    <span class="kw">public void</span> Add(<span class="kw">int</span> a, <span class="kw">int</span> b, <span class="kw">int</span> expected) {
+        Assert.Equal(expected, _calc.Add(a, b));
+    }
+
+    [Fact]
+    <span class="kw">public void</span> DivideByZero() {
+        Assert.Throws&lt;DivideByZeroException&gt;(
+            () =&gt; _calc.Divide(<span class="num">1</span>, <span class="num">0</span>));
+    }
+
+    <span class="kw">public</span> CalculatorTest() { } <span class="cmt">// 构造 = Setup</span>
+    <span class="kw">public void</span> Dispose() { }      <span class="cmt">// IDisposable = Teardown</span>
+}
+
+<span class="cmt">// 运行：dotnet test</span></pre></div>
+    <div class="cell"><pre><span class="cmt"># unittest 标准库</span>
+<span class="kw">import</span> unittest
+
+<span class="kw">class</span> CalculatorTest(unittest.TestCase):
+
+    <span class="kw">def setUp</span>(self):
+        self.calc = Calculator()
+
+    <span class="kw">def test_add</span>(self):
+        self.assertEqual(self.calc.add(<span class="num">2</span>, <span class="num">3</span>), <span class="num">5</span>)
+
+    <span class="kw">def test_divide_by_zero</span>(self):
+        <span class="kw">with</span> self.assertRaises(ZeroDivisionError):
+            self.calc.divide(<span class="num">1</span>, <span class="num">0</span>)
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    unittest.main()
+
+<span class="cmt"># pytest (推荐，更简洁)</span>
+<span class="kw">def</span> test_add():
+    calc = Calculator()
+    <span class="kw">assert</span> calc.add(<span class="num">2</span>, <span class="num">3</span>) == <span class="num">5</span>
+
+@pytest.mark.parametrize(<span class="str">"a,b,e"</span>, [
+    (<span class="num">1</span>, <span class="num">1</span>, <span class="num">2</span>), (<span class="num">2</span>, <span class="num">3</span>, <span class="num">5</span>)
+])
+<span class="kw">def</span> test_add_cases(a, b, e):
+    <span class="kw">assert</span> Calculator().add(a, b) == e
+
+<span class="cmt"># 运行：pytest</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// testing 标准库</span>
+<span class="kw">package</span> calc
+
+<span class="kw">import</span> <span class="str">"testing"</span>
+
+<span class="kw">func</span> TestAdd(t *testing.T) {
+    c := &amp;Calculator{}
+    <span class="kw">if</span> got := c.Add(<span class="num">2</span>, <span class="num">3</span>); got != <span class="num">5</span> {
+        t.Errorf(<span class="str">"Add = %d, want 5"</span>, got)
+    }
+}
+
+<span class="cmt">// 表驱动测试 (惯用法)</span>
+<span class="kw">func</span> TestAddTable(t *testing.T) {
+    cases := []<span class="kw">struct</span> {
+        a, b, want <span class="kw">int</span>
+    }{{<span class="num">1</span>, <span class="num">1</span>, <span class="num">2</span>}, {<span class="num">2</span>, <span class="num">3</span>, <span class="num">5</span>}}
+
+    <span class="kw">for</span> _, tc := <span class="kw">range</span> cases {
+        got := (&amp;Calculator{}).Add(tc.a, tc.b)
+        <span class="kw">if</span> got != tc.want {
+            t.Errorf(<span class="str">"Add(%d,%d)=%d, want %d"</span>,
+                tc.a, tc.b, got, tc.want)
+        }
+    }
+}
+
+<span class="cmt">// 运行：go test</span>
+<span class="cmt">// 基准：go test -bench=.</span>
+<span class="kw">func</span> BenchmarkAdd(b *testing.B) {
+    <span class="kw">for</span> i := <span class="num">0</span>; i &lt; b.N; i++ {
+        (&amp;Calculator{}).Add(<span class="num">2</span>, <span class="num">3</span>)
+    }
+}</pre></div>
+  </div>
+</div>
+
+<!-- JSON -->
+<div class="section" id="json">
+  <div class="section-title">JSON 处理 JSON</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// Jackson (常用)</span>
+<span class="kw">import</span> com.fasterxml.jackson.databind.ObjectMapper;
+
+<span class="kw">class</span> User {
+    <span class="kw">public</span> String name;
+    <span class="kw">public int</span> age;
+    @JsonProperty(<span class="str">"is_active"</span>)
+    <span class="kw">public boolean</span> active;
+}
+
+<span class="cmt">// 序列化</span>
+<span class="kw">var</span> mapper = <span class="kw">new</span> ObjectMapper();
+String json = mapper.writeValueAsString(user);
+
+<span class="cmt">// 反序列化</span>
+User u = mapper.readValue(json, User.class);
+
+<span class="cmt">// 解析为树 / Map</span>
+JsonNode node = mapper.readTree(json);
+String n = node.get(<span class="str">"name"</span>).asText();
+
+<span class="cmt">// List</span>
+List&lt;User&gt; users = mapper.readValue(json,
+    <span class="kw">new</span> TypeReference&lt;List&lt;User&gt;&gt;(){});
+
+<span class="cmt">// record 也可直接序列化</span>
+<span class="kw">record</span> Point(<span class="kw">int</span> x, <span class="kw">int</span> y) {}
+String s = mapper.writeValueAsString(<span class="kw">new</span> Point(<span class="num">1</span>, <span class="num">2</span>));</pre></div>
+    <div class="cell"><pre><span class="cmt">// System.Text.Json 内置</span>
+<span class="kw">using</span> System.Text.Json;
+<span class="kw">using</span> System.Text.Json.Serialization;
+
+<span class="kw">class</span> User {
+    <span class="kw">public string</span> Name { get; set; }
+    <span class="kw">public int</span> Age { get; set; }
+    [JsonPropertyName(<span class="str">"is_active"</span>)]
+    <span class="kw">public bool</span> Active { get; set; }
+}
+
+<span class="cmt">// 序列化</span>
+<span class="kw">var</span> opt = <span class="kw">new</span> JsonSerializerOptions {
+    WriteIndented = <span class="kw">true</span>,
+    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+};
+string json = JsonSerializer.Serialize(user, opt);
+
+<span class="cmt">// 反序列化</span>
+User u = JsonSerializer.Deserialize&lt;User&gt;(json, opt);
+
+<span class="cmt">// 文档模型 JsonDocument / JsonNode</span>
+<span class="kw">using var</span> doc = JsonDocument.Parse(json);
+string n = doc.RootElement
+              .GetProperty(<span class="str">"name"</span>).GetString();
+
+<span class="cmt">// List</span>
+<span class="kw">var</span> list = JsonSerializer
+    .Deserialize&lt;List&lt;User&gt;&gt;(json);</pre></div>
+    <div class="cell"><pre><span class="cmt"># json 标准库</span>
+<span class="kw">import</span> json
+
+<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass, asdict
+<span class="kw">from</span> typing <span class="kw">import</span> TypedDict
+
+<span class="kw">@dataclass</span>
+<span class="kw">class</span> User:
+    name: <span class="kw">str</span>
+    age: <span class="kw">int</span>
+    is_active: <span class="kw">bool</span> = <span class="kw">True</span>
+
+u = User(<span class="str">"Bob"</span>, <span class="num">20</span>)
+
+<span class="cmt"># 序列化 (dataclass -&gt; dict)</span>
+json_str = json.dumps(asdict(u),
+                      ensure_ascii=<span class="kw">False</span>,
+                      indent=<span class="num">2</span>)
+
+<span class="cmt"># 反序列化</span>
+d = json.loads(json_str)
+u2 = User(**d)
+
+<span class="cmt"># 解析为 dict / list</span>
+data = json.loads(<span class="str">'[{"a":1}, {"b":2}]'</span>)
+print(data[<span class="num">0</span>][<span class="str">"a"</span>])
+
+<span class="cmt"># 文件读写</span>
+<span class="kw">with</span> open(<span class="str">"u.json"</span>) <span class="kw">as</span> f:
+    json.dump(u, f, default=asdict)
+
+<span class="cmt"># pydantic 类型校验更严格</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// encoding/json 标准库</span>
+<span class="kw">import</span> <span class="str">"encoding/json"</span>
+
+<span class="kw">type</span> User <span class="kw">struct</span> {
+    Name   <span class="kw">string</span> <span class="str">`json:"name"`</span>
+    Age    <span class="kw">int</span>    <span class="str">`json:"age"`</span>
+    Active <span class="kw">bool</span>   <span class="str">`json:"is_active"`</span>
+}
+
+u := User{Name: <span class="str">"Bob"</span>, Age: <span class="num">20</span>}
+
+<span class="cmt">// 序列化</span>
+b, _ := json.Marshal(u)
+fmt.Println(string(b))
+
+<span class="cmt">// 美化输出</span>
+b, _ = json.MarshalIndent(u, <span class="str">""</span>, <span class="str">"  "</span>)
+
+<span class="cmt">// 反序列化</span>
+<span class="kw">var</span> u2 User
+json.Unmarshal(b, &amp;u2)
+
+<span class="cmt">// 任意结构 map[string]interface{}</span>
+<span class="kw">var</span> m map[string]<span class="kw">interface</span>{}
+json.Unmarshal(b, &amp;m)
+fmt.Println(m[<span class="str">"name"</span>])
+
+<span class="cmt">// 流式编解码</span>
+dec := json.NewDecoder(r)
+dec.Decode(&amp;u)
+enc := json.NewEncoder(w)
+enc.Encode(u)</pre></div>
+  </div>
+</div>
+
+<!-- HTTP -->
+<div class="section" id="http">
+  <div class="section-title">HTTP 服务 HTTP Server</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// 内置 jdk.httpserver (轻量)</span>
+<span class="kw">import</span> com.sun.net.httpserver.*;
+
+<span class="kw">var</span> server = HttpServer.create(
+    <span class="kw">new</span> InetSocketAddress(<span class="num">8080</span>), <span class="num">0</span>);
+server.createContext(<span class="str">"/hello"</span>, ex -&gt; {
+    <span class="kw">var</span> resp = <span class="str">"Hello!"</span>.getBytes();
+    ex.sendResponseHeaders(<span class="num">200</span>, resp.length);
+    ex.getResponseBody().write(resp);
+    ex.close();
+});
+server.start();
+
+<span class="cmt">// Spring Boot (常用)</span>
+@RestController
+<span class="kw">class</span> HelloCtrl {
+    @GetMapping(<span class="str">"/hello"</span>)
+    Map&lt;String,Object&gt; hello() {
+        <span class="kw">return</span> Map.of(<span class="str">"msg"</span>, <span class="str">"Hi"</span>);
+    }
+}
+
+<span class="cmt">// HttpClient 调用</span>
+<span class="kw">var</span> client = HttpClient.newHttpClient();
+<span class="kw">var</span> req = HttpRequest.newBuilder()
+    .uri(URI.create(<span class="str">"https://api.x.com"</span>))
+    .build();
+String body = client.send(req,
+    HttpResponse.BodyHandlers.ofString()).body();</pre></div>
+    <div class="cell"><pre><span class="cmt">// ASP.NET Core Minimal API (.NET 6+)</span>
+<span class="kw">var</span> builder = WebApplication.CreateBuilder(args);
+<span class="kw">var</span> app = builder.Build();
+
+app.MapGet(<span class="str">"/hello"</span>, () =&gt; <span class="kw">new</span> { msg = <span class="str">"Hi"</span> });
+
+app.MapPost(<span class="str">"/echo"</span>, (User u) =&gt; u);
+
+app.Run();
+
+<span class="cmt">// 控制器方式</span>
+[ApiController]
+[Route(<span class="str">"api/[controller]"</span>)]
+<span class="kw">public class</span> HelloController : ControllerBase {
+    [HttpGet]
+    <span class="kw">public</span> IActionResult Get() =&gt; Ok(<span class="kw">new</span> { msg = <span class="str">"Hi"</span> });
+}
+
+<span class="cmt">// HttpClient 调用</span>
+<span class="kw">using var</span> client = <span class="kw">new</span> HttpClient();
+string body = <span class="kw">await</span> client
+    .GetStringAsync(<span class="str">"https://api.x.com"</span>);
+
+<span class="cmt">// 启动：dotnet run</span></pre></div>
+    <div class="cell"><pre><span class="cmt"># http.server 标准库</span>
+<span class="kw">from</span> http.server <span class="kw">import</span> BaseHTTPRequestHandler
+
+<span class="kw">class</span> H(BaseHTTPRequestHandler):
+    <span class="kw">def do_GET</span>(self):
+        <span class="kw">if</span> self.path == <span class="str">"/hello"</span>:
+            self.send_response(<span class="num">200</span>)
+            self.end_headers()
+            self.wfile.write(b<span class="str">"Hello!"</span>)
+
+<span class="cmt"># FastAPI (推荐)</span>
+<span class="kw">from</span> fastapi <span class="kw">import</span> FastAPI
+<span class="kw">import</span> uvicorn
+
+app = FastAPI()
+
+@app.get(<span class="str">"/hello"</span>)
+<span class="kw">def</span> hello():
+    <span class="kw">return</span> {<span class="str">"msg"</span>: <span class="str">"Hi"</span>}
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    uvicorn.run(app, port=<span class="num">8000</span>)
+
+<span class="cmt"># Flask 经典</span>
+<span class="kw">from</span> flask <span class="kw">import</span> Flask, jsonify
+app = Flask(__name__)
+@app.get(<span class="str">"/hello"</span>)
+<span class="kw">def</span> hello(): <span class="kw">return</span> jsonify(msg=<span class="str">"Hi"</span>)
+
+<span class="cmt"># 调用：requests / httpx</span>
+<span class="kw">import</span> httpx
+r = httpx.get(<span class="str">"https://api.x.com"</span>)</pre></div>
+    <div class="cell"><pre><span class="cmt">// net/http 标准库，开箱即用</span>
+<span class="kw">package</span> main
+
+<span class="kw">import</span> (
+    <span class="str">"encoding/json"</span>
+    <span class="str">"net/http"</span>
+)
+
+<span class="kw">func</span> main() {
+    http.HandleFunc(<span class="str">"/hello"</span>, <span class="kw">func</span>(w http.ResponseWriter, r *http.Request) {
+        json.NewEncoder(w).Encode(map[string]string{
+            <span class="str">"msg"</span>: <span class="str">"Hi"</span>,
+        })
+    })
+
+    http.ListenAndServe(<span class="str">":8080"</span>, <span class="kw">nil</span>)
+}
+
+<span class="cmt">// 调用：net/http.Client</span>
+resp, _ := http.Get(<span class="str">"https://api.x.com"</span>)
+<span class="kw">defer</span> resp.Body.Close()
+body, _ := io.ReadAll(resp.Body)
+fmt.Println(string(body))
+
+<span class="cmt">// 路由：net/http (1.22+ ServeMux 增强)</span>
+mux := http.NewServeMux()
+mux.HandleFunc(<span class="str">"GET /users/{id}"</span>, getUser)
+
+<span class="cmt">// 中间件：函数包装</span>
+<span class="kw">func</span> logMW(h http.Handler) http.Handler {
+    <span class="kw">return</span> http.HandlerFunc(<span class="kw">func</span>(w, r) {
+        h.ServeHTTP(w, r)
+    })
+}</pre></div>
+  </div>
+</div>
+
+<!-- DateTime -->
+<div class="section" id="datetime">
+  <div class="section-title">日期时间 DateTime</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// java.time (Java 8+)</span>
+<span class="kw">import</span> java.time.*;
+
+LocalDate d  = LocalDate.now();
+LocalTime t  = LocalTime.now();
+LocalDateTime dt = LocalDateTime.now();
+ZonedDateTime zdt = ZonedDateTime.now();
+Instant inst = Instant.now();
+
+<span class="cmt">// 解析与格式化</span>
+LocalDate d2 = LocalDate.parse(<span class="str">"2026-06-20"</span>);
+String s = d.format(
+    DateTimeFormatter.ofPattern(<span class="str">"yyyy/MM/dd"</span>));
+
+<span class="cmt">// 运算</span>
+LocalDate next = d.plusDays(<span class="num">7</span>);
+<span class="kw">long</span> days = ChronoUnit.DAYS.between(d, next);
+
+<span class="cmt">// 时区</span>
+ZonedDateTime tokyo = zdt.withZoneSameInstant(
+    ZoneId.of(<span class="str">"Asia/Tokyo"</span>));
+
+<span class="cmt">// 时长</span>
+Duration dur = Duration.between(t1, t2);
+Period p = Period.between(d1, d2);</pre></div>
+    <div class="cell"><pre><span class="cmt">// DateTime / DateTimeOffset / DateOnly</span>
+DateTime now = DateTime.Now;
+DateTime utc = DateTime.UtcNow;
+DateTimeOffset dto = DateTimeOffset.Now;
+DateOnly date = DateOnly.FromDateTime(now);
+TimeOnly time = TimeOnly.FromDateTime(now);
+
+<span class="cmt">// 解析与格式化</span>
+DateTime d = DateTime.Parse(<span class="str">"2026-06-20"</span>);
+DateTime d2 = DateTime.ParseExact(
+    <span class="str">"20/06/2026"</span>, <span class="str">"dd/MM/yyyy"</span>, <span class="kw">null</span>);
+
+string s = now.ToString(<span class="str">"yyyy/MM/dd HH:mm:ss"</span>);
+
+<span class="cmt">// 运算</span>
+DateTime next = now.AddDays(<span class="num">7</span>);
+TimeSpan ts = next - now;
+<span class="kw">double</span> days = ts.TotalDays;
+
+<span class="cmt">// 时区</span>
+TimeZoneInfo tz = TimeZoneInfo.Local;
+DateTime tokyo = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(
+    utc, <span class="str">"Tokyo Standard Time"</span>);
+
+<span class="cmt">// .NET 6+ TimeProvider 注入</span></pre></div>
+    <div class="cell"><pre><span class="cmt"># datetime 标准库</span>
+<span class="kw">from</span> datetime <span class="kw">import</span> (
+    datetime, date, time,
+    timedelta, timezone
+)
+
+now  = datetime.now()
+utc  = datetime.now(timezone.utc)
+today = date.today()
+t    = time(<span class="num">12</span>, <span class="num">30</span>)
+
+<span class="cmt"># 解析与格式化</span>
+d = datetime.strptime(<span class="str">"2026-06-20"</span>, <span class="str">"%Y-%m-%d"</span>)
+s = now.strftime(<span class="str">"%Y/%m/%d %H:%M:%S"</span>)
+
+<span class="cmt"># 运算</span>
+next_ = now + timedelta(days=<span class="num">7</span>)
+delta = next_ - now
+print(delta.days)
+
+<span class="cmt"># 时区</span>
+<span class="kw">from</span> zoneinfo <span class="kw">import</span> ZoneInfo  <span class="cmt"># 3.9+</span>
+tokyo = now.astimezone(ZoneInfo(<span class="str">"Asia/Tokyo"</span>))
+
+<span class="cmt"># 时间戳</span>
+ts = now.timestamp()
+dt = datetime.fromtimestamp(ts)</pre></div>
+    <div class="cell"><pre><span class="cmt">// time 标准库</span>
+<span class="kw">import</span> <span class="str">"time"</span>
+
+now  := time.Now()
+utc  := time.Now().UTC()
+date := now.Date()
+
+<span class="cmt">// 解析与格式化</span>
+<span class="cmt">// 模板必须是固定参考时间</span>
+<span class="cmt">// "2006-01-02 15:04:05"</span>
+d, _ := time.Parse(
+    <span class="str">"2006-01-02"</span>, <span class="str">"2026-06-20"</span>)
+s := now.Format(<span class="str">"2006/01/02 15:04:05"</span>)
+
+<span class="cmt">// 运算</span>
+next := now.AddDate(<span class="num">0</span>, <span class="num">0</span>, <span class="num">7</span>)
+next2 := now.Add(<span class="num">7</span> * <span class="num">24</span> * time.Hour)
+dur := next.Sub(now)
+fmt.Println(dur.Hours())
+
+<span class="cmt">// 时区</span>
+loc, _ := time.LoadLocation(<span class="str">"Asia/Tokyo"</span>)
+tokyo := now.In(loc)
+
+<span class="cmt">// 时间戳</span>
+ts := now.Unix()
+tsNano := now.UnixNano()
+
+<span class="cmt">// 定时器</span>
+ticker := time.NewTicker(time.Second)
+<span class="kw">for</span> t := <span class="kw">range</span> ticker.C {
+    fmt.Println(t)
+}</pre></div>
+  </div>
+</div>
+
+<!-- Collections -->
+<div class="section" id="collections">
+  <div class="section-title">集合 / 容器 Collections</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// List (有序可重复)</span>
+List&lt;String&gt; list = <span class="kw">new</span> ArrayList&lt;&gt;();
+list.add(<span class="str">"a"</span>);
+list.get(<span class="num">0</span>);
+
+<span class="cmt">// Set (无序不重复)</span>
+Set&lt;Integer&gt; set = <span class="kw">new</span> HashSet&lt;&gt;();
+Set&lt;Integer&gt; tree = <span class="kw">new</span> TreeSet&lt;&gt;();
+
+<span class="cmt">// Map (键值对)</span>
+Map&lt;String, Integer&gt; map = <span class="kw">new</span> HashMap&lt;&gt;();
+map.put(<span class="str">"a"</span>, <span class="num">1</span>);
+map.get(<span class="str">"a"</span>);
+
+<span class="cmt">// 不可变集合 (Java 9+)</span>
+List&lt;Integer&gt; im = List.of(<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>);
+Map&lt;String,Integer&gt; im2 = Map.of(<span class="str">"a"</span>, <span class="num">1</span>);
+
+<span class="cmt">// 链表 / 队列 / 栈</span>
+Deque&lt;Integer&gt; stack = <span class="kw">new</span> ArrayDeque&lt;&gt;();
+Queue&lt;Integer&gt; queue = <span class="kw">new</span> LinkedList&lt;&gt;();
+
+<span class="cmt">// 函数式</span>
+list.stream()
+    .filter(s -&gt; s.length() &gt; <span class="num">1</span>)
+    .map(String::toUpperCase)
+    .toList();</pre></div>
+    <div class="cell"><pre><span class="cmt">// List</span>
+<span class="kw">var</span> list = <span class="kw">new</span> List&lt;string&gt; { <span class="str">"a"</span> };
+list.Add(<span class="str">"b"</span>);
+list[<span class="num">0</span>] = <span class="str">"c"</span>;
+
+<span class="cmt">// HashSet / SortedSet</span>
+<span class="kw">var</span> set = <span class="kw">new</span> HashSet&lt;<span class="kw">int</span>&gt; { <span class="num">1</span>, <span class="num">2</span> };
+<span class="kw">var</span> sorted = <span class="kw">new</span> SortedSet&lt;<span class="kw">int</span>&gt;();
+
+<span class="cmt">// Dictionary</span>
+<span class="kw">var</span> map = <span class="kw">new</span> Dictionary&lt;string, <span class="kw">int</span>&gt;();
+map[<span class="str">"a"</span>] = <span class="num">1</span>;
+<span class="kw">int</span> v = map[<span class="str">"a"</span>];
+
+<span class="cmt">// 不可变集合</span>
+<span class="kw">var</span> im = ImmutableList.Create(<span class="num">1</span>, <span class="num">2</span>);
+<span class="kw">var</span> imMap = ImmutableDictionary.Create&lt;string,<span class="kw">int</span>&gt;();
+
+<span class="cmt">// 队列 / 栈</span>
+<span class="kw">var</span> q = <span class="kw">new</span> Queue&lt;<span class="kw">int</span>&gt;();
+<span class="kw">var</span> s = <span class="kw">new</span> Stack&lt;<span class="kw">int</span>&gt;();
+
+<span class="cmt">// LINQ 查询</span>
+list.Where(x =&gt; x.Length &gt; <span class="num">1</span>)
+    .Select(x =&gt; x.ToUpper())
+    .ToList();</pre></div>
+    <div class="cell"><pre><span class="cmt"># list (有序可重复)</span>
+lst = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>]
+lst.append(<span class="num">4</span>)
+lst[<span class="num">0</span>] = <span class="num">9</span>
+
+<span class="cmt"># tuple (不可变)</span>
+t = (<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>)
+
+<span class="cmt"># set (无序不重复)</span>
+s = {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>}
+s.add(<span class="num">4</span>)
+
+<span class="cmt"># dict (键值对，3.7+ 有序)</span>
+d = {<span class="str">"a"</span>: <span class="num">1</span>}
+d[<span class="str">"b"</span>] = <span class="num">2</span>
+
+<span class="cmt"># 不可变版本</span>
+<span class="kw">from</span> collections <span class="kw">import</span> namedtuple
+Point = namedtuple(<span class="str">"P"</span>, [<span class="str">"x"</span>, <span class="str">"y"</span>])
+
+<span class="cmt"># deque 双端队列</span>
+<span class="kw">from</span> collections <span class="kw">import</span> deque
+dq = deque([<span class="num">1</span>, <span class="num">2</span>])
+dq.appendleft(<span class="num">0</span>)
+
+<span class="cmt"># Counter / defaultdict</span>
+<span class="kw">from</span> collections <span class="kw">import</span> Counter, defaultdict
+
+<span class="cmt"># 推导式 / 函数式</span>
+[x.upper() <span class="kw">for</span> x <span class="kw">in</span> lst <span class="kw">if</span> x &gt; <span class="num">1</span>]
+<span class="kw">list</span>(map(str.upper, filter(<span class="kw">lambda</span> x: x&gt;<span class="num">1</span>, lst)))</pre></div>
+    <div class="cell"><pre><span class="cmt">// Go 只有 slice / map</span>
+<span class="cmt">// 有序可重复</span>
+s := []<span class="kw">int</span>{<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>}
+s = append(s, <span class="num">4</span>)
+
+<span class="cmt">// 无内置 set，用 map 模拟</span>
+set := map[<span class="kw">int</span>]<span class="kw">struct</span>{}{}
+set[<span class="num">1</span>] = <span class="kw">struct</span>{}{}
+_, exists := set[<span class="num">1</span>]
+
+<span class="cmt">// map 键值对 (无序)</span>
+m := map[<span class="kw">string</span>]<span class="kw">int</span>{<span class="str">"a"</span>: <span class="num">1</span>}
+m[<span class="str">"b"</span>] = <span class="num">2</span>
+v := m[<span class="str">"a"</span>]
+v, ok := m[<span class="str">"x"</span>]  <span class="cmt">// ok 判存在</span>
+
+<span class="cmt">// 遍历</span>
+<span class="kw">for</span> k, v := <span class="kw">range</span> m { ... }
+
+<span class="cmt">// 队列 / 栈 用 slice</span>
+<span class="kw">var</span> stack []<span class="kw">int</span>
+stack = append(stack, <span class="num">1</span>)
+top := stack[len(stack)-<span class="num">1</span>]
+stack = stack[:len(stack)-<span class="num">1</span>]
+
+<span class="cmt">// 容器包：container/list, container/heap</span>
+<span class="kw">import</span> <span class="str">"container/list"</span>
+l := list.New()
+
+<span class="cmt">// slices / maps 包 (Go 1.21+)</span>
+slices.Sort(s)
+maps.Keys(m)</pre></div>
+  </div>
+</div>
+
+<!-- Regex -->
+<div class="section" id="regex">
+  <div class="section-title">正则表达式 Regex</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C# (.NET Core)</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Golang</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="kw">import</span> java.util.regex.*;
+
+<span class="cmt">// 编译一次复用</span>
+Pattern p = Pattern.compile(<span class="str">"\\d+"</span>);
+Matcher m = p.matcher(<span class="str">"a1b22c333"</span>);
+
+<span class="cmt">// 是否匹配</span>
+m.matches();        <span class="cmt">// 整串</span>
+m.find();           <span class="cmt">// 查找</span>
+
+<span class="cmt">// 全部匹配项</span>
+<span class="kw">while</span> (m.find()) {
+    System.out.println(m.group());
+}
+
+<span class="cmt">// 替换</span>
+String r = m.replaceAll(<span class="str">"#"</span>);
+
+<span class="cmt">// 分组</span>
+Pattern g = Pattern.compile(<span class="str">"(\\w+)@(\\w+)"</span>);
+Matcher gm = g.matcher(<span class="str">"a@b"</span>);
+<span class="kw">if</span> (gm.matches()) {
+    System.out.println(gm.group(<span class="num">2</span>));
+}
+
+<span class="cmt">// 命名分组</span>
+Pattern.compile(<span class="str">"(?&lt;year&gt;\\d{4})"</span>);
+
+<span class="cmt">// 分割</span>
+String[] parts = <span class="str">"a,b,c"</span>.split(<span class="str">","</span>);</pre></div>
+    <div class="cell"><pre><span class="kw">using</span> System.Text.RegularExpressions;
+
+<span class="cmt">// 静态方法 (简单场景)</span>
+<span class="kw">bool</span> ok = Regex.IsMatch(<span class="str">"a1b"</span>, <span class="str">@"\d+"</span>);
+string r = Regex.Replace(<span class="str">"a1b"</span>, <span class="str">@"\d"</span>, <span class="str">"#"</span>);
+string[] parts = Regex.Split(<span class="str">"a,b"</span>, <span class="str">","</span>);
+
+<span class="cmt">// 编译复用</span>
+<span class="kw">var</span> rx = <span class="kw">new</span> Regex(<span class="str">@"\d+"</span>, RegexOptions.Compiled);
+<span class="kw">var</span> ms = rx.Matches(<span class="str">"a1b22c333"</span>);
+<span class="kw">foreach</span> (Match mt <span class="kw">in</span> ms)
+    Console.WriteLine(mt.Value);
+
+<span class="cmt">// 分组</span>
+<span class="kw">var</span> g = <span class="kw">new</span> Regex(<span class="str">@"(\w+)@(\w+)"</span>);
+<span class="kw">var</span> gm = g.Match(<span class="str">"a@b"</span>);
+<span class="kw">if</span> (gm.Success)
+    Console.WriteLine(gm.Groups[<span class="num">2</span>].Value);
+
+<span class="cmt">// 命名分组</span>
+<span class="kw">new</span> Regex(<span class="str">@"(?&lt;year&gt;\d{4})"</span>);
+
+<span class="cmt">// Span 重载 (高性能)</span>
+Regex.IsMatch(text.AsSpan(), pattern);</pre></div>
+    <div class="cell"><pre><span class="kw">import</span> re
+
+<span class="cmt">// 是否匹配</span>
+re.match(<span class="str">r"\d+"</span>, <span class="str">"123"</span>)   <span class="cmt"># 从头</span>
+re.fullmatch(<span class="str">r"\d+"</span>, <span class="str">"123"</span>)  <span class="cmt"># 整串</span>
+re.search(<span class="str">r"\d+"</span>, <span class="str">"a12b"</span>)  <span class="cmt"># 查找</span>
+
+<span class="cmt"># 全部匹配</span>
+re.findall(<span class="str">r"\d+"</span>, <span class="str">"a1b22"</span>)  <span class="cmt"># ['1','22']</span>
+
+<span class="cmt"># 替换</span>
+re.sub(<span class="str">r"\d"</span>, <span class="str">"#"</span>, <span class="str">"a1b2"</span>)  <span class="cmt"># a#b#</span>
+
+<span class="cmt"># 分割</span>
+re.split(<span class="str">r"\s+"</span>, <span class="str">"a  b c"</span>)
+
+<span class="cmt"># 分组</span>
+m = re.search(<span class="str">r"(\w+)@(\w+)"</span>, <span class="str">"a@b"</span>)
+m.group(<span class="num">2</span>)        <span class="cmt"># 'b'</span>
+
+<span class="cmt"># 命名分组</span>
+m = re.search(<span class="str">r"(?P&lt;year&gt;\d{4})"</span>, <span class="str">"2026"</span>)
+m.group(<span class="str">"year"</span>)
+
+<span class="cmt"># 编译复用</span>
+rx = re.compile(<span class="str">r"\d+"</span>)
+rx.findall(<span class="str">"a1b22"</span>)</pre></div>
+    <div class="cell"><pre><span class="kw">import</span> <span class="str">"regexp"</span>
+
+<span class="cmt">// RE2 语法，无反向引用、无回溯</span>
+<span class="cmt">// 编译一次复用</span>
+rx := regexp.MustCompile(<span class="str">`\d+`</span>)
+
+<span class="cmt">// 是否匹配</span>
+rx.MatchString(<span class="str">"a1b"</span>)  <span class="cmt">// true</span>
+
+<span class="cmt">// 查找</span>
+rx.FindString(<span class="str">"a1b22"</span>)       <span class="cmt">// "1"</span>
+rx.FindAllString(<span class="str">"a1b22"</span>, -<span class="num">1</span>) <span class="cmt">// ["1","22"]</span>
+
+<span class="cmt">// 替换</span>
+r := rx.ReplaceAllString(<span class="str">"a1b2"</span>, <span class="str">"#"</span>)
+
+<span class="cmt">// 分组 (注意 Go 用反引号原义字符串)</span>
+rx2 := regexp.MustCompile(<span class="str">`(\w+)@(\w+)`</span>)
+m := rx2.FindStringSubmatch(<span class="str">"a@b"</span>)
+fmt.Println(m[<span class="num">2</span>])  <span class="cmt">// "b"</span>
+
+<span class="cmt">// 命名分组</span>
+rx3 := regexp.MustCompile(<span class="str">`(?P&lt;year&gt;\d{4})`</span>)
+names := rx3.SubexpNames()
+
+<span class="cmt">// 分割</span>
+parts := regexp.MustCompile(<span class="str">`\s+`</span>).
+    Split(<span class="str">"a  b c"</span>, -<span class="num">1</span>)</pre></div>
+  </div>
+</div>
+
+<footer>
+  <p>Java / C# (.NET Core) / Python / Golang 语法对比速查 &middot; 参考自 Frank McCown 的 Java and C# Comparison</p>
+</footer>
+
+</body>
+</html>

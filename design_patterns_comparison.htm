@@ -1,0 +1,3105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java / C# / Python / Go 设计模式对比</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; font-size: 14px; margin: 0; padding: 0 16px 80px; background: #fafafa; color: #222; }
+  header { text-align: center; padding: 28px 8px 8px; }
+  header h1 { color: #c0392b; margin: 0 0 6px; font-size: 28px; letter-spacing: 1px; }
+  header p { color: #555; font-size: 13px; margin: 4px 0; }
+  nav { background: #eef2f7; border: 1px solid #d6dde7; border-radius: 8px; padding: 14px 18px; margin: 18px auto; max-width: 1180px; column-count: 4; column-gap: 18px; font-size: 13px; }
+  nav a { color: #2a6496; text-decoration: none; display: block; padding: 2px 0; break-inside: avoid; }
+  nav a:hover { text-decoration: underline; }
+  .group-title { max-width: 1180px; margin: 30px auto 10px; font-size: 20px; font-weight: 700; color: #1e7e34; border-bottom: 3px solid #1e7e34; padding-bottom: 6px; }
+  .section { max-width: 1180px; margin: 18px auto 0; border: 1px solid #e1e6ec; border-radius: 8px; overflow: hidden; background: #fff; }
+  .section-title { background: #2c3e50; color: #fff; padding: 10px 16px; font-size: 16px; letter-spacing: 1px; font-weight: 600; }
+  .pattern-desc { padding: 10px 16px; background: #f8f9fa; font-size: 12.5px; color: #444; border-bottom: 1px solid #eef1f5; line-height: 1.6; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .col-head { background: #eaf0f6; padding: 7px 10px; font-weight: 700; font-size: 13px; border-right: 1px solid #e1e6ec; text-align: center; }
+  .col-head:last-child { border-right: none; }
+  .col-head.java { color: #b07219; }
+  .col-head.csharp { color: #178600; }
+  .col-head.python { color: #3572A5; }
+  .col-head.go { color: #00ADD8; }
+  .cell { padding: 10px 12px; border-right: 1px solid #eef1f5; border-top: 1px solid #eef1f5; vertical-align: top; font-size: 12px; }
+  .cell:last-child { border-right: none; }
+  pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; font-size: 11.5px; line-height: 1.5; color: #1f2933; }
+  .cmt { color: #2e8b57; font-style: italic; }
+  .kw  { color: #b41a1a; font-weight: 600; }
+  .str { color: #8b0000; }
+  .num { color: #005cc5; }
+  footer { text-align: center; color: #888; font-size: 12px; margin-top: 36px; }
+  @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } .col-head { border-right: none; border-bottom: 1px solid #e1e6ec; } .cell { border-right: none; } nav { column-count: 2; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Java / C# / Python / Go 设计模式对比</h1>
+  <p>23 种经典设计模式 (GoF) 在 Java、C#、Python、Go 四种语言中的简介与代码对照。</p>
+  <p>分为创建型、结构型、行为型三大类, 每种模式附简短说明与最小可运行示例。</p>
+</header>
+
+<nav>
+  <a href="#singleton">单例 Singleton</a>
+  <a href="#factory">工厂方法 Factory</a>
+  <a href="#abstract-factory">抽象工厂</a>
+  <a href="#builder">建造者 Builder</a>
+  <a href="#prototype">原型 Prototype</a>
+  <a href="#adapter">适配器 Adapter</a>
+  <a href="#bridge">桥接 Bridge</a>
+  <a href="#composite">组合 Composite</a>
+  <a href="#decorator">装饰器 Decorator</a>
+  <a href="#facade">外观 Facade</a>
+  <a href="#flyweight">享元 Flyweight</a>
+  <a href="#proxy">代理 Proxy</a>
+  <a href="#chain">责任链</a>
+  <a href="#command">命令 Command</a>
+  <a href="#iterator">迭代器</a>
+  <a href="#mediator">中介者</a>
+  <a href="#memento">备忘录</a>
+  <a href="#observer">观察者</a>
+  <a href="#state">状态 State</a>
+  <a href="#strategy">策略 Strategy</a>
+  <a href="#template">模板方法</a>
+  <a href="#visitor">访问者 Visitor</a>
+</nav>
+
+<div class="group-title">创建型模式 Creational Patterns</div>
+
+<!-- Singleton -->
+<div class="section" id="singleton">
+  <div class="section-title">单例模式 Singleton</div>
+  <div class="pattern-desc"><b>意图:</b> 确保一个类只有一个实例, 并提供全局访问点。<b>场景:</b> 日志器、配置管理、数据库连接池、缓存。</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C#</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Go</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// 双重检查锁 (线程安全)</span>
+<span class="kw">public class</span> Logger {
+    <span class="kw">private static volatile</span> Logger inst;
+
+    <span class="kw">private</span> Logger() {}
+
+    <span class="kw">public static</span> Logger getInstance() {
+        <span class="kw">if</span> (inst == <span class="kw">null</span>) {
+            <span class="kw">synchronized</span> (Logger.class) {
+                <span class="kw">if</span> (inst == <span class="kw">null</span>)
+                    inst = <span class="kw">new</span> Logger();
+            }
+        }
+        <span class="kw">return</span> inst;
+    }
+}
+
+<span class="cmt">// 更简洁: 枚举单例</span>
+<span class="kw">public enum</span> Logger {
+    INSTANCE;
+    <span class="kw">public void</span> log(String msg) {
+        System.out.println(msg);
+    }
+}
+
+<span class="cmt">// 使用</span>
+Logger.INSTANCE.log(<span class="str">"hi"</span>);</pre></div>
+    <div class="cell"><pre><span class="cmt">// Lazy<T> 线程安全</span>
+<span class="kw">public sealed class</span> Logger {
+    <span class="kw">private static readonly</span> Lazy&lt;Logger&gt; _inst =
+        <span class="kw">new</span>(() =&gt; <span class="kw">new</span> Logger());
+
+    <span class="kw">private</span> Logger() { }
+
+    <span class="kw">public static</span> Logger Instance =&gt; _inst.Value;
+
+    <span class="kw">public void</span> Log(<span class="kw">string</span> msg) {
+        Console.WriteLine(msg);
+    }
+}
+
+<span class="cmt">// 使用</span>
+Logger.Instance.Log(<span class="str">"hi"</span>);
+
+<span class="cmt">// .NET DI 容器单例</span>
+<span class="cmt">// services.AddSingleton&lt;Logger&gt;();</span></pre></div>
+    <div class="cell"><pre><span class="cmt"># 模块即单例 (最 Pythonic)</span>
+<span class="cmt"># logger.py</span>
+<span class="kw">class</span> _Logger:
+    <span class="kw">def</span> log(self, msg):
+        print(msg)
+
+instance = _Logger()
+
+<span class="cmt"># 使用</span>
+<span class="kw">from</span> logger <span class="kw">import</span> instance
+instance.log(<span class="str">"hi"</span>)
+
+<span class="cmt"># 或 __new__ 实现</span>
+<span class="kw">class</span> Singleton:
+    _inst = <span class="kw">None</span>
+    <span class="kw">def</span> __new__(cls):
+        <span class="kw">if</span> cls._inst <span class="kw">is None</span>:
+            cls._inst = <span class="kw">super</span>().__new__(cls)
+        <span class="kw">return</span> cls._inst
+
+<span class="cmt"># 线程安全用锁</span>
+<span class="kw">import</span> threading
+lock = threading.Lock()</pre></div>
+    <div class="cell"><pre><span class="cmt">// sync.Once 线程安全</span>
+<span class="kw">package</span> logger
+
+<span class="kw">var</span> (
+    instance *Logger
+    once     sync.Once
+)
+
+<span class="kw">type</span> Logger <span class="kw">struct</span>{}
+
+<span class="kw">func</span> GetInstance() *Logger {
+    once.Do(<span class="kw">func</span>() {
+        instance = &amp;Logger{}
+    })
+    <span class="kw">return</span> instance
+}
+
+<span class="kw">func</span> (l *Logger) Log(msg <span class="kw">string</span>) {
+    fmt.Println(msg)
+}
+
+<span class="cmt">// 使用</span>
+logger.GetInstance().Log(<span class="str">"hi"</span>)
+
+<span class="cmt">// 或包级变量 (首字母小写)</span>
+<span class="cmt">// 包本身即单例</span>
+<span class="kw">var</span> defaultLogger = &amp;Logger{}</pre></div>
+  </div>
+</div>
+
+<!-- Factory Method -->
+<div class="section" id="factory">
+  <div class="section-title">工厂方法 Factory Method</div>
+  <div class="pattern-desc"><b>意图:</b> 定义创建对象的接口, 让子类决定实例化哪个类。<b>场景:</b> 根据类型创建不同产品、日志框架适配、数据库驱动选择。</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C#</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Go</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="kw">interface</span> Transport {
+    <span class="kw">void</span> deliver();
+}
+
+<span class="kw">class</span> Truck <span class="kw">implements</span> Transport {
+    <span class="kw">public void</span> deliver() {
+        System.out.println(<span class="str">"by land"</span>);
+    }
+}
+
+<span class="kw">class</span> Ship <span class="kw">implements</span> Transport {
+    <span class="kw">public void</span> deliver() {
+        System.out.println(<span class="str">"by sea"</span>);
+    }
+}
+
+<span class="kw">abstract class</span> Logistics {
+    <span class="kw">abstract</span> Transport createTransport();
+    <span class="kw">public void</span> planDelivery() {
+        createTransport().deliver();
+    }
+}
+
+<span class="kw">class</span> RoadLogistics <span class="kw">extends</span> Logistics {
+    Transport createTransport() {
+        <span class="kw">return new</span> Truck();
+    }
+}</pre></div>
+    <div class="cell"><pre><span class="kw">interface</span> ITransport {
+    <span class="kw">void</span> Deliver();
+}
+
+<span class="kw">class</span> Truck : ITransport {
+    <span class="kw">public void</span> Deliver() =>
+        Console.WriteLine(<span class="str">"by land"</span>);
+}
+
+<span class="kw">class</span> Ship : ITransport {
+    <span class="kw">public void</span> Deliver() =>
+        Console.WriteLine(<span class="str">"by sea"</span>);
+}
+
+<span class="kw">abstract class</span> Logistics {
+    <span class="kw">public abstract</span> ITransport CreateTransport();
+    <span class="kw">public void</span> PlanDelivery() =>
+        CreateTransport().Deliver();
+}
+
+<span class="kw">class</span> RoadLogistics : Logistics {
+    <span class="kw">public override</span> ITransport
+        CreateTransport() =&gt; <span class="kw">new</span> Truck();
+}
+
+<span class="cmt">// C# 常用委托/Func 工厂</span>
+<span class="kw">Func</span>&lt;ITransport&gt; factory = () =&gt; <span class="kw">new</span> Truck();</pre></div>
+    <div class="cell"><pre><span class="kw">from</span> abc <span class="kw">import</span> ABC, abstractmethod
+
+<span class="kw">class</span> Transport(ABC):
+    @abstractmethod
+    <span class="kw">def</span> deliver(self): ...
+
+<span class="kw">class</span> Truck(Transport):
+    <span class="kw">def</span> deliver(self):
+        print(<span class="str">"by land"</span>)
+
+<span class="kw">class</span> Ship(Transport):
+    <span class="kw">def</span> deliver(self):
+        print(<span class="str">"by sea"</span>)
+
+<span class="kw">class</span> Logistics(ABC):
+    @abstractmethod
+    <span class="kw">def</span> create_transport(self) -&gt; Transport: ...
+
+    <span class="kw">def</span> plan_delivery(self):
+        self.create_transport().deliver()
+
+<span class="kw">class</span> RoadLogistics(Logistics):
+    <span class="kw">def</span> create_transport(self):
+        <span class="kw">return</span> Truck()
+
+<span class="cmt"># Pythonic: 直接用函数</span>
+<span class="kw">def</span> create(kind) -&gt; Transport:
+    <span class="kw">return</span> {<span class="str">"truck"</span>: Truck,
+            <span class="str">"ship"</span>: Ship}[kind]()</pre></div>
+    <div class="cell"><pre><span class="kw">type</span> Transport <span class="kw">interface</span> {
+    Deliver()
+}
+
+<span class="kw">type</span> Truck <span class="kw">struct</span>{}
+<span class="kw">func</span> (t *Truck) Deliver() {
+    fmt.Println(<span class="str">"by land"</span>)
+}
+
+<span class="kw">type</span> Ship <span class="kw">struct</span>{}
+<span class="kw">func</span> (s *Ship) Deliver() {
+    fmt.Println(<span class="str">"by sea"</span>)
+}
+
+<span class="kw">type</span> Logistics <span class="kw">interface</span> {
+    CreateTransport() Transport
+}
+
+<span class="kw">type</span> RoadLogistics <span class="kw">struct</span>{}
+<span class="kw">func</span> (r *RoadLogistics) CreateTransport() Transport {
+    <span class="kw">return</span> &amp;Truck{}
+}
+
+<span class="cmt">// Go 常用函数工厂</span>
+<span class="kw">func</span> NewTransport(kind <span class="kw">string</span>) Transport {
+    <span class="kw">switch</span> kind {
+    <span class="kw">case</span> <span class="str">"truck"</span>:
+        <span class="kw">return</span> &amp;Truck{}
+    <span class="kw">case</span> <span class="str">"ship"</span>:
+        <span class="kw">return</span> &amp;Ship{}
+    }
+    <span class="kw">return nil</span>
+}</pre></div>
+  </div>
+</div>
+
+<!-- Abstract Factory -->
+<div class="section" id="abstract-factory">
+  <div class="section-title">抽象工厂 Abstract Factory</div>
+  <div class="pattern-desc"><b>意图:</b> 提供创建一系列相关对象的接口, 无需指定具体类。<b>场景:</b> 跨平台 UI 组件、多数据库适配、多主题样式。</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C#</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Go</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="kw">interface</span> GUIFactory {
+    Button createButton();
+    Checkbox createCheckbox();
+}
+
+<span class="kw">interface</span> Button { <span class="kw">void</span> render(); }
+<span class="kw">interface</span> Checkbox { <span class="kw">void</span> render(); }
+
+<span class="kw">class</span> WinFactory
+        <span class="kw">implements</span> GUIFactory {
+    <span class="kw">public</span> Button createButton() {
+        <span class="kw">return new</span> WinButton();
+    }
+    <span class="kw">public</span> Checkbox createCheckbox() {
+        <span class="kw">return new</span> WinCheckbox();
+    }
+}
+
+<span class="kw">class</span> MacFactory
+        <span class="kw">implements</span> GUIFactory {
+    <span class="kw">public</span> Button createButton() {
+        <span class="kw">return new</span> MacButton();
+    }
+    <span class="kw">public</span> Checkbox createCheckbox() {
+        <span class="kw">return new</span> MacCheckbox();
+    }
+}
+
+<span class="cmt">// 使用</span>
+GUIFactory f = <span class="kw">new</span> WinFactory();
+f.createButton().render();</pre></div>
+    <div class="cell"><pre><span class="kw">interface</span> IGUIFactory {
+    IButton CreateButton();
+    ICheckbox CreateCheckbox();
+}
+
+<span class="kw">interface</span> IButton { <span class="kw">void</span> Render(); }
+<span class="kw">interface</span> ICheckbox { <span class="kw">void</span> Render(); }
+
+<span class="kw">class</span> WinFactory : IGUIFactory {
+    <span class="kw">public</span> IButton CreateButton()
+        =&gt; <span class="kw">new</span> WinButton();
+    <span class="kw">public</span> ICheckbox CreateCheckbox()
+        =&gt; <span class="kw">new</span> WinCheckbox();
+}
+
+<span class="kw">class</span> MacFactory : IGUIFactory {
+    <span class="kw">public</span> IButton CreateButton()
+        =&gt; <span class="kw">new</span> MacButton();
+    <span class="kw">public</span> ICheckbox CreateCheckbox()
+        =&gt; <span class="kw">new</span> MacCheckbox();
+}
+
+<span class="cmt">// 使用</span>
+IGUIFactory f = <span class="kw">new</span> WinFactory();
+f.CreateButton().Render();</pre></div>
+    <div class="cell"><pre><span class="kw">from</span> abc <span class="kw">import</span> ABC, abstractmethod
+
+<span class="kw">class</span> GUIFactory(ABC):
+    @abstractmethod
+    <span class="kw">def</span> create_button(self): ...
+    @abstractmethod
+    <span class="kw">def</span> create_checkbox(self): ...
+
+<span class="kw">class</span> Button(ABC):
+    @abstractmethod
+    <span class="kw">def</span> render(self): ...
+
+<span class="kw">class</span> WinFactory(GUIFactory):
+    <span class="kw">def</span> create_button(self):
+        <span class="kw">return</span> WinButton()
+    <span class="kw">def</span> create_checkbox(self):
+        <span class="kw">return</span> WinCheckbox()
+
+<span class="kw">class</span> MacFactory(GUIFactory):
+    <span class="kw">def</span> create_button(self):
+        <span class="kw">return</span> MacButton()
+    <span class="kw">def</span> create_checkbox(self):
+        <span class="kw">return</span> MacCheckbox()
+
+<span class="cmt"># 使用</span>
+f = WinFactory()
+f.create_button().render()</pre></div>
+    <div class="cell"><pre><span class="kw">type</span> GUIFactory <span class="kw">interface</span> {
+    CreateButton() Button
+    CreateCheckbox() Checkbox
+}
+
+<span class="kw">type</span> Button <span class="kw">interface</span> {
+    Render()
+}
+
+<span class="kw">type</span> Checkbox <span class="kw">interface</span> {
+    Render()
+}
+
+<span class="kw">type</span> WinFactory <span class="kw">struct</span>{}
+<span class="kw">func</span> (f *WinFactory) CreateButton() Button {
+    <span class="kw">return</span> &amp;WinButton{}
+}
+<span class="kw">func</span> (f *WinFactory) CreateCheckbox() Checkbox {
+    <span class="kw">return</span> &amp;WinCheckbox{}
+}
+
+<span class="kw">type</span> MacFactory <span class="kw">struct</span>{}
+<span class="kw">func</span> (f *MacFactory) CreateButton() Button {
+    <span class="kw">return</span> &amp;MacButton{}
+}
+<span class="kw">func</span> (f *MacFactory) CreateCheckbox() Checkbox {
+    <span class="kw">return</span> &amp;MacCheckbox{}
+}
+
+<span class="cmt">// 使用</span>
+<span class="kw">var</span> f GUIFactory = &amp;WinFactory{}
+f.CreateButton().Render()</pre></div>
+  </div>
+</div>
+
+<!-- Builder -->
+<div class="section" id="builder">
+  <div class="section-title">建造者模式 Builder</div>
+  <div class="pattern-desc"><b>意图:</b> 将复杂对象的构造与其表示分离, 使同样的构造过程可以创建不同表示。<b>场景:</b> SQL 查询构建、HTTP 请求构建、配置对象组装。</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C#</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Go</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="kw">public class</span> Pizza {
+    <span class="kw">private final</span> String dough;
+    <span class="kw">private final</span> String sauce;
+    <span class="kw">private final</span> <span class="kw">boolean</span> cheese;
+
+    <span class="kw">private</span> Pizza(Builder b) {
+        dough = b.dough;
+        sauce = b.sauce;
+        cheese = b.cheese;
+    }
+
+    <span class="kw">public static class</span> Builder {
+        <span class="kw">private</span> String dough = <span class="str">"thin"</span>;
+        <span class="kw">private</span> String sauce = <span class="str">"tomato"</span>;
+        <span class="kw">private boolean</span> cheese = <span class="kw">true</span>;
+
+        <span class="kw">public</span> Builder dough(String d) {
+            dough = d; <span class="kw">return this</span>;
+        }
+        <span class="kw">public</span> Builder sauce(String s) {
+            sauce = s; <span class="kw">return this</span>;
+        }
+        <span class="kw">public</span> Builder cheese(<span class="kw">boolean</span> c) {
+            cheese = c; <span class="kw">return this</span>;
+        }
+        <span class="kw">public</span> Pizza build() {
+            <span class="kw">return new</span> Pizza(<span class="kw">this</span>);
+        }
+    }
+}
+
+Pizza p = <span class="kw">new</span> Pizza.Builder()
+    .dough(<span class="str">"thick"</span>)
+    .cheese(<span class="kw">false</span>)
+    .build();</pre></div>
+    <div class="cell"><pre><span class="kw">public class</span> Pizza {
+    <span class="kw">public string</span> Dough { get; set; } = <span class="str">"thin"</span>;
+    <span class="kw">public string</span> Sauce { get; set; } = <span class="str">"tomato"</span>;
+    <span class="kw">public bool</span> Cheese { get; set; } = <span class="kw">true</span>;
+}
+
+<span class="kw">public class</span> PizzaBuilder {
+    <span class="kw">private readonly</span> Pizza _p = <span class="kw">new</span>();
+
+    <span class="kw">public</span> PizzaBuilder WithDough(<span class="kw">string</span> d) {
+        _p.Dough = d; <span class="kw">return this</span>;
+    }
+    <span class="kw">public</span> PizzaBuilder WithSauce(<span class="kw">string</span> s) {
+        _p.Sauce = s; <span class="kw">return this</span>;
+    }
+    <span class="kw">public</span> PizzaBuilder WithCheese(<span class="kw">bool</span> c) {
+        _p.Cheese = c; <span class="kw">return this</span>;
+    }
+    <span class="kw">public</span> Pizza Build() =&gt; _p;
+}
+
+<span class="kw">var</span> p = <span class="kw">new</span> PizzaBuilder()
+    .WithDough(<span class="str">"thick"</span>)
+    .WithCheese(<span class="kw">false</span>)
+    .Build();
+
+<span class="cmt">// C# 对象初始化器也可</span>
+<span class="kw">var</span> p2 = <span class="kw">new</span> Pizza {
+    Dough = <span class="str">"thick"</span>, Cheese = <span class="kw">false</span>
+};</pre></div>
+    <div class="cell"><pre><span class="kw">class</span> Pizza:
+    <span class="kw">def</span> __init__(self):
+        self.dough = <span class="str">"thin"</span>
+        self.sauce = <span class="str">"tomato"</span>
+        self.cheese = <span class="kw">True</span>
+
+<span class="kw">class</span> PizzaBuilder:
+    <span class="kw">def</span> __init__(self):
+        self._pizza = Pizza()
+
+    @property
+    <span class="kw">def</span> dough(self):
+        self._pizza.dough = <span class="str">"thick"</span>
+        <span class="kw">return</span> self
+
+    <span class="kw">def</span> with_dough(self, d):
+        self._pizza.dough = d
+        <span class="kw">return</span> self
+
+    <span class="kw">def</span> with_cheese(self, c=<span class="kw">True</span>):
+        self._pizza.cheese = c
+        <span class="kw">return</span> self
+
+    <span class="kw">def</span> build(self):
+        <span class="kw">return</span> self._pizza
+
+p = PizzaBuilder() \
+    .with_dough(<span class="str">"thick"</span>) \
+    .with_cheese(<span class="kw">False</span>) \
+    .build()
+
+<span class="cmt"># Pythonic: 关键字参数</span>
+p = Pizza(dough=<span class="str">"thick"</span>, cheese=<span class="kw">False</span>)</pre></div>
+    <div class="cell"><pre><span class="kw">type</span> Pizza <span class="kw">struct</span> {
+    Dough <span class="kw">string</span>
+    Sauce <span class="kw">string</span>
+    Cheese <span class="kw">bool</span>
+}
+
+<span class="kw">func</span> NewPizza() *PizzaBuilder {
+    <span class="kw">return</span> &amp;PizzaBuilder{p: &amp;Pizza{
+        Dough: <span class="str">"thin"</span>,
+        Sauce: <span class="str">"tomato"</span>,
+        Cheese: <span class="kw">true</span>,
+    }}
+}
+
+<span class="kw">type</span> PizzaBuilder <span class="kw">struct</span> {
+    p *Pizza
+}
+
+<span class="kw">func</span> (b *PizzaBuilder) WithDough(d <span class="kw">string</span>) *PizzaBuilder {
+    b.p.Dough = d
+    <span class="kw">return</span> b
+}
+
+<span class="kw">func</span> (b *PizzaBuilder) WithCheese(c <span class="kw">bool</span>) *PizzaBuilder {
+    b.p.Cheese = c
+    <span class="kw">return</span> b
+}
+
+<span class="kw">func</span> (b *PizzaBuilder) Build() *Pizza {
+    <span class="kw">return</span> b.p
+}
+
+<span class="cmt">// 使用</span>
+p := NewPizza().
+    WithDough(<span class="str">"thick"</span>).
+    WithCheese(<span class="kw">false</span>).
+    Build()
+
+<span class="cmt">// Go 常用 Functional Options</span>
+<span class="kw">type</span> Option <span class="kw">func</span>(*Pizza)
+<span class="kw">func</span> WithDough(d <span class="kw">string</span>) Option {
+    <span class="kw">return func</span>(p *Pizza) { p.Dough = d }
+}
+<span class="kw">func</span> New(opts ...Option) *Pizza {
+    p := &amp;Pizza{Dough: <span class="str">"thin"</span>}
+    <span class="kw">for</span> _, o := <span class="kw">range</span> opts { o(p) }
+    <span class="kw">return</span> p
+}</pre></div>
+  </div>
+</div>
+
+<!-- Prototype -->
+<div class="section" id="prototype">
+  <div class="section-title">原型模式 Prototype</div>
+  <div class="pattern-desc"><b>意图:</b> 通过复制现有实例来创建新对象, 避免重复初始化。<b>场景:</b> 复杂对象复制、配置模板、缓存对象克隆。</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C#</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Go</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// 实现 Cloneable</span>
+<span class="kw">class</span> Shape <span class="kw">implements</span> Cloneable {
+    <span class="kw">private</span> String color;
+
+    <span class="kw">public</span> Shape(String color) {
+        <span class="kw">this</span>.color = color;
+    }
+
+    @Override
+    <span class="kw">public</span> Shape clone() {
+        <span class="kw">try</span> {
+            <span class="kw">return</span> (Shape) <span class="kw">super</span>.clone();
+        } <span class="kw">catch</span> (CloneNotSupportedException e) {
+            <span class="kw">throw new</span> RuntimeException(e);
+        }
+    }
+}
+
+Shape original = <span class="kw">new</span> Shape(<span class="str">"red"</span>);
+Shape copy = original.clone();
+
+<span class="cmt">// 深拷贝需手动实现</span>
+<span class="cmt">// 或用序列化 (Serializable)</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// ICloneable</span>
+<span class="kw">public class</span> Shape : ICloneable {
+    <span class="kw">public string</span> Color { get; set; }
+
+    <span class="kw">public</span> Shape(<span class="kw">string</span> color) {
+        Color = color;
+    }
+
+    <span class="kw">public object</span> Clone() {
+        <span class="cmt">// 浅拷贝</span>
+        <span class="kw">return</span> MemberwiseClone();
+    }
+
+    <span class="cmt">// 深拷贝</span>
+    <span class="kw">public</span> Shape DeepClone() {
+        <span class="kw">var</span> json = JsonSerializer
+            .Serialize(<span class="kw">this</span>);
+        <span class="kw">return</span> JsonSerializer
+            .Deserialize&lt;Shape&gt;(json)!;
+    }
+}
+
+<span class="kw">var</span> original = <span class="kw">new</span> Shape(<span class="str">"red"</span>);
+<span class="kw">var</span> copy = (Shape)original.Clone();
+
+<span class="cmt">// record 自动 Copy</span>
+<span class="kw">var</span> r2 = r1 <span class="kw">with</span> { Color = <span class="str">"blue"</span> };</pre></div>
+    <div class="cell"><pre><span class="kw">import</span> copy
+
+<span class="kw">class</span> Shape:
+    <span class="kw">def</span> __init__(self, color):
+        self.color = color
+
+    <span class="kw">def</span> clone(self):
+        <span class="cmt"># 浅拷贝</span>
+        <span class="kw">return</span> copy.copy(self)
+
+    <span class="kw">def</span> deep_clone(self):
+        <span class="cmt"># 深拷贝</span>
+        <span class="kw">return</span> copy.deepcopy(self)
+
+original = Shape(<span class="str">"red"</span>)
+shallow = original.clone()
+deep = original.deep_clone()
+
+<span class="cmt"># dataclass 默认浅拷贝</span>
+<span class="kw">from</span> dataclasses <span class="kw">import</span> replace
+new = replace(original, color=<span class="str">"blue"</span>)
+
+<span class="cmt"># __copy__ / __deepcopy__ 自定义</span></pre></div>
+    <div class="cell"><pre><span class="kw">type</span> Shape <span class="kw">struct</span> {
+    Color <span class="kw">string</span>
+    Items []<span class="kw">string</span> <span class="cmt">// 切片引用类型</span>
+}
+
+<span class="cmt">// 浅拷贝 (值类型自动复制)</span>
+<span class="kw">func</span> (s *Shape) Clone() *Shape {
+    copy := *s <span class="cmt">// 值拷贝</span>
+    <span class="kw">return</span> &amp;copy
+}
+
+<span class="cmt">// 深拷贝 (需手动处理引用类型)</span>
+<span class="kw">func</span> (s *Shape) DeepClone() *Shape {
+    clone := *s
+    clone.Items = make([]<span class="kw">string</span>, len(s.Items))
+    copy(clone.Items, s.Items)
+    <span class="kw">return</span> &amp;clone
+}
+
+<span class="cmt">// 使用</span>
+original := &amp;Shape{Color: <span class="str">"red"</span>}
+shallow := original.Clone()
+deep := original.DeepClone()
+
+<span class="cmt">// 或 JSON 序列化深拷贝</span>
+data, _ := json.Marshal(original)
+clone := &amp;Shape{}
+json.Unmarshal(data, clone)</pre></div>
+  </div>
+</div>
+
+<div class="group-title">结构型模式 Structural Patterns</div>
+
+<!-- Adapter -->
+<div class="section" id="adapter">
+  <div class="section-title">适配器模式 Adapter</div>
+  <div class="pattern-desc"><b>意图:</b> 将不兼容接口的类适配为目标接口。<b>场景:</b> 第三方库集成、遗留代码兼容、接口转换。</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C#</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Go</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// 目标接口</span>
+<span class="kw">interface</span> Target {
+    <span class="kw">void</span> request();
+}
+
+<span class="cmt">// 被适配者 (不兼容)</span>
+<span class="kw">class</span> Adaptee {
+    <span class="kw">public void</span> specificRequest() {
+        System.out.println(<span class="str">"legacy call"</span>);
+    }
+}
+
+<span class="cmt">// 适配器</span>
+<span class="kw">class</span> Adapter <span class="kw">implements</span> Target {
+    <span class="kw">private final</span> Adaptee adaptee;
+
+    <span class="kw">public</span> Adapter(Adaptee a) {
+        <span class="kw">this</span>.adaptee = a;
+    }
+
+    @Override
+    <span class="kw">public void</span> request() {
+        adaptee.specificRequest();
+    }
+}
+
+<span class="cmt">// 使用</span>
+Target t = <span class="kw">new</span> Adapter(<span class="kw">new</span> Adaptee());
+t.request();</pre></div>
+    <div class="cell"><pre><span class="cmt">// 目标接口</span>
+<span class="kw">public interface</span> ITarget {
+    <span class="kw">void</span> Request();
+}
+
+<span class="cmt">// 被适配者</span>
+<span class="kw">public class</span> Adaptee {
+    <span class="kw">public void</span> SpecificRequest() =>
+        Console.WriteLine(<span class="str">"legacy call"</span>);
+}
+
+<span class="cmt">// 适配器</span>
+<span class="kw">public class</span> Adapter : ITarget {
+    <span class="kw">private readonly</span> Adaptee _adaptee;
+
+    <span class="kw">public</span> Adapter(Adaptee adaptee) =>
+        _adaptee = adaptee;
+
+    <span class="kw">public void</span> Request() =>
+        _adaptee.SpecificRequest();
+}
+
+<span class="cmt">// 使用</span>
+ITarget t = <span class="kw">new</span> Adapter(<span class="kw">new</span> Adaptee());
+t.Request();</pre></div>
+    <div class="cell"><pre><span class="cmt"># 目标接口</span>
+<span class="kw">class</span> Target:
+    <span class="kw">def</span> request(self): ...
+
+<span class="cmt"># 被适配者</span>
+<span class="kw">class</span> Adaptee:
+    <span class="kw">def</span> specific_request(self):
+        print(<span class="str">"legacy call"</span>)
+
+<span class="cmt"># 类适配器 (继承)</span>
+<span class="kw">class</span> ClassAdapter(Target, Adaptee):
+    <span class="kw">def</span> request(self):
+        self.specific_request()
+
+<span class="cmt"># 对象适配器 (组合, 推荐)</span>
+<span class="kw">class</span> ObjectAdapter(Target):
+    <span class="kw">def</span> __init__(self, adaptee):
+        self._adaptee = adaptee
+
+    <span class="kw">def</span> request(self):
+        self._adaptee.specific_request()
+
+<span class="cmt"># 使用</span>
+t = ObjectAdapter(Adaptee())
+t.request()
+
+<span class="cmt"># 鸭子类型无需接口</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// 目标接口</span>
+<span class="kw">type</span> Target <span class="kw">interface</span> {
+    Request()
+}
+
+<span class="cmt">// 被适配者</span>
+<span class="kw">type</span> Adaptee <span class="kw">struct</span>{}
+
+<span class="kw">func</span> (a *Adaptee) SpecificRequest() {
+    fmt.Println(<span class="str">"legacy call"</span>)
+}
+
+<span class="cmt">// 适配器 (组合)</span>
+<span class="kw">type</span> Adapter <span class="kw">struct</span> {
+    adaptee *Adaptee
+}
+
+<span class="kw">func</span> (a *Adapter) Request() {
+    a.adaptee.SpecificRequest()
+}
+
+<span class="kw">func</span> NewAdapter(adaptee *Adaptee) *Adapter {
+    <span class="kw">return</span> &amp;Adapter{adaptee: adaptee}
+}
+
+<span class="cmt">// 使用</span>
+<span class="kw">var</span> t Target = NewAdapter(&amp;Adaptee{})
+t.Request()
+
+<span class="cmt">// Go 隐式接口天然适配</span></pre></div>
+  </div>
+</div>
+
+<!-- Bridge -->
+<div class="section" id="bridge">
+  <div class="section-title">桥接模式 Bridge</div>
+  <div class="pattern-desc"><b>意图:</b> 将抽象部分与实现部分分离, 使二者可独立变化。<b>场景:</b> 跨平台渲染、多维度变化、消息发送通道选择。</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C#</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Go</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// 实现接口</span>
+<span class="kw">interface</span> Device {
+    <span class="kw">void</span> turnOn();
+    <span class="kw">void</span> turnOff();
+}
+
+<span class="kw">class</span> TV <span class="kw">implements</span> Device {
+    <span class="kw">public void</span> turnOn() {
+        System.out.println(<span class="str">"TV on"</span>);
+    }
+    <span class="kw">public void</span> turnOff() {
+        System.out.println(<span class="str">"TV off"</span>);
+    }
+}
+
+<span class="cmt">// 抽象 (持有实现引用)</span>
+<span class="kw">abstract class</span> Remote {
+    <span class="kw">protected</span> Device device;
+    <span class="kw">protected</span> Remote(Device d) {
+        device = d;
+    }
+    <span class="kw">public void</span> toggle() {
+        device.turnOn();
+    }
+}
+
+<span class="kw">class</span> AdvancedRemote
+        <span class="kw">extends</span> Remote {
+    <span class="kw">public</span> AdvancedRemote(Device d) {
+        <span class="kw">super</span>(d);
+    }
+    <span class="kw">public void</span> mute() {
+        device.turnOff();
+    }
+}</pre></div>
+    <div class="cell"><pre><span class="cmt">// 实现接口</span>
+<span class="kw">public interface</span> IDevice {
+    <span class="kw">void</span> TurnOn();
+    <span class="kw">void</span> TurnOff();
+}
+
+<span class="kw">public class</span> TV : IDevice {
+    <span class="kw">public void</span> TurnOn() =>
+        Console.WriteLine(<span class="str">"TV on"</span>);
+    <span class="kw">public void</span> TurnOff() =>
+        Console.WriteLine(<span class="str">"TV off"</span>);
+}
+
+<span class="cmt">// 抽象</span>
+<span class="kw">public abstract class</span> Remote {
+    <span class="kw">protected readonly</span> IDevice _device;
+
+    <span class="kw">protected</span> Remote(IDevice device) =>
+        _device = device;
+
+    <span class="kw">public void</span> Toggle() =&gt;
+        _device.TurnOn();
+}
+
+<span class="kw">public class</span> AdvancedRemote : Remote {
+    <span class="kw">public</span> AdvancedRemote(IDevice d)
+        : <span class="kw">base</span>(d) { }
+
+    <span class="kw">public void</span> Mute() =&gt;
+        _device.TurnOff();
+}</pre></div>
+    <div class="cell"><pre><span class="cmt"># 实现接口</span>
+<span class="kw">from</span> abc <span class="kw">import</span> ABC, abstractmethod
+
+<span class="kw">class</span> Device(ABC):
+    @abstractmethod
+    <span class="kw">def</span> turn_on(self): ...
+    @abstractmethod
+    <span class="kw">def</span> turn_off(self): ...
+
+<span class="kw">class</span> TV(Device):
+    <span class="kw">def</span> turn_on(self):
+        print(<span class="str">"TV on"</span>)
+    <span class="kw">def</span> turn_off(self):
+        print(<span class="str">"TV off"</span>)
+
+<span class="cmt"># 抽象</span>
+<span class="kw">class</span> Remote:
+    <span class="kw">def</span> __init__(self, device: Device):
+        self._device = device
+
+    <span class="kw">def</span> toggle(self):
+        self._device.turn_on()
+
+<span class="kw">class</span> AdvancedRemote(Remote):
+    <span class="kw">def</span> mute(self):
+        self._device.turn_off()
+
+<span class="cmt"># 使用</span>
+remote = AdvancedRemote(TV())
+remote.toggle()</pre></div>
+    <div class="cell"><pre><span class="cmt">// 实现接口</span>
+<span class="kw">type</span> Device <span class="kw">interface</span> {
+    TurnOn()
+    TurnOff()
+}
+
+<span class="kw">type</span> TV <span class="kw">struct</span>{}
+<span class="kw">func</span> (t *TV) TurnOn()  { fmt.Println(<span class="str">"TV on"</span>) }
+<span class="kw">func</span> (t *TV) TurnOff() { fmt.Println(<span class="str">"TV off"</span>) }
+
+<span class="cmt">// 抽象</span>
+<span class="kw">type</span> Remote <span class="kw">struct</span> {
+    device Device
+}
+
+<span class="kw">func</span> NewRemote(d Device) *Remote {
+    <span class="kw">return</span> &amp;Remote{device: d}
+}
+
+<span class="kw">func</span> (r *Remote) Toggle() {
+    r.device.TurnOn()
+}
+
+<span class="kw">type</span> AdvancedRemote <span class="kw">struct</span> {
+    Remote <span class="cmt">// 嵌入</span>
+}
+
+<span class="kw">func</span> (r *AdvancedRemote) Mute() {
+    r.device.TurnOff()
+}
+
+<span class="cmt">// 使用</span>
+remote := &amp;AdvancedRemote{
+    Remote: *NewRemote(&amp;TV{}),
+}
+remote.Toggle()</pre></div>
+  </div>
+</div>
+
+<!-- Composite -->
+<div class="section" id="composite">
+  <div class="section-title">组合模式 Composite</div>
+  <div class="pattern-desc"><b>意图:</b> 将对象组合成树形结构以表示"部分-整体"层次。<b>场景:</b> 文件系统、UI 组件树、组织架构。</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C#</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Go</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="kw">import</span> java.util.List;
+
+<span class="kw">interface</span> Component {
+    <span class="kw">void</span> operation();
+}
+
+<span class="kw">class</span> Leaf <span class="kw">implements</span> Component {
+    <span class="kw">private</span> String name;
+    <span class="kw">public</span> Leaf(String name) {
+        <span class="kw">this</span>.name = name;
+    }
+    <span class="kw">public void</span> operation() {
+        System.out.println(<span class="str">"Leaf "</span> + name);
+    }
+}
+
+<span class="kw">class</span> Composite <span class="kw">implements</span> Component {
+    <span class="kw">private</span> List&lt;Component&gt; children =
+        <span class="kw">new</span> ArrayList&lt;&gt;();
+    <span class="kw">private</span> String name;
+
+    <span class="kw">public</span> Composite(String name) {
+        <span class="kw">this</span>.name = name;
+    }
+    <span class="kw">public void</span> add(Component c) {
+        children.add(c);
+    }
+    <span class="kw">public void</span> operation() {
+        System.out.println(<span class="str">"Composite "</span> + name);
+        <span class="kw">for</span> (Component c : children)
+            c.operation();
+    }
+}</pre></div>
+    <div class="cell"><pre><span class="kw">using</span> System.Collections.Generic;
+
+<span class="kw">public interface</span> IComponent {
+    <span class="kw">void</span> Operation();
+}
+
+<span class="kw">public class</span> Leaf : IComponent {
+    <span class="kw">private readonly string</span> _name;
+    <span class="kw">public</span> Leaf(<span class="kw">string</span> name) =&gt; _name = name;
+    <span class="kw">public void</span> Operation() =>
+        Console.WriteLine($<span class="str">"Leaf {_name}"</span>);
+}
+
+<span class="kw">public class</span> Composite : IComponent {
+    <span class="kw">private readonly</span> List&lt;IComponent&gt; _children =
+        <span class="kw">new</span>();
+    <span class="kw">private readonly string</span> _name;
+
+    <span class="kw">public</span> Composite(<span class="kw">string</span> name) =&gt; _name = name;
+    <span class="kw">public void</span> Add(IComponent c) =&gt;
+        _children.Add(c);
+    <span class="kw">public void</span> Operation() {
+        Console.WriteLine($<span class="str">"Composite {_name}"</span>);
+        <span class="kw">foreach</span> (<span class="kw">var</span> c <span class="kw">in</span> _children)
+            c.Operation();
+    }
+}</pre></div>
+    <div class="cell"><pre><span class="kw">from</span> __future__ <span class="kw">import</span> annotations
+<span class="kw">from</span> abc <span class="kw">import</span> ABC, abstractmethod
+
+<span class="kw">class</span> Component(ABC):
+    @abstractmethod
+    <span class="kw">def</span> operation(self): ...
+
+<span class="kw">class</span> Leaf(Component):
+    <span class="kw">def</span> __init__(self, name: <span class="kw">str</span>):
+        self._name = name
+
+    <span class="kw">def</span> operation(self):
+        print(<span class="str">f"Leaf {self._name}"</span>)
+
+<span class="kw">class</span> Composite(Component):
+    <span class="kw">def</span> __init__(self, name: <span class="kw">str</span>):
+        self._name = name
+        self._children: list[Component] = []
+
+    <span class="kw">def</span> add(self, c: Component):
+        self._children.append(c)
+
+    <span class="kw">def</span> operation(self):
+        print(<span class="str">f"Composite {self._name}"</span>)
+        <span class="kw">for</span> c <span class="kw">in</span> self._children:
+            c.operation()</pre></div>
+    <div class="cell"><pre><span class="kw">type</span> Component <span class="kw">interface</span> {
+    Operation()
+}
+
+<span class="kw">type</span> Leaf <span class="kw">struct</span> {
+    name <span class="kw">string</span>
+}
+
+<span class="kw">func</span> (l *Leaf) Operation() {
+    fmt.Printf(<span class="str">"Leaf %s\n"</span>, l.name)
+}
+
+<span class="kw">type</span> Composite <span class="kw">struct</span> {
+    name     <span class="kw">string</span>
+    children []Component
+}
+
+<span class="kw">func</span> (c *Composite) Add(child Component) {
+    c.children = append(c.children, child)
+}
+
+<span class="kw">func</span> (c *Composite) Operation() {
+    fmt.Printf(<span class="str">"Composite %s\n"</span>, c.name)
+    <span class="kw">for</span> _, child := <span class="kw">range</span> c.children {
+        child.Operation()
+    }
+}
+
+<span class="cmt">// 使用</span>
+root := &amp;Composite{name: <span class="str">"root"</span>}
+root.Add(&amp;Leaf{name: <span class="str">"A"</span>})
+root.Add(&amp;Leaf{name: <span class="str">"B"</span>})
+root.Operation()</pre></div>
+  </div>
+</div>
+
+<!-- Decorator -->
+<div class="section" id="decorator">
+  <div class="section-title">装饰器模式 Decorator</div>
+  <div class="pattern-desc"><b>意图:</b> 动态地给对象添加额外职责, 比继承更灵活。<b>场景:</b> 日志/缓存/压缩包装、IO 流包装、中间件。</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C#</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Go</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="kw">interface</span> Coffee {
+    <span class="kw">double</span> cost();
+    <span class="kw">String</span> desc();
+}
+
+<span class="kw">class</span> SimpleCoffee <span class="kw">implements</span> Coffee {
+    <span class="kw">public double</span> cost() { <span class="kw">return</span> <span class="num">5</span>; }
+    <span class="kw">public</span> String desc() { <span class="kw">return</span> <span class="str">"Coffee"</span>; }
+}
+
+<span class="kw">abstract class</span> CoffeeDecorator
+        <span class="kw">implements</span> Coffee {
+    <span class="kw">protected final</span> Coffee coffee;
+    <span class="kw">public</span> CoffeeDecorator(Coffee c) {
+        coffee = c;
+    }
+}
+
+<span class="kw">class</span> Milk <span class="kw">extends</span> CoffeeDecorator {
+    <span class="kw">public</span> Milk(Coffee c) { <span class="kw">super</span>(c); }
+    <span class="kw">public double</span> cost() {
+        <span class="kw">return</span> coffee.cost() + <span class="num">1.5</span>;
+    }
+    <span class="kw">public</span> String desc() {
+        <span class="kw">return</span> coffee.desc() + <span class="str">" + Milk"</span>;
+    }
+}
+
+Coffee c = <span class="kw">new</span> Milk(<span class="kw">new</span> SimpleCoffee());</pre></div>
+    <div class="cell"><pre><span class="kw">public interface</span> ICoffee {
+    <span class="kw">double</span> Cost();
+    <span class="kw">string</span> Desc();
+}
+
+<span class="kw">public class</span> SimpleCoffee : ICoffee {
+    <span class="kw">public double</span> Cost() =&gt; <span class="num">5</span>;
+    <span class="kw">public string</span> Desc() =&gt; <span class="str">"Coffee"</span>;
+}
+
+<span class="kw">public abstract class</span> CoffeeDecorator
+    : ICoffee {
+    <span class="kw">protected readonly</span> ICoffee _coffee;
+    <span class="kw">protected</span> CoffeeDecorator(ICoffee c) =>
+        _coffee = c;
+    <span class="kw">public abstract double</span> Cost();
+    <span class="kw">public abstract string</span> Desc();
+}
+
+<span class="kw">public class</span> Milk : CoffeeDecorator {
+    <span class="kw">public</span> Milk(ICoffee c) : <span class="kw">base</span>(c) { }
+    <span class="kw">public override double</span> Cost() =&gt;
+        _coffee.Cost() + <span class="num">1.5</span>;
+    <span class="kw">public override string</span> Desc() =&gt;
+        _coffee.Desc() + <span class="str">" + Milk"</span>;
+}
+
+<span class="cmt">// 使用</span>
+ICoffee c = <span class="kw">new</span> Milk(<span class="kw">new</span> SimpleCoffee());</pre></div>
+    <div class="cell"><pre><span class="kw">class</span> SimpleCoffee:
+    <span class="kw">def</span> cost(self): <span class="kw">return</span> <span class="num">5</span>
+    <span class="kw">def</span> desc(self): <span class="kw">return</span> <span class="str">"Coffee"</span>
+
+<span class="kw">class</span> CoffeeDecorator:
+    <span class="kw">def</span> __init__(self, coffee):
+        self._coffee = coffee
+
+    <span class="kw">def</span> cost(self):
+        <span class="kw">return</span> self._coffee.cost()
+
+    <span class="kw">def</span> desc(self):
+        <span class="kw">return</span> self._coffee.desc()
+
+<span class="kw">class</span> Milk(CoffeeDecorator):
+    <span class="kw">def</span> cost(self):
+        <span class="kw">return</span> <span class="kw">super</span>().cost() + <span class="num">1.5</span>
+    <span class="kw">def</span> desc(self):
+        <span class="kw">return</span> <span class="kw">super</span>().desc() + <span class="str">" + Milk"</span>
+
+c = Milk(SimpleCoffee())
+print(c.cost(), c.desc())
+
+<span class="cmt"># Python @decorator 语法糖</span>
+<span class="kw">def</span> log(fn):
+    <span class="kw">def</span> wrapper(*a, **kw):
+        print(<span class="str">"calling"</span>)
+        <span class="kw">return</span> fn(*a, **kw)
+    <span class="kw">return</span> wrapper
+
+@log
+<span class="kw">def</span> hello(): print(<span class="str">"hi"</span>)</pre></div>
+    <div class="cell"><pre><span class="kw">type</span> Coffee <span class="kw">interface</span> {
+    Cost() <span class="kw">float64</span>
+    Desc() <span class="kw">string</span>
+}
+
+<span class="kw">type</span> SimpleCoffee <span class="kw">struct</span>{}
+<span class="kw">func</span> (s *SimpleCoffee) Cost() <span class="kw">float64</span> { <span class="kw">return</span> <span class="num">5</span> }
+<span class="kw">func</span> (s *SimpleCoffee) Desc() <span class="kw">string</span>  { <span class="kw">return</span> <span class="str">"Coffee"</span> }
+
+<span class="kw">type</span> Milk <span class="kw">struct</span> {
+    coffee Coffee
+}
+
+<span class="kw">func</span> (m *Milk) Cost() <span class="kw">float64</span> {
+    <span class="kw">return</span> m.coffee.Cost() + <span class="num">1.5</span>
+}
+<span class="kw">func</span> (m *Milk) Desc() <span class="kw">string</span> {
+    <span class="kw">return</span> m.coffee.Desc() + <span class="str">" + Milk"</span>
+}
+
+<span class="cmt">// 使用</span>
+<span class="kw">var</span> c Coffee = &amp;Milk{coffee: &amp;SimpleCoffee{}}
+
+<span class="cmt">// Go 中间件即装饰器</span>
+<span class="kw">func</span> logging(h http.Handler) http.Handler {
+    <span class="kw">return</span> http.HandlerFunc(<span class="kw">func</span>(w, r) {
+        h.ServeHTTP(w, r)
+    })
+}</pre></div>
+  </div>
+</div>
+
+<!-- Facade -->
+<div class="section" id="facade">
+  <div class="section-title">外观模式 Facade</div>
+  <div class="pattern-desc"><b>意图:</b> 为复杂子系统提供简化的统一接口。<b>场景:</b> 封装复杂 API、简化第三方库调用、微服务聚合层。</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C#</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Go</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="cmt">// 复杂子系统</span>
+<span class="kw">class</span> CPU { <span class="kw">void</span> freeze() {} }
+<span class="kw">class</span> Memory { <span class="kw">void</span> load() {} }
+<span class="kw">class</span> HardDrive {
+    <span class="kw">void</span> read() {}
+}
+
+<span class="cmt">// 外观</span>
+<span class="kw">class</span> Computer {
+    <span class="kw">private</span> CPU cpu = <span class="kw">new</span> CPU();
+    <span class="kw">private</span> Memory mem = <span class="kw">new</span> Memory();
+    <span class="kw">private</span> HardDrive hd = <span class="kw">new</span> HardDrive();
+
+    <span class="kw">public void</span> start() {
+        cpu.freeze();
+        mem.load();
+        hd.read();
+        System.out.println(<span class="str">"started"</span>);
+    }
+}
+
+<span class="cmt">// 使用</span>
+Computer pc = <span class="kw">new</span> Computer();
+pc.start();</pre></div>
+    <div class="cell"><pre><span class="cmt">// 复杂子系统</span>
+<span class="kw">class</span> Cpu { <span class="kw">public void</span> Freeze() {} }
+<span class="kw">class</span> Memory { <span class="kw">public void</span> Load() {} }
+<span class="kw">class</span> HardDrive { <span class="kw">public void</span> Read() {} }
+
+<span class="cmt">// 外观</span>
+<span class="kw">class</span> Computer {
+    <span class="kw">private readonly</span> Cpu _cpu = <span class="kw">new</span>();
+    <span class="kw">private readonly</span> Memory _mem = <span class="kw">new</span>();
+    <span class="kw">private readonly</span> HardDrive _hd = <span class="kw">new</span>();
+
+    <span class="kw">public void</span> Start() {
+        _cpu.Freeze();
+        _mem.Load();
+        _hd.Read();
+        Console.WriteLine(<span class="str">"started"</span>);
+    }
+}
+
+<span class="cmt">// 使用</span>
+<span class="kw">var</span> pc = <span class="kw">new</span> Computer();
+pc.Start();</pre></div>
+    <div class="cell"><pre><span class="cmt"># 复杂子系统</span>
+<span class="kw">class</span> CPU:
+    <span class="kw">def</span> freeze(self): ...
+
+<span class="kw">class</span> Memory:
+    <span class="kw">def</span> load(self): ...
+
+<span class="kw">class</span> HardDrive:
+    <span class="kw">def</span> read(self): ...
+
+<span class="cmt"># 外观</span>
+<span class="kw">class</span> Computer:
+    <span class="kw">def</span> __init__(self):
+        self._cpu = CPU()
+        self._mem = Memory()
+        self._hd = HardDrive()
+
+    <span class="kw">def</span> start(self):
+        self._cpu.freeze()
+        self._mem.load()
+        self._hd.read()
+        print(<span class="str">"started"</span>)
+
+<span class="cmt"># 使用</span>
+pc = Computer()
+pc.start()</pre></div>
+    <div class="cell"><pre><span class="cmt">// 复杂子系统</span>
+<span class="kw">type</span> CPU <span class="kw">struct</span>{}
+<span class="kw">func</span> (c *CPU) Freeze() {}
+
+<span class="kw">type</span> Memory <span class="kw">struct</span>{}
+<span class="kw">func</span> (m *Memory) Load() {}
+
+<span class="kw">type</span> HardDrive <span class="kw">struct</span>{}
+<span class="kw">func</span> (h *HardDrive) Read() {}
+
+<span class="cmt">// 外观</span>
+<span class="kw">type</span> Computer <span class="kw">struct</span> {
+    cpu *CPU
+    mem *Memory
+    hd  *HardDrive
+}
+
+<span class="kw">func</span> NewComputer() *Computer {
+    <span class="kw">return</span> &amp;Computer{
+        cpu: &amp;CPU{},
+        mem: &amp;Memory{},
+        hd:  &amp;HardDrive{},
+    }
+}
+
+<span class="kw">func</span> (c *Computer) Start() {
+    c.cpu.Freeze()
+    c.mem.Load()
+    c.hd.Read()
+    fmt.Println(<span class="str">"started"</span>)
+}
+
+<span class="cmt">// 使用</span>
+pc := NewComputer()
+pc.Start()</pre></div>
+  </div>
+</div>
+
+<!-- Flyweight -->
+<div class="section" id="flyweight">
+  <div class="section-title">享元模式 Flyweight</div>
+  <div class="pattern-desc"><b>意图:</b> 共享细粒度对象以减少内存使用。<b>场景:</b> 大量相似对象、字符渲染、游戏粒子、缓存。</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C#</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Go</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="kw">import</span> java.util.Map;
+<span class="kw">import</span> java.util.HashMap;
+
+<span class="kw">class</span> TreeType {
+    <span class="kw">private final</span> String name;
+    <span class="kw">private final</span> String color;
+
+    <span class="kw">public</span> TreeType(String n, String c) {
+        name = n; color = c;
+    }
+    <span class="kw">public void</span> draw(<span class="kw">int</span> x, <span class="kw">int</span> y) {
+        System.out.println(name + <span class="str">" at "</span> + x + <span class="str">","</span> + y);
+    }
+}
+
+<span class="kw">class</span> TreeFactory {
+    <span class="kw">private static final</span>
+        Map&lt;String, TreeType&gt; cache =
+            <span class="kw">new</span> HashMap&lt;&gt;();
+
+    <span class="kw">public static</span> TreeType get(String n, String c) {
+        <span class="kw">return</span> cache.computeIfAbsent(
+            n, k -&gt; <span class="kw">new</span> TreeType(n, c));
+    }
+}
+
+TreeType t = TreeFactory.get(<span class="str">"Oak"</span>, <span class="str">"green"</span>);
+t.draw(<span class="num">10</span>, <span class="num">20</span>);</pre></div>
+    <div class="cell"><pre><span class="kw">using</span> System.Collections.Concurrent;
+
+<span class="kw">class</span> TreeType {
+    <span class="kw">public string</span> Name { get; }
+    <span class="kw">public string</span> Color { get; }
+
+    <span class="kw">public</span> TreeType(<span class="kw">string</span> n, <span class="kw">string</span> c) {
+        Name = n; Color = c;
+    }
+    <span class="kw">public void</span> Draw(<span class="kw">int</span> x, <span class="kw">int</span> y) =>
+        Console.WriteLine($<span class="str">"{Name} at {x},{y}"</span>);
+}
+
+<span class="kw">static class</span> TreeFactory {
+    <span class="kw">private static readonly</span>
+        ConcurrentDictionary&lt;<span class="kw">string</span>, TreeType&gt;
+        _cache = <span class="kw">new</span>();
+
+    <span class="kw">public static</span> TreeType
+        Get(<span class="kw">string</span> n, <span class="kw">string</span> c) =&gt;
+        _cache.GetOrAdd(n,
+            _ =&gt; <span class="kw">new</span> TreeType(n, c));
+}
+
+<span class="kw">var</span> t = TreeFactory.Get(<span class="str">"Oak"</span>, <span class="str">"green"</span>);
+t.Draw(<span class="num">10</span>, <span class="num">20</span>);</pre></div>
+    <div class="cell"><pre><span class="kw">class</span> TreeType:
+    <span class="kw">def</span> __init__(self, name, color):
+        self.name = name
+        self.color = color
+
+    <span class="kw">def</span> draw(self, x, y):
+        print(<span class="str">f"{self.name} at {x},{y}"</span>)
+
+<span class="kw">class</span> TreeFactory:
+    _cache = {}
+
+    @staticmethod
+    <span class="kw">def</span> get(name, color):
+        <span class="kw">if</span> name <span class="kw">not in</span> TreeFactory._cache:
+            TreeFactory._cache[name] = TreeType(name, color)
+        <span class="kw">return</span> TreeFactory._cache[name]
+
+t = TreeFactory.get(<span class="str">"Oak"</span>, <span class="str">"green"</span>)
+t.draw(<span class="num">10</span>, <span class="num">20</span>)
+
+<span class="cmt"># Python intern 小字符串</span>
+<span class="cmt"># sys.intern("str")</span></pre></div>
+    <div class="cell"><pre><span class="kw">type</span> TreeType <span class="kw">struct</span> {
+    Name  <span class="kw">string</span>
+    Color <span class="kw">string</span>
+}
+
+<span class="kw">func</span> (t *TreeType) Draw(x, y <span class="kw">int</span>) {
+    fmt.Printf(<span class="str">"%s at %d,%d\n"</span>, t.Name, x, y)
+}
+
+<span class="kw">var</span> (
+    cache = make(map[<span class="kw">string</span>]*TreeType)
+    mu    sync.RWMutex
+)
+
+<span class="kw">func</span> GetTree(name, color <span class="kw">string</span>) *TreeType {
+    mu.RLock()
+    t, ok := cache[name]
+    mu.RUnlock()
+    <span class="kw">if</span> ok {
+        <span class="kw">return</span> t
+    }
+
+    mu.Lock()
+    <span class="kw">defer</span> mu.Unlock()
+    <span class="kw">if</span> t, ok := cache[name]; ok {
+        <span class="kw">return</span> t
+    }
+    t = &amp;TreeType{Name: name, Color: color}
+    cache[name] = t
+    <span class="kw">return</span> t
+}
+
+t := GetTree(<span class="str">"Oak"</span>, <span class="str">"green"</span>)
+t.Draw(<span class="num">10</span>, <span class="num">20</span>)</pre></div>
+  </div>
+</div>
+
+<!-- Proxy -->
+<div class="section" id="proxy">
+  <div class="section-title">代理模式 Proxy</div>
+  <div class="pattern-desc"><b>意图:</b> 为其他对象提供代理以控制访问。<b>场景:</b> 延迟加载、权限控制、远程代理、缓存。</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C#</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Go</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="kw">interface</span> Image {
+    <span class="kw">void</span> display();
+}
+
+<span class="kw">class</span> RealImage <span class="kw">implements</span> Image {
+    <span class="kw">private</span> String file;
+    <span class="kw">public</span> RealImage(String f) {
+        file = f;
+        loadFromDisk();
+    }
+    <span class="kw">private void</span> loadFromDisk() {
+        System.out.println(<span class="str">"Loading "</span> + file);
+    }
+    <span class="kw">public void</span> display() {
+        System.out.println(<span class="str">"Display "</span> + file);
+    }
+}
+
+<span class="kw">class</span> ProxyImage <span class="kw">implements</span> Image {
+    <span class="kw">private</span> RealImage real;
+    <span class="kw">private</span> String file;
+
+    <span class="kw">public</span> ProxyImage(String f) {
+        file = f;
+    }
+    <span class="kw">public void</span> display() {
+        <span class="kw">if</span> (real == <span class="kw">null</span>)
+            real = <span class="kw">new</span> RealImage(file);
+        real.display();
+    }
+}</pre></div>
+    <div class="cell"><pre><span class="kw">public interface</span> IImage {
+    <span class="kw">void</span> Display();
+}
+
+<span class="kw">public class</span> RealImage : IImage {
+    <span class="kw">private readonly string</span> _file;
+    <span class="kw">public</span> RealImage(<span class="kw">string</span> f) {
+        _file = f;
+        LoadFromDisk();
+    }
+    <span class="kw">private void</span> LoadFromDisk() =>
+        Console.WriteLine($<span class="str">"Loading {_file}"</span>);
+    <span class="kw">public void</span> Display() =>
+        Console.WriteLine($<span class="str">"Display {_file}"</span>);
+}
+
+<span class="kw">public class</span> ProxyImage : IImage {
+    <span class="kw">private</span> RealImage? _real;
+    <span class="kw">private readonly string</span> _file;
+
+    <span class="kw">public</span> ProxyImage(<span class="kw">string</span> f) =&gt; _file = f;
+
+    <span class="kw">public void</span> Display() {
+        _real ??= <span class="kw">new</span> RealImage(_file);
+        _real.Display();
+    }
+}
+
+<span class="cmt">// C# DynamicProxy / Castle.Core</span>
+<span class="cmt">// 可运行时生成代理</span></pre></div>
+    <div class="cell"><pre><span class="kw">from</span> abc <span class="kw">import</span> ABC, abstractmethod
+
+<span class="kw">class</span> Image(ABC):
+    @abstractmethod
+    <span class="kw">def</span> display(self): ...
+
+<span class="kw">class</span> RealImage(Image):
+    <span class="kw">def</span> __init__(self, filename):
+        self._file = filename
+        self._load()
+
+    <span class="kw">def</span> _load(self):
+        print(<span class="str">f"Loading {self._file}"</span>)
+
+    <span class="kw">def</span> display(self):
+        print(<span class="str">f"Display {self._file}"</span>)
+
+<span class="kw">class</span> ProxyImage(Image):
+    <span class="kw">def</span> __init__(self, filename):
+        self._file = filename
+        self._real = <span class="kw">None</span>
+
+    <span class="kw">def</span> display(self):
+        <span class="kw">if</span> self._real <span class="kw">is None</span>:
+            self._real = RealImage(self._file)
+        self._real.display()
+
+<span class="cmt"># Python __getattr__ 代理</span>
+<span class="cmt"># property 延迟加载</span></pre></div>
+    <div class="cell"><pre><span class="kw">type</span> Image <span class="kw">interface</span> {
+    Display()
+}
+
+<span class="kw">type</span> RealImage <span class="kw">struct</span> {
+    file <span class="kw">string</span>
+}
+
+<span class="kw">func</span> NewRealImage(f <span class="kw">string</span>) *RealImage {
+    r := &amp;RealImage{file: f}
+    r.loadFromDisk()
+    <span class="kw">return</span> r
+}
+
+<span class="kw">func</span> (r *RealImage) loadFromDisk() {
+    fmt.Println(<span class="str">"Loading "</span> + r.file)
+}
+
+<span class="kw">func</span> (r *RealImage) Display() {
+    fmt.Println(<span class="str">"Display "</span> + r.file)
+}
+
+<span class="kw">type</span> ProxyImage <span class="kw">struct</span> {
+    file <span class="kw">string</span>
+    real *RealImage
+}
+
+<span class="kw">func</span> (p *ProxyImage) Display() {
+    <span class="kw">if</span> p.real == <span class="kw">nil</span> {
+        p.real = NewRealImage(p.file)
+    }
+    p.real.Display()
+}
+
+<span class="cmt">// 使用</span>
+<span class="kw">var</span> img Image = &amp;ProxyImage{file: <span class="str">"a.png"</span>}
+img.Display()</pre></div>
+  </div>
+</div>
+
+<div class="group-title">行为型模式 Behavioral Patterns</div>
+
+<!-- Chain of Responsibility -->
+<div class="section" id="chain">
+  <div class="section-title">责任链模式 Chain of Responsibility</div>
+  <div class="pattern-desc"><b>意图:</b> 将请求沿处理者链传递, 每个处理者决定处理或传递。<b>场景:</b> 中间件、日志级别过滤、审批流程。</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C#</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Go</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="kw">abstract class</span> Handler {
+    <span class="kw">protected</span> Handler next;
+    <span class="kw">public</span> Handler setNext(Handler n) {
+        next = n; <span class="kw">return</span> n;
+    }
+    <span class="kw">public abstract void</span> handle(String req);
+}
+
+<span class="kw">class</span> AuthHandler <span class="kw">extends</span> Handler {
+    <span class="kw">public void</span> handle(String req) {
+        <span class="kw">if</span> (req.equals(<span class="str">"auth"</span>)) {
+            System.out.println(<span class="str">"Auth OK"</span>);
+        } <span class="kw">else if</span> (next != <span class="kw">null</span>) {
+            next.handle(req);
+        }
+    }
+}
+
+<span class="kw">class</span> LogHandler <span class="kw">extends</span> Handler {
+    <span class="kw">public void</span> handle(String req) {
+        System.out.println(<span class="str">"Logged: "</span> + req);
+        <span class="kw">if</span> (next != <span class="kw">null</span>) next.handle(req);
+    }
+}
+
+Handler h = <span class="kw">new</span> AuthHandler();
+h.setNext(<span class="kw">new</span> LogHandler());
+h.handle(<span class="str">"log"</span>);</pre></div>
+    <div class="cell"><pre><span class="kw">public abstract class</span> Handler {
+    <span class="kw">private</span> Handler? _next;
+    <span class="kw">public</span> Handler SetNext(Handler n) {
+        _next = n; <span class="kw">return</span> n;
+    }
+    <span class="kw">public virtual void</span> Handle(
+        <span class="kw">string</span> req) {
+        _next?.Handle(req);
+    }
+}
+
+<span class="kw">public class</span> AuthHandler : Handler {
+    <span class="kw">public override void</span> Handle(
+        <span class="kw">string</span> req) {
+        <span class="kw">if</span> (req == <span class="str">"auth"</span>)
+            Console.WriteLine(<span class="str">"Auth OK"</span>);
+        <span class="kw">else base</span>.Handle(req);
+    }
+}
+
+<span class="kw">public class</span> LogHandler : Handler {
+    <span class="kw">public override void</span> Handle(
+        <span class="kw">string</span> req) {
+        Console.WriteLine($<span class="str">"Logged: {req}"</span>);
+        <span class="kw">base</span>.Handle(req);
+    }
+}
+
+<span class="kw">var</span> h = <span class="kw">new</span> AuthHandler();
+h.SetNext(<span class="kw">new</span> LogHandler());
+h.Handle(<span class="str">"log"</span>);</pre></div>
+    <div class="cell"><pre><span class="kw">from</span> abc <span class="kw">import</span> ABC, abstractmethod
+
+<span class="kw">class</span> Handler(ABC):
+    <span class="kw">def</span> __init__(self):
+        self._next = <span class="kw">None</span>
+
+    <span class="kw">def</span> set_next(self, h):
+        self._next = h
+        <span class="kw">return</span> h
+
+    @abstractmethod
+    <span class="kw">def</span> handle(self, req): ...
+
+<span class="kw">class</span> AuthHandler(Handler):
+    <span class="kw">def</span> handle(self, req):
+        <span class="kw">if</span> req == <span class="str">"auth"</span>:
+            print(<span class="str">"Auth OK"</span>)
+        <span class="kw">elif</span> self._next:
+            self._next.handle(req)
+
+<span class="kw">class</span> LogHandler(Handler):
+    <span class="kw">def</span> handle(self, req):
+        print(<span class="str">f"Logged: {req}"</span>)
+        <span class="kw">if</span> self._next:
+            self._next.handle(req)
+
+h = AuthHandler()
+h.set_next(LogHandler())
+h.handle(<span class="str">"log"</span>)</pre></div>
+    <div class="cell"><pre><span class="kw">type</span> Handler <span class="kw">interface</span> {
+    Handle(req <span class="kw">string</span>)
+    SetNext(Handler)
+}
+
+<span class="kw">type</span> BaseHandler <span class="kw">struct</span> {
+    next Handler
+}
+
+<span class="kw">func</span> (b *BaseHandler) SetNext(h Handler) {
+    b.next = h
+}
+
+<span class="kw">type</span> AuthHandler <span class="kw">struct</span> {
+    BaseHandler
+}
+
+<span class="kw">func</span> (a *AuthHandler) Handle(req <span class="kw">string</span>) {
+    <span class="kw">if</span> req == <span class="str">"auth"</span> {
+        fmt.Println(<span class="str">"Auth OK"</span>)
+    } <span class="kw">else if</span> a.next != <span class="kw">nil</span> {
+        a.next.Handle(req)
+    }
+}
+
+<span class="kw">type</span> LogHandler <span class="kw">struct</span> {
+    BaseHandler
+}
+
+<span class="kw">func</span> (l *LogHandler) Handle(req <span class="kw">string</span>) {
+    fmt.Println(<span class="str">"Logged: "</span> + req)
+    <span class="kw">if</span> l.next != <span class="kw">nil</span> {
+        l.next.Handle(req)
+    }
+}
+
+auth := &amp;AuthHandler{}
+auth.SetNext(&amp;LogHandler{})
+auth.Handle(<span class="str">"log"</span>)</pre></div>
+  </div>
+</div>
+
+<!-- Command -->
+<div class="section" id="command">
+  <div class="section-title">命令模式 Command</div>
+  <div class="pattern-desc"><b>意图:</b> 将请求封装为对象, 支持排队、日志、撤销。<b>场景:</b> GUI 按钮操作、事务、任务队列、撤销/重做。</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C#</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Go</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="kw">interface</span> Command {
+    <span class="kw">void</span> execute();
+}
+
+<span class="kw">class</span> Light {
+    <span class="kw">public void</span> turnOn() {
+        System.out.println(<span class="str">"Light on"</span>);
+    }
+    <span class="kw">public void</span> turnOff() {
+        System.out.println(<span class="str">"Light off"</span>);
+    }
+}
+
+<span class="kw">class</span> LightOnCommand
+        <span class="kw">implements</span> Command {
+    <span class="kw">private</span> Light light;
+    <span class="kw">public</span> LightOnCommand(Light l) {
+        light = l;
+    }
+    <span class="kw">public void</span> execute() {
+        light.turnOn();
+    }
+}
+
+<span class="cmt">// 调用者</span>
+<span class="kw">class</span> Remote {
+    <span class="kw">public void</span> submit(Command cmd) {
+        cmd.execute();
+    }
+}
+
+Remote r = <span class="kw">new</span> Remote();
+r.submit(<span class="kw">new</span> LightOnCommand(
+    <span class="kw">new</span> Light()));</pre></div>
+    <div class="cell"><pre><span class="kw">public interface</span> ICommand {
+    <span class="kw">void</span> Execute();
+}
+
+<span class="kw">public class</span> Light {
+    <span class="kw">public void</span> TurnOn() =>
+        Console.WriteLine(<span class="str">"Light on"</span>);
+    <span class="kw">public void</span> TurnOff() =>
+        Console.WriteLine(<span class="str">"Light off"</span>);
+}
+
+<span class="kw">public class</span> LightOnCommand
+    : ICommand {
+    <span class="kw">private readonly</span> Light _light;
+    <span class="kw">public</span> LightOnCommand(Light l) =>
+        _light = l;
+    <span class="kw">public void</span> Execute() =&gt;
+        _light.TurnOn();
+}
+
+<span class="cmt">// 调用者</span>
+<span class="kw">public class</span> Remote {
+    <span class="kw">public void</span> Submit(ICommand cmd) =&gt;
+        cmd.Execute();
+}
+
+<span class="kw">var</span> remote = <span class="kw">new</span> Remote();
+remote.Submit(<span class="kw">new</span> LightOnCommand(
+    <span class="kw">new</span> Light()));
+
+<span class="cmt">// C# 委托即命令</span>
+Action cmd = () =&gt; Console.WriteLine(<span class="str">"hi"</span>);
+cmd();</pre></div>
+    <div class="cell"><pre><span class="kw">from</span> abc <span class="kw">import</span> ABC, abstractmethod
+
+<span class="kw">class</span> Command(ABC):
+    @abstractmethod
+    <span class="kw">def</span> execute(self): ...
+
+<span class="kw">class</span> Light:
+    <span class="kw">def</span> turn_on(self):
+        print(<span class="str">"Light on"</span>)
+    <span class="kw">def</span> turn_off(self):
+        print(<span class="str">"Light off"</span>)
+
+<span class="kw">class</span> LightOnCommand(Command):
+    <span class="kw">def</span> __init__(self, light):
+        self._light = light
+
+    <span class="kw">def</span> execute(self):
+        self._light.turn_on()
+
+<span class="cmt"># 调用者</span>
+<span class="kw">class</span> Remote:
+    <span class="kw">def</span> submit(self, cmd):
+        cmd.execute()
+
+remote = Remote()
+remote.submit(LightOnCommand(Light()))
+
+<span class="cmt"># Pythonic: 直接传函数</span>
+remote.submit(<span class="kw">lambda</span>: light.turn_on())</pre></div>
+    <div class="cell"><pre><span class="kw">type</span> Command <span class="kw">interface</span> {
+    Execute()
+}
+
+<span class="kw">type</span> Light <span class="kw">struct</span>{}
+
+<span class="kw">func</span> (l *Light) TurnOn()  { fmt.Println(<span class="str">"Light on"</span>) }
+<span class="kw">func</span> (l *Light) TurnOff() { fmt.Println(<span class="str">"Light off"</span>) }
+
+<span class="kw">type</span> LightOnCommand <span class="kw">struct</span> {
+    light *Light
+}
+
+<span class="kw">func</span> (c *LightOnCommand) Execute() {
+    c.light.TurnOn()
+}
+
+<span class="kw">func</span> NewLightOnCommand(l *Light) *LightOnCommand {
+    <span class="kw">return</span> &amp;LightOnCommand{light: l}
+}
+
+<span class="cmt">// 调用者</span>
+<span class="kw">type</span> Remote <span class="kw">struct</span>{}
+
+<span class="kw">func</span> (r *Remote) Submit(cmd Command) {
+    cmd.Execute()
+}
+
+remote := &amp;Remote{}
+remote.Submit(NewLightOnCommand(&amp;Light{}))
+
+<span class="cmt">// Go 函数即命令</span>
+<span class="kw">type</span> CmdFunc <span class="kw">func</span>()
+<span class="kw">func</span> (f CmdFunc) Execute() { f() }</pre></div>
+  </div>
+</div>
+
+<!-- Iterator -->
+<div class="section" id="iterator">
+  <div class="section-title">迭代器模式 Iterator</div>
+  <div class="pattern-desc"><b>意图:</b> 提供顺序访问聚合对象元素的方法, 不暴露内部结构。<b>场景:</b> 集合遍历、自定义容器、流式处理。</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C#</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Go</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="kw">import</span> java.util.Iterator;
+
+<span class="kw">class</span> NameIterator
+        <span class="kw">implements</span> Iterator&lt;String&gt; {
+    <span class="kw">private</span> String[] names;
+    <span class="kw">private int</span> index = <span class="num">0</span>;
+
+    <span class="kw">public</span> NameIterator(String[] n) {
+        names = n;
+    }
+
+    @Override
+    <span class="kw">public boolean</span> hasNext() {
+        <span class="kw">return</span> index &lt; names.length;
+    }
+
+    @Override
+    <span class="kw">public</span> String next() {
+        <span class="kw">return</span> names[index++];
+    }
+}
+
+String[] names = {<span class="str">"Alice"</span>, <span class="str">"Bob"</span>};
+Iterator&lt;String&gt; it =
+    <span class="kw">new</span> NameIterator(names);
+<span class="kw">while</span> (it.hasNext()) {
+    System.out.println(it.next());
+}
+
+<span class="cmt">// 增强 for 循环</span>
+<span class="kw">for</span> (String n : names) { }</pre></div>
+    <div class="cell"><pre><span class="kw">using</span> System.Collections;
+
+<span class="kw">class</span> NameCollection
+    : IEnumerable {
+    <span class="kw">private readonly</span> <span class="kw">string</span>[] _names;
+
+    <span class="kw">public</span> NameCollection(<span class="kw">string</span>[] n) =>
+        _names = n;
+
+    <span class="kw">public</span> IEnumerator GetEnumerator() {
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>;
+             i &lt; _names.Length; i++)
+            <span class="kw">yield return</span> _names[i];
+    }
+}
+
+<span class="kw">var</span> col = <span class="kw">new</span> NameCollection(
+    <span class="kw">new</span>[] { <span class="str">"Alice"</span>, <span class="str">"Bob"</span> });
+
+<span class="kw">foreach</span> (<span class="kw">var</span> name <span class="kw">in</span> col)
+    Console.WriteLine(name);
+
+<span class="cmt">// yield return 自动生成迭代器</span>
+<span class="kw">IEnumerable</span>&lt;<span class="kw">int</span>&gt; Range(<span class="kw">int</span> n) {
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; n; i++)
+        <span class="kw">yield return</span> i;
+}</pre></div>
+    <div class="cell"><pre><span class="kw">class</span> NameCollection:
+    <span class="kw">def</span> __init__(self, names):
+        self._names = names
+
+    <span class="kw">def</span> __iter__(self):
+        self._index = <span class="num">0</span>
+        <span class="kw">return</span> self
+
+    <span class="kw">def</span> __next__(self):
+        <span class="kw">if</span> self._index &gt;= len(self._names):
+            <span class="kw">raise</span> StopIteration
+        result = self._names[self._index]
+        self._index += <span class="kw">1</span>
+        <span class="kw">return</span> result
+
+col = NameCollection([<span class="str">"Alice"</span>, <span class="str">"Bob"</span>])
+<span class="kw">for</span> name <span class="kw">in</span> col:
+    print(name)
+
+<span class="cmt"># yield 生成器</span>
+<span class="kw">def</span> range_gen(n):
+    i = <span class="kw">0</span>
+    <span class="kw">while</span> i &lt; n:
+        <span class="kw">yield</span> i
+        i += <span class="kw">1</span>
+
+<span class="kw">for</span> i <span class="kw">in</span> range_gen(<span class="num">5</span>):
+    print(i)</pre></div>
+    <div class="cell"><pre><span class="kw">type</span> Iterator <span class="kw">interface</span> {
+    HasNext() <span class="kw">bool</span>
+    Next() <span class="kw">interface</span>{}
+}
+
+<span class="kw">type</span> NameIterator <span class="kw">struct</span> {
+    names []<span class="kw">string</span>
+    index <span class="kw">int</span>
+}
+
+<span class="kw">func</span> (it *NameIterator) HasNext() <span class="kw">bool</span> {
+    <span class="kw">return</span> it.index &lt; len(it.names)
+}
+
+<span class="kw">func</span> (it *NameIterator) Next() <span class="kw">interface</span>{} {
+    v := it.names[it.index]
+    it.index++
+    <span class="kw">return</span> v
+}
+
+<span class="cmt">// 使用</span>
+it := &amp;NameIterator{
+    names: []<span class="kw">string</span>{<span class="str">"Alice"</span>, <span class="str">"Bob"</span>},
+}
+<span class="kw">for</span> it.HasNext() {
+    fmt.Println(it.Next())
+}
+
+<span class="cmt">// Go 惯用 for-range</span>
+<span class="kw">for</span> i, v := <span class="kw">range</span> []<span class="kw">string</span>{<span class="str">"A"</span>,<span class="str">"B"</span>} {
+    fmt.Println(i, v)
+}</pre></div>
+  </div>
+</div>
+
+<!-- Mediator -->
+<div class="section" id="mediator">
+  <div class="section-title">中介者模式 Mediator</div>
+  <div class="pattern-desc"><b>意图:</b> 用中介对象封装一组对象的交互, 解耦同事对象。<b>场景:</b> 聊天室、UI 组件交互、事件总线。</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C#</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Go</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="kw">import</span> java.util.List;
+<span class="kw">import</span> java.util.ArrayList;
+
+<span class="kw">interface</span> Mediator {
+    <span class="kw">void</span> sendMessage(String msg, User user);
+}
+
+<span class="kw">class</span> ChatRoom <span class="kw">implements</span> Mediator {
+    <span class="kw">private</span> List&lt;User&gt; users =
+        <span class="kw">new</span> ArrayList&lt;&gt;();
+
+    <span class="kw">public void</span> addUser(User u) {
+        users.add(u);
+    }
+
+    <span class="kw">public void</span> sendMessage(
+            String msg, User sender) {
+        <span class="kw">for</span> (User u : users) {
+            <span class="kw">if</span> (u != sender)
+                u.receive(msg);
+        }
+    }
+}
+
+<span class="kw">class</span> User {
+    <span class="kw">private</span> String name;
+    <span class="kw">private</span> Mediator mediator;
+
+    <span class="kw">public</span> User(String n, Mediator m) {
+        name = n; mediator = m;
+    }
+    <span class="kw">public void</span> send(String msg) {
+        mediator.sendMessage(msg, <span class="kw">this</span>);
+    }
+    <span class="kw">public void</span> receive(String msg) {
+        System.out.println(name + <span class="str">": "</span> + msg);
+    }
+}</pre></div>
+    <div class="cell"><pre><span class="kw">interface</span> IMediator {
+    <span class="kw">void</span> SendMessage(<span class="kw">string</span> msg, User sender);
+}
+
+<span class="kw">class</span> ChatRoom : IMediator {
+    <span class="kw">private readonly</span> List&lt;User&gt; _users =
+        <span class="kw">new</span>();
+
+    <span class="kw">public void</span> AddUser(User u) =&gt;
+        _users.Add(u);
+
+    <span class="kw">public void</span> SendMessage(
+        <span class="kw">string</span> msg, User sender) {
+        <span class="kw">foreach</span> (<span class="kw">var</span> u <span class="kw">in</span> _users)
+            <span class="kw">if</span> (u != sender)
+                u.Receive(msg);
+    }
+}
+
+<span class="kw">class</span> User {
+    <span class="kw">private readonly string</span> _name;
+    <span class="kw">private readonly</span> IMediator _mediator;
+
+    <span class="kw">public</span> User(<span class="kw">string</span> n, IMediator m) {
+        _name = n; _mediator = m;
+    }
+    <span class="kw">public void</span> Send(<span class="kw">string</span> msg) =&gt;
+        _mediator.SendMessage(msg, <span class="kw">this</span>);
+    <span class="kw">public void</span> Receive(<span class="kw">string</span> msg) =&gt;
+        Console.WriteLine($<span class="str">"{_name}: {msg}"</span>);
+}</pre></div>
+    <div class="cell"><pre><span class="kw">from</span> __future__ <span class="kw">import</span> annotations
+
+<span class="kw">class</span> Mediator:
+    <span class="kw">def</span> send_message(self, msg, sender): ...
+
+<span class="kw">class</span> ChatRoom(Mediator):
+    <span class="kw">def</span> __init__(self):
+        self._users: list[User] = []
+
+    <span class="kw">def</span> add_user(self, u):
+        self._users.append(u)
+
+    <span class="kw">def</span> send_message(self, msg, sender):
+        <span class="kw">for</span> u <span class="kw">in</span> self._users:
+            <span class="kw">if</span> u <span class="kw">is not</span> sender:
+                u.receive(msg)
+
+<span class="kw">class</span> User:
+    <span class="kw">def</span> __init__(self, name, mediator):
+        self._name = name
+        self._mediator = mediator
+
+    <span class="kw">def</span> send(self, msg):
+        self._mediator.send_message(msg, self)
+
+    <span class="kw">def</span> receive(self, msg):
+        print(<span class="str">f"{self._name}: {msg}"</span>)</pre></div>
+    <div class="cell"><pre><span class="kw">type</span> Mediator <span class="kw">interface</span> {
+    SendMessage(msg <span class="kw">string</span>, sender *User)
+}
+
+<span class="kw">type</span> ChatRoom <span class="kw">struct</span> {
+    users []*User
+}
+
+<span class="kw">func</span> (c *ChatRoom) AddUser(u *User) {
+    c.users = append(c.users, u)
+}
+
+<span class="kw">func</span> (c *ChatRoom) SendMessage(
+    msg <span class="kw">string</span>, sender *User) {
+    <span class="kw">for</span> _, u := <span class="kw">range</span> c.users {
+        <span class="kw">if</span> u != sender {
+            u.Receive(msg)
+        }
+    }
+}
+
+<span class="kw">type</span> User <span class="kw">struct</span> {
+    name     <span class="kw">string</span>
+    mediator Mediator
+}
+
+<span class="kw">func</span> (u *User) Send(msg <span class="kw">string</span>) {
+    u.mediator.SendMessage(msg, u)
+}
+
+<span class="kw">func</span> (u *User) Receive(msg <span class="kw">string</span>) {
+    fmt.Printf(<span class="str">"%s: %s\n"</span>, u.name, msg)
+}
+
+<span class="cmt">// 使用</span>
+room := &amp;ChatRoom{}
+alice := &amp;User{name: <span class="str">"Alice"</span>, mediator: room}
+room.AddUser(alice)
+alice.Send(<span class="str">"hi"</span>)</pre></div>
+  </div>
+</div>
+
+<!-- Memento -->
+<div class="section" id="memento">
+  <div class="section-title">备忘录模式 Memento</div>
+  <div class="pattern-desc"><b>意图:</b> 不破坏封装性下保存对象内部状态, 以便恢复。<b>场景:</b> 撤销/重做、快照、事务回滚。</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C#</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Go</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="kw">class</span> EditorMemento {
+    <span class="kw">private final</span> String content;
+    <span class="kw">public</span> EditorMemento(String c) {
+        content = c;
+    }
+    <span class="kw">public</span> String getContent() {
+        <span class="kw">return</span> content;
+    }
+}
+
+<span class="kw">class</span> Editor {
+    <span class="kw">private</span> String content = <span class="str">""</span>;
+
+    <span class="kw">public void</span> type(String words) {
+        content += words;
+    }
+    <span class="kw">public</span> String getContent() {
+        <span class="kw">return</span> content;
+    }
+    <span class="kw">public</span> EditorMemento save() {
+        <span class="kw">return new</span> EditorMemento(content);
+    }
+    <span class="kw">public void</span> restore(EditorMemento m) {
+        content = m.getContent();
+    }
+}
+
+Editor e = <span class="kw">new</span> Editor();
+e.type(<span class="str">"Hello"</span>);
+EditorMemento saved = e.save();
+e.type(<span class="str">" World"</span>);
+e.restore(saved);  <span class="cmt">// "Hello"</span></pre></div>
+    <div class="cell"><pre><span class="kw">class</span> EditorMemento {
+    <span class="kw">public string</span> Content { get; }
+    <span class="kw">public</span> EditorMemento(<span class="kw">string</span> c) =>
+        Content = c;
+}
+
+<span class="kw">class</span> Editor {
+    <span class="kw">private</span> <span class="kw">string</span> _content = <span class="str">""</span>;
+
+    <span class="kw">public void</span> Type(<span class="kw">string</span> words) =>
+        _content += words;
+
+    <span class="kw">public string</span> Content =&gt; _content;
+
+    <span class="kw">public</span> EditorMemento Save() =&gt;
+        <span class="kw">new</span>(_content);
+
+    <span class="kw">public void</span> Restore(EditorMemento m) =>
+        _content = m.Content;
+}
+
+<span class="kw">var</span> e = <span class="kw">new</span> Editor();
+e.Type(<span class="str">"Hello"</span>);
+<span class="kw">var</span> saved = e.Save();
+e.Type(<span class="str">" World"</span>);
+e.Restore(saved);  <span class="cmt">// "Hello"</span>
+
+<span class="cmt">// C# record 天然适合 Memento</span>
+<span class="kw">record</span> EditorState(<span class="kw">string</span> Content);</pre></div>
+    <div class="cell"><pre><span class="kw">import</span> copy
+
+<span class="kw">class</span> EditorMemento:
+    <span class="kw">def</span> __init__(self, content):
+        self._content = content
+
+    <span class="kw">def</span> get_content(self):
+        <span class="kw">return</span> self._content
+
+<span class="kw">class</span> Editor:
+    <span class="kw">def</span> __init__(self):
+        self._content = <span class="str">""</span>
+
+    <span class="kw">def</span> type(self, words):
+        self._content += words
+
+    @property
+    <span class="kw">def</span> content(self):
+        <span class="kw">return</span> self._content
+
+    <span class="kw">def</span> save(self):
+        <span class="kw">return</span> EditorMemento(self._content)
+
+    <span class="kw">def</span> restore(self, memento):
+        self._content = memento.get_content()
+
+e = Editor()
+e.type(<span class="str">"Hello"</span>)
+saved = e.save()
+e.type(<span class="str">" World"</span>)
+e.restore(saved)
+
+<span class="cmt"># Pythonic: deepcopy</span>
+saved = copy.deepcopy(e)</pre></div>
+    <div class="cell"><pre><span class="kw">type</span> Memento <span class="kw">struct</span> {
+    content <span class="kw">string</span>
+}
+
+<span class="kw">func</span> (m Memento) Content() <span class="kw">string</span> {
+    <span class="kw">return</span> m.content
+}
+
+<span class="kw">type</span> Editor <span class="kw">struct</span> {
+    content <span class="kw">string</span>
+}
+
+<span class="kw">func</span> (e *Editor) Type(words <span class="kw">string</span>) {
+    e.content += words
+}
+
+<span class="kw">func</span> (e *Editor) Content() <span class="kw">string</span> {
+    <span class="kw">return</span> e.content
+}
+
+<span class="kw">func</span> (e *Editor) Save() Memento {
+    <span class="kw">return</span> Memento{content: e.content}
+}
+
+<span class="kw">func</span> (e *Editor) Restore(m Memento) {
+    e.content = m.content
+}
+
+<span class="cmt">// 使用</span>
+e := &amp;Editor{}
+e.Type(<span class="str">"Hello"</span>)
+saved := e.Save()
+e.Type(<span class="str">" World"</span>)
+e.Restore(saved)
+fmt.Println(e.Content()) <span class="cmt">// Hello</span></pre></div>
+  </div>
+</div>
+
+<!-- Observer -->
+<div class="section" id="observer">
+  <div class="section-title">观察者模式 Observer</div>
+  <div class="pattern-desc"><b>意图:</b> 定义对象间一对多依赖, 当对象状态变化时通知所有依赖者。<b>场景:</b> 事件系统、消息订阅、MVVM 数据绑定、响应式编程。</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C#</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Go</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="kw">import</span> java.util.List;
+
+<span class="kw">interface</span> Observer {
+    <span class="kw">void</span> update(String event);
+}
+
+<span class="kw">class</span> Subject {
+    <span class="kw">private</span> List&lt;Observer&gt; observers =
+        <span class="kw">new</span> ArrayList&lt;&gt;();
+
+    <span class="kw">public void</span> subscribe(Observer o) {
+        observers.add(o);
+    }
+    <span class="kw">public void</span> unsubscribe(Observer o) {
+        observers.remove(o);
+    }
+    <span class="kw">public void</span> notify(String event) {
+        <span class="kw">for</span> (Observer o : observers)
+            o.update(event);
+    }
+}
+
+<span class="cmt">// 使用</span>
+Subject s = <span class="kw">new</span> Subject();
+s.subscribe(e -&gt; System.out.println(<span class="str">"Got: "</span> + e));
+s.notify(<span class="str">"click"</span>);
+
+<span class="cmt">// PropertyChangeSupport</span>
+<span class="cmt">// Flow API (Java 9+ Reactive)</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// event 关键字</span>
+<span class="kw">public class</span> Button {
+    <span class="kw">public event</span> EventHandler&lt;<span class="kw">string</span>&gt;? Clicked;
+
+    <span class="kw">public void</span> Click() {
+        Clicked?.Invoke(<span class="kw">this</span>, <span class="str">"clicked"</span>);
+    }
+}
+
+<span class="cmt">// 使用</span>
+<span class="kw">var</span> btn = <span class="kw">new</span> Button();
+btn.Clicked += (sender, e) =&gt;
+    Console.WriteLine($<span class="str">"Got: {e}"</span>);
+btn.Click();
+
+<span class="cmt">// IObservable&lt;T&gt; / IObserver&lt;T&gt;</span>
+<span class="cmt">// System.Reactive (Rx)</span>
+
+<span class="cmt">// INotifyPropertyChanged</span>
+<span class="kw">public class</span> ViewModel
+    : INotifyPropertyChanged {
+    <span class="kw">public event</span> PropertyChangedEventHandler?
+        PropertyChanged;
+}</pre></div>
+    <div class="cell"><pre><span class="kw">class</span> Subject:
+    <span class="kw">def</span> __init__(self):
+        self._observers = []
+
+    <span class="kw">def</span> subscribe(self, observer):
+        self._observers.append(observer)
+
+    <span class="kw">def</span> unsubscribe(self, observer):
+        self._observers.remove(observer)
+
+    <span class="kw">def</span> notify(self, event):
+        <span class="kw">for</span> o <span class="kw">in</span> self._observers:
+            o(event)
+
+<span class="cmt"># 使用</span>
+s = Subject()
+s.subscribe(<span class="kw">lambda</span> e: print(<span class="str">f"Got: {e}"</span>))
+s.notify(<span class="str">"click"</span>)
+
+<span class="cmt"># signal 库</span>
+<span class="kw">from</span> blinker <span class="kw">import</span> signal
+clicked = signal(<span class="str">"clicked"</span>)
+clicked.connect(<span class="kw">lambda</span> sender: print(sender))
+clicked.send(<span class="str">"btn"</span>)</pre></div>
+    <div class="cell"><pre><span class="kw">type</span> Observer <span class="kw">interface</span> {
+    Update(event <span class="kw">string</span>)
+}
+
+<span class="kw">type</span> Subject <span class="kw">struct</span> {
+    observers []Observer
+}
+
+<span class="kw">func</span> (s *Subject) Subscribe(o Observer) {
+    s.observers = append(s.observers, o)
+}
+
+<span class="kw">func</span> (s *Subject) Unsubscribe(o Observer) {
+    <span class="kw">for</span> i, obs := <span class="kw">range</span> s.observers {
+        <span class="kw">if</span> obs == o {
+            s.observers = append(
+                s.observers[:i],
+                s.observers[i+<span class="num">1</span>:]...)
+            <span class="kw">break</span>
+        }
+    }
+}
+
+<span class="kw">func</span> (s *Subject) Notify(event <span class="kw">string</span>) {
+    <span class="kw">for</span> _, o := <span class="kw">range</span> s.observers {
+        o.Update(event)
+    }
+}
+
+<span class="cmt">// Go 常用 channel 实现</span>
+<span class="kw">type</span> EventBus <span class="kw">struct</span> {
+    ch <span class="kw">chan string</span>
+}
+bus := &amp;EventBus{ch: make(<span class="kw">chan string</span>, <span class="num">10</span>)}
+<span class="kw">go func</span>() {
+    <span class="kw">for</span> evt := <span class="kw">range</span> bus.ch {
+        fmt.Println(evt)
+    }
+}()</pre></div>
+  </div>
+</div>
+
+<!-- State -->
+<div class="section" id="state">
+  <div class="section-title">状态模式 State</div>
+  <div class="pattern-desc"><b>意图:</b> 允许对象在内部状态改变时改变其行为。<b>场景:</b> 订单流程、文档审批、游戏角色状态、TCP 连接状态。</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C#</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Go</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="kw">interface</span> State {
+    <span class="kw">void</span> handle();
+}
+
+<span class="kw">class</span> PendingState <span class="kw">implements</span> State {
+    <span class="kw">private</span> Order order;
+    <span class="kw">public</span> PendingState(Order o) { order = o; }
+    <span class="kw">public void</span> handle() {
+        System.out.println(<span class="str">"Pending -&gt; Paid"</span>);
+        order.setState(<span class="kw">new</span> PaidState(order));
+    }
+}
+
+<span class="kw">class</span> PaidState <span class="kw">implements</span> State {
+    <span class="kw">private</span> Order order;
+    <span class="kw">public</span> PaidState(Order o) { order = o; }
+    <span class="kw">public void</span> handle() {
+        System.out.println(<span class="str">"Paid -&gt; Shipped"</span>);
+        order.setState(<span class="kw">new</span> ShippedState(order));
+    }
+}
+
+<span class="kw">class</span> ShippedState <span class="kw">implements</span> State {
+    <span class="kw">public void</span> handle() {
+        System.out.println(<span class="str">"Shipped - done"</span>);
+    }
+}
+
+<span class="kw">class</span> Order {
+    <span class="kw">private</span> State state;
+    <span class="kw">public</span> Order() {
+        state = <span class="kw">new</span> PendingState(<span class="kw">this</span>);
+    }
+    <span class="kw">public void</span> setState(State s) { state = s; }
+    <span class="kw">public void</span> next() { state.handle(); }
+}</pre></div>
+    <div class="cell"><pre><span class="kw">public interface</span> IState {
+    <span class="kw">void</span> Handle(Order order);
+}
+
+<span class="kw">public class</span> PendingState : IState {
+    <span class="kw">public void</span> Handle(Order order) {
+        Console.WriteLine(<span class="str">"Pending -&gt; Paid"</span>);
+        order.State = <span class="kw">new</span> PaidState();
+    }
+}
+
+<span class="kw">public class</span> PaidState : IState {
+    <span class="kw">public void</span> Handle(Order order) {
+        Console.WriteLine(<span class="str">"Paid -&gt; Shipped"</span>);
+        order.State = <span class="kw">new</span> ShippedState();
+    }
+}
+
+<span class="kw">public class</span> ShippedState : IState {
+    <span class="kw">public void</span> Handle(Order order) {
+        Console.WriteLine(<span class="str">"Shipped - done"</span>);
+    }
+}
+
+<span class="kw">public class</span> Order {
+    <span class="kw">public</span> IState State { get; set; } =
+        <span class="kw">new</span> PendingState();
+
+    <span class="kw">public void</span> Next() =&gt;
+        State.Handle(<span class="kw">this</span>);
+}
+
+<span class="cmt">// 使用</span>
+<span class="kw">var</span> order = <span class="kw">new</span> Order();
+order.Next();
+order.Next();
+order.Next();</pre></div>
+    <div class="cell"><pre><span class="kw">from</span> abc <span class="kw">import</span> ABC, abstractmethod
+
+<span class="kw">class</span> State(ABC):
+    @abstractmethod
+    <span class="kw">def</span> handle(self, order): ...
+
+<span class="kw">class</span> PendingState(State):
+    <span class="kw">def</span> handle(self, order):
+        print(<span class="str">"Pending -&gt; Paid"</span>)
+        order.state = PaidState()
+
+<span class="kw">class</span> PaidState(State):
+    <span class="kw">def</span> handle(self, order):
+        print(<span class="str">"Paid -&gt; Shipped"</span>)
+        order.state = ShippedState()
+
+<span class="kw">class</span> ShippedState(State):
+    <span class="kw">def</span> handle(self, order):
+        print(<span class="str">"Shipped - done"</span>)
+
+<span class="kw">class</span> Order:
+    <span class="kw">def</span> __init__(self):
+        self.state = PendingState()
+
+    <span class="kw">def</span> next(self):
+        self.state.handle(self)
+
+order = Order()
+order.next()
+order.next()
+order.next()
+
+<span class="cmt"># Pythonic: 用函数表</span>
+states = {<span class="str">"pending"</span>: handle_pending}</pre></div>
+    <div class="cell"><pre><span class="kw">type</span> State <span class="kw">interface</span> {
+    Handle(order *Order)
+}
+
+<span class="kw">type</span> PendingState <span class="kw">struct</span>{}
+<span class="kw">func</span> (s *PendingState) Handle(o *Order) {
+    fmt.Println(<span class="str">"Pending -&gt; Paid"</span>)
+    o.state = &amp;PaidState{}
+}
+
+<span class="kw">type</span> PaidState <span class="kw">struct</span>{}
+<span class="kw">func</span> (s *PaidState) Handle(o *Order) {
+    fmt.Println(<span class="str">"Paid -&gt; Shipped"</span>)
+    o.state = &amp;ShippedState{}
+}
+
+<span class="kw">type</span> ShippedState <span class="kw">struct</span>{}
+<span class="kw">func</span> (s *ShippedState) Handle(o *Order) {
+    fmt.Println(<span class="str">"Shipped - done"</span>)
+}
+
+<span class="kw">type</span> Order <span class="kw">struct</span> {
+    state State
+}
+
+<span class="kw">func</span> NewOrder() *Order {
+    <span class="kw">return</span> &amp;Order{state: &amp;PendingState{}}
+}
+
+<span class="kw">func</span> (o *Order) Next() {
+    o.state.Handle(o)
+}
+
+<span class="cmt">// 使用</span>
+order := NewOrder()
+order.Next()
+order.Next()
+order.Next()</pre></div>
+  </div>
+</div>
+
+<!-- Strategy -->
+<div class="section" id="strategy">
+  <div class="section-title">策略模式 Strategy</div>
+  <div class="pattern-desc"><b>意图:</b> 定义一系列算法, 将每个算法封装并使它们可互换。<b>场景:</b> 排序算法选择、支付方式、折扣计算、路由策略。</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C#</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Go</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="kw">interface</span> PaymentStrategy {
+    <span class="kw">void</span> pay(<span class="kw">double</span> amount);
+}
+
+<span class="kw">class</span> CreditCard
+        <span class="kw">implements</span> PaymentStrategy {
+    <span class="kw">public void</span> pay(<span class="kw">double</span> amt) {
+        System.out.println(<span class="str">"Credit: $"</span> + amt);
+    }
+}
+
+<span class="kw">class</span> Alipay
+        <span class="kw">implements</span> PaymentStrategy {
+    <span class="kw">public void</span> pay(<span class="kw">double</span> amt) {
+        System.out.println(<span class="str">"Alipay: ¥"</span> + amt);
+    }
+}
+
+<span class="kw">class</span> ShoppingCart {
+    <span class="kw">private</span> PaymentStrategy strategy;
+
+    <span class="kw">public void</span> setStrategy(
+            PaymentStrategy s) {
+        strategy = s;
+    }
+    <span class="kw">public void</span> checkout(<span class="kw">double</span> amt) {
+        strategy.pay(amt);
+    }
+}
+
+Cart cart = <span class="kw">new</span> ShoppingCart();
+cart.setStrategy(<span class="kw">new</span> Alipay());
+cart.checkout(<span class="num">99.9</span>);
+
+<span class="cmt">// Lambda 简化</span>
+Consumer&lt;Double&gt; pay = amt -&gt; ...;</pre></div>
+    <div class="cell"><pre><span class="kw">public interface</span> IPaymentStrategy {
+    <span class="kw">void</span> Pay(<span class="kw">double</span> amount);
+}
+
+<span class="kw">public class</span> CreditCard
+    : IPaymentStrategy {
+    <span class="kw">public void</span> Pay(<span class="kw">double</span> amt) =&gt;
+        Console.WriteLine($<span class="str">"Credit: ${amt}"</span>);
+}
+
+<span class="kw">public class</span> Alipay
+    : IPaymentStrategy {
+    <span class="kw">public void</span> Pay(<span class="kw">double</span> amt) =&gt;
+        Console.WriteLine($<span class="str">"Alipay: ¥{amt}"</span>);
+}
+
+<span class="kw">public class</span> ShoppingCart {
+    <span class="kw">private</span> IPaymentStrategy? _strategy;
+
+    <span class="kw">public void</span> SetStrategy(
+        IPaymentStrategy s) =&gt; _strategy = s;
+
+    <span class="kw">public void</span> Checkout(<span class="kw">double</span> amt) =&gt;
+        _strategy?.Pay(amt);
+}
+
+<span class="kw">var</span> cart = <span class="kw">new</span> ShoppingCart();
+cart.SetStrategy(<span class="kw">new</span> Alipay());
+cart.Checkout(<span class="num">99.9</span>);
+
+<span class="cmt">// C# 委托即策略</span>
+Action&lt;<span class="kw">double</span>&gt; pay = amt =&gt;
+    Console.WriteLine(amt);</pre></div>
+    <div class="cell"><pre><span class="kw">from</span> abc <span class="kw">import</span> ABC, abstractmethod
+<span class="kw">from</span> typing <span class="kw">import</span> Callable
+
+<span class="kw">class</span> PaymentStrategy(ABC):
+    @abstractmethod
+    <span class="kw">def</span> pay(self, amount): ...
+
+<span class="kw">class</span> CreditCard(PaymentStrategy):
+    <span class="kw">def</span> pay(self, amt):
+        print(<span class="str">f"Credit: ${amt}"</span>)
+
+<span class="kw">class</span> Alipay(PaymentStrategy):
+    <span class="kw">def</span> pay(self, amt):
+        print(<span class="str">f"Alipay: ¥{amt}"</span>)
+
+<span class="kw">class</span> ShoppingCart:
+    <span class="kw">def</span> __init__(self):
+        self._strategy: PaymentStrategy
+
+    <span class="kw">def</span> set_strategy(self, s):
+        self._strategy = s
+
+    <span class="kw">def</span> checkout(self, amt):
+        self._strategy.pay(amt)
+
+cart = ShoppingCart()
+cart.set_strategy(Alipay())
+cart.checkout(<span class="num">99.9</span>)
+
+<span class="cmt"># Pythonic: 直接传函数</span>
+<span class="kw">def</span> checkout(amt, pay_fn: Callable):
+    pay_fn(amt)
+
+checkout(<span class="num">99.9</span>, <span class="kw">lambda</span> a: print(a))</pre></div>
+    <div class="cell"><pre><span class="kw">type</span> PaymentStrategy <span class="kw">interface</span> {
+    Pay(amount <span class="kw">float64</span>)
+}
+
+<span class="kw">type</span> CreditCard <span class="kw">struct</span>{}
+<span class="kw">func</span> (c *CreditCard) Pay(amt <span class="kw">float64</span>) {
+    fmt.Printf(<span class="str">"Credit: $%.2f\n"</span>, amt)
+}
+
+<span class="kw">type</span> Alipay <span class="kw">struct</span>{}
+<span class="kw">func</span> (a *Alipay) Pay(amt <span class="kw">float64</span>) {
+    fmt.Printf(<span class="str">"Alipay: ¥%.2f\n"</span>, amt)
+}
+
+<span class="kw">type</span> ShoppingCart <span class="kw">struct</span> {
+    strategy PaymentStrategy
+}
+
+<span class="kw">func</span> (c *ShoppingCart) SetStrategy(
+    s PaymentStrategy) {
+    c.strategy = s
+}
+
+<span class="kw">func</span> (c *ShoppingCart) Checkout(amt <span class="kw">float64</span>) {
+    c.strategy.Pay(amt)
+}
+
+cart := &amp;ShoppingCart{}
+cart.SetStrategy(&amp;Alipay{})
+cart.Checkout(<span class="num">99.9</span>)
+
+<span class="cmt">// Go 函数策略</span>
+<span class="kw">type</span> PayFunc <span class="kw">func</span>(<span class="kw">float64</span>)
+<span class="kw">func</span> checkout(amt <span class="kw">float64</span>, pay PayFunc) {
+    pay(amt)
+}</pre></div>
+  </div>
+</div>
+
+<!-- Template Method -->
+<div class="section" id="template">
+  <div class="section-title">模板方法模式 Template Method</div>
+  <div class="pattern-desc"><b>意图:</b> 定义算法骨架, 将某些步骤延迟到子类实现。<b>场景:</b> 框架钩子、生命周期回调、数据处理流水线。</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C#</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Go</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="kw">abstract class</span> Game {
+    <span class="kw">abstract void</span> initialize();
+    <span class="kw">abstract void</span> play();
+    <span class="kw">abstract void</span> end();
+
+    <span class="cmt">// 模板方法 (final 防止覆写)</span>
+    <span class="kw">public final void</span> run() {
+        initialize();
+        play();
+        end();
+    }
+}
+
+<span class="kw">class</span> Chess <span class="kw">extends</span> Game {
+    @Override
+    <span class="kw">void</span> initialize() {
+        System.out.println(<span class="str">"Setup chess"</span>);
+    }
+    @Override
+    <span class="kw">void</span> play() {
+        System.out.println(<span class="str">"Play chess"</span>);
+    }
+    @Override
+    <span class="kw">void</span> end() {
+        System.out.println(<span class="str">"End chess"</span>);
+    }
+}
+
+Game game = <span class="kw">new</span> Chess();
+game.run();</pre></div>
+    <div class="cell"><pre><span class="kw">public abstract class</span> Game {
+    <span class="kw">protected abstract void</span> Initialize();
+    <span class="kw">protected abstract void</span> Play();
+    <span class="kw">protected abstract void</span> End();
+
+    <span class="cmt">// 模板方法</span>
+    <span class="kw">public void</span> Run() {
+        Initialize();
+        Play();
+        End();
+    }
+}
+
+<span class="kw">public class</span> Chess : Game {
+    <span class="kw">protected override void</span> Initialize() =&gt;
+        Console.WriteLine(<span class="str">"Setup chess"</span>);
+    <span class="kw">protected override void</span> Play() =&gt;
+        Console.WriteLine(<span class="str">"Play chess"</span>);
+    <span class="kw">protected override void</span> End() =&gt;
+        Console.WriteLine(<span class="str">"End chess"</span>);
+}
+
+<span class="kw">var</span> game = <span class="kw">new</span> Chess();
+game.Run();</pre></div>
+    <div class="cell"><pre><span class="kw">from</span> abc <span class="kw">import</span> ABC, abstractmethod
+
+<span class="kw">class</span> Game(ABC):
+    @abstractmethod
+    <span class="kw">def</span> initialize(self): ...
+    @abstractmethod
+    <span class="kw">def</span> play(self): ...
+    @abstractmethod
+    <span class="kw">def</span> end(self): ...
+
+    <span class="cmt"># 模板方法</span>
+    <span class="kw">def</span> run(self):
+        self.initialize()
+        self.play()
+        self.end()
+
+<span class="kw">class</span> Chess(Game):
+    <span class="kw">def</span> initialize(self):
+        print(<span class="str">"Setup chess"</span>)
+    <span class="kw">def</span> play(self):
+        print(<span class="str">"Play chess"</span>)
+    <span class="kw">def</span> end(self):
+        print(<span class="str">"End chess"</span>)
+
+game = Chess()
+game.run()
+
+<span class="cmt"># Python hook 方法</span>
+<span class="kw">class</span> Game2:
+    <span class="kw">def</span> run(self):
+        self.play()
+    <span class="kw">def</span> play(self):
+        <span class="kw">pass</span>  <span class="cmt"># 子类覆写</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// Go 无继承, 用组合 + 接口</span>
+<span class="kw">type</span> Game <span class="kw">struct</span> {
+    init  <span class="kw">func</span>()
+    play  <span class="kw">func</span>()
+    end   <span class="kw">func</span>()
+}
+
+<span class="cmt">// 模板方法</span>
+<span class="kw">func</span> (g *Game) Run() {
+    g.init()
+    g.play()
+    g.end()
+}
+
+<span class="kw">func</span> NewChess() *Game {
+    <span class="kw">return</span> &amp;Game{
+        init: <span class="kw">func</span>() { fmt.Println(<span class="str">"Setup chess"</span>) },
+        play: <span class="kw">func</span>() { fmt.Println(<span class="str">"Play chess"</span>) },
+        end:  <span class="kw">func</span>() { fmt.Println(<span class="str">"End chess"</span>) },
+    }
+}
+
+game := NewChess()
+game.Run()
+
+<span class="cmt">// 或用接口</span>
+<span class="kw">type</span> GameSteps <span class="kw">interface</span> {
+    Init()
+    Play()
+    End()
+}
+<span class="kw">func</span> Run(g GameSteps) {
+    g.Init(); g.Play(); g.End()
+}</pre></div>
+  </div>
+</div>
+
+<!-- Visitor -->
+<div class="section" id="visitor">
+  <div class="section-title">访问者模式 Visitor</div>
+  <div class="pattern-desc"><b>意图:</b> 在不修改元素类的前提下定义新操作。<b>场景:</b> AST 遍历、报表生成、序列化、编译器优化。</div>
+  <div class="grid">
+    <div class="col-head java">Java</div>
+    <div class="col-head csharp">C#</div>
+    <div class="col-head python">Python</div>
+    <div class="col-head go">Go</div>
+  </div>
+  <div class="grid">
+    <div class="cell"><pre><span class="kw">interface</span> Visitor {
+    <span class="kw">void</span> visit(Book book);
+    <span class="kw">void</span> visit(Electronics e);
+}
+
+<span class="kw">interface</span> Item {
+    <span class="kw">void</span> accept(Visitor v);
+}
+
+<span class="kw">class</span> Book <span class="kw">implements</span> Item {
+    <span class="kw">public int</span> price;
+    <span class="kw">public void</span> accept(Visitor v) {
+        v.visit(<span class="kw">this</span>);
+    }
+}
+
+<span class="kw">class</span> Electronics <span class="kw">implements</span> Item {
+    <span class="kw">public int</span> price;
+    <span class="kw">public void</span> accept(Visitor v) {
+        v.visit(<span class="kw">this</span>);
+    }
+}
+
+<span class="cmt">// 具体访问者</span>
+<span class="kw">class</span> TaxVisitor <span class="kw">implements</span> Visitor {
+    <span class="kw">public void</span> visit(Book b) {
+        System.out.println(<span class="str">"Book tax: "</span>
+            + b.price * <span class="num">0.05</span>);
+    }
+    <span class="kw">public void</span> visit(Electronics e) {
+        System.out.println(<span class="str">"Elec tax: "</span>
+            + e.price * <span class="num">0.2</span>);
+    }
+}
+
+Item[] items = {<span class="kw">new</span> Book(), <span class="kw">new</span> Electronics()};
+<span class="kw">for</span> (Item i : items)
+    i.accept(<span class="kw">new</span> TaxVisitor());</pre></div>
+    <div class="cell"><pre><span class="kw">public interface</span> IVisitor {
+    <span class="kw">void</span> Visit(Book book);
+    <span class="kw">void</span> Visit(Electronics e);
+}
+
+<span class="kw">public interface</span> IItem {
+    <span class="kw">void</span> Accept(IVisitor v);
+}
+
+<span class="kw">public class</span> Book : IItem {
+    <span class="kw">public int</span> Price;
+    <span class="kw">public void</span> Accept(IVisitor v) =&gt;
+        v.Visit(<span class="kw">this</span>);
+}
+
+<span class="kw">public class</span> Electronics : IItem {
+    <span class="kw">public int</span> Price;
+    <span class="kw">public void</span> Accept(IVisitor v) =&gt;
+        v.Visit(<span class="kw">this</span>);
+}
+
+<span class="kw">public class</span> TaxVisitor : IVisitor {
+    <span class="kw">public void</span> Visit(Book b) =&gt;
+        Console.WriteLine(
+            $<span class="str">"Book tax: {b.Price * 0.05}"</span>);
+    <span class="kw">public void</span> Visit(Electronics e) =&gt;
+        Console.WriteLine(
+            $<span class="str">"Elec tax: {e.Price * 0.2}"</span>);
+}
+
+IItem[] items = {
+    <span class="kw">new</span> Book { Price = <span class="num">100</span> },
+    <span class="kw">new</span> Electronics { Price = <span class="num">500</span> }
+};
+<span class="kw">foreach</span> (<span class="kw">var</span> item <span class="kw">in</span> items)
+    item.Accept(<span class="kw">new</span> TaxVisitor());</pre></div>
+    <div class="cell"><pre><span class="kw">from</span> abc <span class="kw">import</span> ABC, abstractmethod
+
+<span class="kw">class</span> Visitor(ABC):
+    @abstractmethod
+    <span class="kw">def</span> visit_book(self, book): ...
+    @abstractmethod
+    <span class="kw">def</span> visit_electronics(self, e): ...
+
+<span class="kw">class</span> Item(ABC):
+    @abstractmethod
+    <span class="kw">def</span> accept(self, visitor): ...
+
+<span class="kw">class</span> Book(Item):
+    <span class="kw">def</span> __init__(self, price):
+        self.price = price
+    <span class="kw">def</span> accept(self, v):
+        v.visit_book(self)
+
+<span class="kw">class</span> Electronics(Item):
+    <span class="kw">def</span> __init__(self, price):
+        self.price = price
+    <span class="kw">def</span> accept(self, v):
+        v.visit_electronics(self)
+
+<span class="kw">class</span> TaxVisitor(Visitor):
+    <span class="kw">def</span> visit_book(self, b):
+        print(<span class="str">f"Book tax: {b.price * 0.05}"</span>)
+    <span class="kw">def</span> visit_electronics(self, e):
+        print(<span class="str">f"Elec tax: {e.price * 0.2}"</span>)
+
+items = [Book(<span class="num">100</span>), Electronics(<span class="num">500</span>)]
+<span class="kw">for</span> item <span class="kw">in</span> items:
+    item.accept(TaxVisitor())
+
+<span class="cmt"># Pythonic: isinstance 分发</span></pre></div>
+    <div class="cell"><pre><span class="kw">type</span> Visitor <span class="kw">interface</span> {
+    VisitBook(b *Book)
+    VisitElectronics(e *Electronics)
+}
+
+<span class="kw">type</span> Item <span class="kw">interface</span> {
+    Accept(v Visitor)
+}
+
+<span class="kw">type</span> Book <span class="kw">struct</span> {
+    Price <span class="kw">int</span>
+}
+
+<span class="kw">func</span> (b *Book) Accept(v Visitor) {
+    v.VisitBook(b)
+}
+
+<span class="kw">type</span> Electronics <span class="kw">struct</span> {
+    Price <span class="kw">int</span>
+}
+
+<span class="kw">func</span> (e *Electronics) Accept(v Visitor) {
+    v.VisitElectronics(e)
+}
+
+<span class="kw">type</span> TaxVisitor <span class="kw">struct</span>{}
+
+<span class="kw">func</span> (tv *TaxVisitor) VisitBook(b *Book) {
+    fmt.Printf(<span class="str">"Book tax: %d\n"</span>,
+        <span class="kw">int</span>(<span class="kw">float64</span>(b.Price)*<span class="num">0.05</span>))
+}
+
+<span class="kw">func</span> (tv *TaxVisitor) VisitElectronics(e *Electronics) {
+    fmt.Printf(<span class="str">"Elec tax: %d\n"</span>,
+        <span class="kw">int</span>(<span class="kw">float64</span>(e.Price)*<span class="num">0.2</span>))
+}
+
+items := []Item{
+    &amp;Book{Price: <span class="num">100</span>},
+    &amp;Electronics{Price: <span class="num">500</span>},
+}
+<span class="kw">for</span> _, item := <span class="kw">range</span> items {
+    item.Accept(&amp;TaxVisitor{})
+}</pre></div>
+  </div>
+</div>
+
+<footer>
+  <p>Java / C# (.NET Core) / Python / Golang 设计模式对比 &middot; GoF 23 种模式 (展示 22 种核心模式)</p>
+  <p>每种模式附意图说明、适用场景与四种语言最小可运行示例</p>
+</footer>
+
+</body>
+</html>
