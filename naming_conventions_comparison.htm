@@ -1199,8 +1199,13 @@ u = <span class="kw">await</span> asyncio.wait_for(
 }
 
 <span class="cmt">// 异步执行: go 关键字</span>
+<span class="cmt">// 错误也需随 channel 回传</span>
 <span class="kw">go</span> func() {
-    user, _ := FetchUser(id)
+    user, err := FetchUser(id)
+    <span class="kw">if</span> err != <span class="kw">nil</span> {
+        errCh &lt;- err
+        <span class="kw">return</span>
+    }
     ch &lt;- user
 }()
 

@@ -358,8 +358,11 @@ x := <span class="num">123</span>
 s := strconv.Itoa(x)
 s = fmt.Sprintf(<span class="str">"%d"</span>, x)
 
-<span class="cmt">// string 转 int</span>
-x, _ = strconv.Atoi(<span class="str">"456"</span>)
+<span class="cmt">// string 转 int (必须检查 err)</span>
+x, err := strconv.Atoi(<span class="str">"456"</span>)
+<span class="kw">if</span> err != <span class="kw">nil</span> {
+    log.Fatal(err)
+}
 
 <span class="cmt">// float64 转 int (截断)</span>
 z := <span class="num">3.5</span>
@@ -1084,7 +1087,18 @@ sb.WriteString(<span class="str">"a"</span>)</pre></div>
 }
 
 <span class="cmt">// 受检异常需声明</span>
-<span class="kw">void</span> f() <span class="kw">throws</span> IOException { }</pre></div>
+<span class="kw">void</span> f() <span class="kw">throws</span> IOException { }
+
+<span class="cmt">// 反模式：吞掉异常</span>
+<span class="cmt">// catch (Exception e) { }        // 静默丢失</span>
+<span class="cmt">// catch (Exception e) { e.printStackTrace(); }</span>
+
+<span class="cmt">// 正确：包装后向上传播，保留 cause</span>
+<span class="kw">try</span> {
+    load();
+} <span class="kw">catch</span> (IOException e) {
+    <span class="kw">throw new</span> AppException(<span class="str">"load config"</span>, e);
+}</pre></div>
     <div class="cell"><pre><span class="kw">throw new</span> Exception(<span class="str">"Something wrong"</span>);
 
 <span class="kw">try</span> {
@@ -1100,7 +1114,20 @@ sb.WriteString(<span class="str">"a"</span>)</pre></div>
 <span class="cmt">// using 自动释放</span>
 <span class="kw">using</span> <span class="kw">var</span> fs = File.OpenRead(<span class="str">"f"</span>);
 
-<span class="cmt">// 无受检异常</span></pre></div>
+<span class="cmt">// 无受检异常</span>
+
+<span class="cmt">// 反模式：吞掉异常</span>
+<span class="cmt">// catch { }                 // 静默丢失</span>
+<span class="cmt">// catch (Exception) { return null; }</span>
+
+<span class="cmt">// 正确：throw; 重抛保留堆栈</span>
+<span class="cmt">// (throw e; 会重置 StackTrace)</span>
+<span class="kw">try</span> {
+    Load();
+} <span class="kw">catch</span> (IOException e) {
+    logger.LogError(e, <span class="str">"load config"</span>);
+    <span class="kw">throw</span>;
+}</pre></div>
     <div class="cell"><pre><span class="kw">raise</span> ValueError(<span class="str">"Something wrong"</span>)
 
 <span class="kw">try</span>:
@@ -1119,7 +1146,18 @@ sb.WriteString(<span class="str">"a"</span>)</pre></div>
     data = f.read()
 
 <span class="cmt"># 自定义异常</span>
-<span class="kw">class</span> MyError(Exception): ...</pre></div>
+<span class="kw">class</span> MyError(Exception): ...
+
+<span class="cmt"># 反模式：吞掉异常</span>
+<span class="cmt"># except Exception: pass   # 静默丢失</span>
+<span class="cmt"># except: ...              # 连 KeyboardInterrupt 也吞</span>
+
+<span class="cmt"># 正确：链式抛出，保留 __cause__</span>
+<span class="kw">try</span>:
+    load()
+<span class="kw">except</span> OSError <span class="kw">as</span> e:
+    logger.exception(<span class="str">"load config"</span>)
+    <span class="kw">raise</span> MyError(<span class="str">"load config"</span>) <span class="kw">from</span> e</pre></div>
     <div class="cell"><pre><span class="cmt">// Go 无 try/catch，使用 error 返回值</span>
 <span class="kw">import</span> <span class="str">"errors"</span>
 
@@ -1131,17 +1169,28 @@ result, err := doSomething()
 }
 
 <span class="cmt">// panic / recover (类似异常，慎用)</span>
-<span class="kw">func</span> safe() {
+<span class="cmt">// recover 后应转成 error 返回，勿静默</span>
+<span class="kw">func</span> safe() (err error) {
     <span class="kw">defer func</span>() {
         <span class="kw">if</span> r := recover(); r != <span class="kw">nil</span> {
-            fmt.Println(<span class="str">"recovered:"</span>, r)
+            err = fmt.Errorf(<span class="str">"panic: %v"</span>, r)
         }
     }()
     panic(<span class="str">"boom"</span>)
 }
 
 <span class="cmt">// defer 类似 finally</span>
-<span class="kw">defer</span> file.Close()</pre></div>
+<span class="kw">defer</span> file.Close()
+
+<span class="cmt">// 反模式：丢弃 error</span>
+<span class="cmt">// x, _ := doSomething()    // 静默丢失</span>
+<span class="cmt">// if err != nil { }        // 空分支</span>
+
+<span class="cmt">// 正确：%w 包装并向上传播</span>
+<span class="kw">if</span> err != <span class="kw">nil</span> {
+    <span class="kw">return</span> fmt.Errorf(<span class="str">"load config: %w"</span>, err)
+}
+<span class="cmt">// 调用方用 errors.Is / errors.As 判定</span></pre></div>
   </div>
 </div>
 
@@ -1401,8 +1450,11 @@ h = Hero(<span class="num">5</span>)
 }
 
 <span class="cmt">// 释放资源用 defer</span>
-<span class="kw">func</span> work() {
-    f, _ := os.Open(<span class="str">"f"</span>)
+<span class="kw">func</span> work() error {
+    f, err := os.Open(<span class="str">"f"</span>)
+    <span class="kw">if</span> err != <span class="kw">nil</span> {
+        <span class="kw">return</span> fmt.Errorf(<span class="str">"open f: %w"</span>, err)
+    }
     <span class="kw">defer</span> f.Close()  <span class="cmt">// 函数返回时执行</span>
     ...
 }
@@ -1933,7 +1985,10 @@ print(<span class="str">"warn"</span>, file=sys.stderr)</pre></div>
 
 reader := bufio.NewReader(os.Stdin)
 fmt.Print(<span class="str">"Name? "</span>)
-name, _ := reader.ReadString(<span class="str">'\n'</span>)
+name, err := reader.ReadString(<span class="str">'\n'</span>)
+<span class="kw">if</span> err != <span class="kw">nil</span> {
+    log.Fatal(err)
+}
 name = strings.TrimSpace(name)
 
 fmt.Print(<span class="str">"Age? "</span>)
@@ -2019,24 +2074,42 @@ text = Path(<span class="str">"f.txt"</span>).read_text(encoding=<span class="st
     <div class="cell"><pre><span class="cmt">// 写入</span>
 err := os.WriteFile(<span class="str">"f.txt"</span>,
     []byte(<span class="str">"Hello\n"</span>), <span class="num">0644</span>)
+<span class="kw">if</span> err != <span class="kw">nil</span> {
+    log.Fatal(err)
+}
 
 <span class="cmt">// 读取</span>
 data, err := os.ReadFile(<span class="str">"f.txt"</span>)
+<span class="kw">if</span> err != <span class="kw">nil</span> {
+    log.Fatal(err)
+}
 fmt.Println(string(data))
 
 <span class="cmt">// 流式读取</span>
-f, _ := os.Open(<span class="str">"f.txt"</span>)
+f, err := os.Open(<span class="str">"f.txt"</span>)
+<span class="kw">if</span> err != <span class="kw">nil</span> {
+    log.Fatal(err)
+}
 <span class="kw">defer</span> f.Close()
 
 scanner := bufio.NewScanner(f)
 <span class="kw">for</span> scanner.Scan() {
     fmt.Println(scanner.Text())
 }
+<span class="cmt">// 循环结束后仍需检查错误</span>
+<span class="kw">if</span> err := scanner.Err(); err != <span class="kw">nil</span> {
+    log.Fatal(err)
+}
 
 <span class="cmt">// 流式写入</span>
-f2, _ := os.Create(<span class="str">"f.txt"</span>)
+f2, err := os.Create(<span class="str">"f.txt"</span>)
+<span class="kw">if</span> err != <span class="kw">nil</span> {
+    log.Fatal(err)
+}
 <span class="kw">defer</span> f2.Close()
-f2.WriteString(<span class="str">"Hello\n"</span>)
+<span class="kw">if</span> _, err := f2.WriteString(<span class="str">"Hello\n"</span>); err != <span class="kw">nil</span> {
+    log.Fatal(err)
+}
 
 <span class="cmt">// 路径处理</span>
 path := filepath.Join(<span class="str">"a"</span>, <span class="str">"b.txt"</span>)</pre></div>
@@ -2423,26 +2496,40 @@ print(data[<span class="num">0</span>][<span class="str">"a"</span>])
 u := User{Name: <span class="str">"Bob"</span>, Age: <span class="num">20</span>}
 
 <span class="cmt">// 序列化</span>
-b, _ := json.Marshal(u)
+b, err := json.Marshal(u)
+<span class="kw">if</span> err != <span class="kw">nil</span> {
+    log.Fatal(err)
+}
 fmt.Println(string(b))
 
 <span class="cmt">// 美化输出</span>
-b, _ = json.MarshalIndent(u, <span class="str">""</span>, <span class="str">"  "</span>)
+b, err = json.MarshalIndent(u, <span class="str">""</span>, <span class="str">"  "</span>)
+<span class="kw">if</span> err != <span class="kw">nil</span> {
+    log.Fatal(err)
+}
 
 <span class="cmt">// 反序列化</span>
 <span class="kw">var</span> u2 User
-json.Unmarshal(b, &amp;u2)
+<span class="kw">if</span> err := json.Unmarshal(b, &amp;u2); err != <span class="kw">nil</span> {
+    log.Fatal(err)
+}
 
 <span class="cmt">// 任意结构 map[string]interface{}</span>
 <span class="kw">var</span> m map[string]<span class="kw">interface</span>{}
-json.Unmarshal(b, &amp;m)
+<span class="kw">if</span> err := json.Unmarshal(b, &amp;m); err != <span class="kw">nil</span> {
+    log.Fatal(err)
+}
 fmt.Println(m[<span class="str">"name"</span>])
 
 <span class="cmt">// 流式编解码</span>
 dec := json.NewDecoder(r)
-dec.Decode(&amp;u)
+<span class="kw">if</span> err := dec.Decode(&amp;u); err != <span class="kw">nil</span> {
+    log.Fatal(err)
+}
 enc := json.NewEncoder(w)
-enc.Encode(u)</pre></div>
+<span class="kw">if</span> err := enc.Encode(u); err != <span class="kw">nil</span> {
+    log.Fatal(err)
+}</pre></div>
   </div>
 </div>
 
@@ -2556,13 +2643,22 @@ r = httpx.get(<span class="str">"https://api.x.com"</span>)</pre></div>
         })
     })
 
-    http.ListenAndServe(<span class="str">":8080"</span>, <span class="kw">nil</span>)
+    <span class="kw">if</span> err := http.ListenAndServe(
+        <span class="str">":8080"</span>, <span class="kw">nil</span>); err != <span class="kw">nil</span> {
+        log.Fatal(err)
+    }
 }
 
 <span class="cmt">// 调用：net/http.Client</span>
-resp, _ := http.Get(<span class="str">"https://api.x.com"</span>)
+resp, err := http.Get(<span class="str">"https://api.x.com"</span>)
+<span class="kw">if</span> err != <span class="kw">nil</span> {
+    log.Fatal(err)
+}
 <span class="kw">defer</span> resp.Body.Close()
-body, _ := io.ReadAll(resp.Body)
+body, err := io.ReadAll(resp.Body)
+<span class="kw">if</span> err != <span class="kw">nil</span> {
+    log.Fatal(err)
+}
 fmt.Println(string(body))
 
 <span class="cmt">// 路由：net/http (1.22+ ServeMux 增强)</span>
@@ -2675,8 +2771,11 @@ date := now.Date()
 <span class="cmt">// 解析与格式化</span>
 <span class="cmt">// 模板必须是固定参考时间</span>
 <span class="cmt">// "2006-01-02 15:04:05"</span>
-d, _ := time.Parse(
+d, err := time.Parse(
     <span class="str">"2006-01-02"</span>, <span class="str">"2026-06-20"</span>)
+<span class="kw">if</span> err != <span class="kw">nil</span> {
+    log.Fatal(err)
+}
 s := now.Format(<span class="str">"2006/01/02 15:04:05"</span>)
 
 <span class="cmt">// 运算</span>
@@ -2686,7 +2785,10 @@ dur := next.Sub(now)
 fmt.Println(dur.Hours())
 
 <span class="cmt">// 时区</span>
-loc, _ := time.LoadLocation(<span class="str">"Asia/Tokyo"</span>)
+loc, err := time.LoadLocation(<span class="str">"Asia/Tokyo"</span>)
+<span class="kw">if</span> err != <span class="kw">nil</span> {
+    log.Fatal(err)
+}
 tokyo := now.In(loc)
 
 <span class="cmt">// 时间戳</span>
