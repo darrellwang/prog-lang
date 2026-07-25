@@ -12,6 +12,7 @@
 | `rest_microservice_k8s_comparison.htm` | REST API 与微服务 K8s 部署对比 |
 | `java_csharp_comparison1.htm` | Java 与 C# 语言特性对照 |
 | `enterprise-architecture-guide.md` | 企业级系统架构选型指南（含 Java 深度选型与 K8s 原生架构） |
+| `assets/comparison.css` | 所有对比文档共用的样式表（布局、四栏网格、代码高亮标记） |
 
 ## 内容概览
 
@@ -23,7 +24,9 @@
 
 ## 使用方式
 
-所有 `.htm` 文件均为自包含（内联 CSS，无需外部依赖），直接用浏览器打开即可阅读；`enterprise-architecture-guide.md` 可用任意 Markdown 阅读器查看。
+所有 `.htm` 文件共用 `assets/comparison.css`，除此之外无外部依赖；保持相对目录结构后直接用浏览器打开即可阅读；`enterprise-architecture-guide.md` 可用任意 Markdown 阅读器查看。
+
+各页面仅通过覆盖少量 CSS 变量（如 `--h1-size`、`--cell-pad`）微调排版密度，样式改动请优先修改共享样式表。
 
 ## 许可证
 
