@@ -709,9 +709,14 @@ shallow := original.Clone()
 deep := original.DeepClone()
 
 <span class="cmt">// 或 JSON 序列化深拷贝</span>
-data, _ := json.Marshal(original)
+data, err := json.Marshal(original)
+<span class="kw">if</span> err != <span class="kw">nil</span> {
+    log.Fatal(err)
+}
 clone := &amp;Shape{}
-json.Unmarshal(data, clone)</pre></div>
+<span class="kw">if</span> err := json.Unmarshal(data, clone); err != <span class="kw">nil</span> {
+    log.Fatal(err)
+}</pre></div>
   </div>
 </div>
 

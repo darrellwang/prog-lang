@@ -1042,7 +1042,10 @@ slog.InfoContext(ctx, <span class="str">"processing"</span>)
 <span class="cmt">// zap (uber-go)</span>
 <span class="kw">import</span> <span class="str">"go.uber.org/zap"</span>
 
-logger, _ := zap.NewProduction()
+logger, err := zap.NewProduction()
+<span class="kw">if</span> err != <span class="kw">nil</span> {
+    log.Fatal(err)
+}
 <span class="kw">defer</span> logger.Sync()
 logger.Info(<span class="str">"user_login"</span>,
     zap.Int64(<span class="str">"user_id"</span>, uid),
@@ -1170,8 +1173,11 @@ app.mount(<span class="str">"/metrics"</span>, make_asgi_app())
     <span class="str">"go.opentelemetry.io/otel/sdk/trace"</span>
 )
 
-<span class="kw">func</span> initTracer() {
-    exp, _ := otlptracegrpc.New(ctx)
+<span class="kw">func</span> initTracer() error {
+    exp, err := otlptracegrpc.New(ctx)
+    <span class="kw">if</span> err != <span class="kw">nil</span> {
+        <span class="kw">return</span> fmt.Errorf(<span class="str">"otlp exporter: %w"</span>, err)
+    }
     tp := trace.NewTracerProvider(
         trace.WithBatcher(exp),
         trace.WithResource(resource.NewWithAttributes(
@@ -1180,6 +1186,7 @@ app.mount(<span class="str">"/metrics"</span>, make_asgi_app())
         )),
     )
     otel.SetTracerProvider(tp)
+    <span class="kw">return nil</span>
 }
 
 <span class="cmt">// prometheus client</span>
@@ -1326,7 +1333,10 @@ server.add_insecure_port(<span class="str">"[::]:50051"</span>)
 
 <span class="cmt">// 启动 gRPC server</span>
 <span class="kw">func</span> main() {
-    lis, _ := net.Listen(<span class="str">"tcp"</span>, <span class="str">":50051"</span>)
+    lis, err := net.Listen(<span class="str">"tcp"</span>, <span class="str">":50051"</span>)
+    <span class="kw">if</span> err != <span class="kw">nil</span> {
+        log.Fatal(err)
+    }
     s := grpc.NewServer(
         grpc.UnaryInterceptor(grpcMiddleware),
     )
@@ -1334,7 +1344,9 @@ server.add_insecure_port(<span class="str">"[::]:50051"</span>)
         svc: NewUserService(),
     })
     log.Println(<span class="str">"listening :50051"</span>)
-    s.Serve(lis)
+    <span class="kw">if</span> err := s.Serve(lis); err != <span class="kw">nil</span> {
+        log.Fatal(err)
+    }
 }
 
 <span class="cmt">// gRPC-Gateway 自动转 REST</span>
