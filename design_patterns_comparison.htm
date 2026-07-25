@@ -4,35 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Java / C# / Python / Go 设计模式对比</title>
+<link rel="stylesheet" href="assets/comparison.css">
 <style>
-  * { box-sizing: border-box; }
-  body { font-family: -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; font-size: 14px; margin: 0; padding: 0 16px 80px; background: #fafafa; color: #222; }
-  header { text-align: center; padding: 28px 8px 8px; }
-  header h1 { color: #c0392b; margin: 0 0 6px; font-size: 28px; letter-spacing: 1px; }
-  header p { color: #555; font-size: 13px; margin: 4px 0; }
-  nav { background: #eef2f7; border: 1px solid #d6dde7; border-radius: 8px; padding: 14px 18px; margin: 18px auto; max-width: 1180px; column-count: 4; column-gap: 18px; font-size: 13px; }
-  nav a { color: #2a6496; text-decoration: none; display: block; padding: 2px 0; break-inside: avoid; }
-  nav a:hover { text-decoration: underline; }
-  .group-title { max-width: 1180px; margin: 30px auto 10px; font-size: 20px; font-weight: 700; color: #1e7e34; border-bottom: 3px solid #1e7e34; padding-bottom: 6px; }
-  .section { max-width: 1180px; margin: 18px auto 0; border: 1px solid #e1e6ec; border-radius: 8px; overflow: hidden; background: #fff; }
-  .section-title { background: #2c3e50; color: #fff; padding: 10px 16px; font-size: 16px; letter-spacing: 1px; font-weight: 600; }
-  .pattern-desc { padding: 10px 16px; background: #f8f9fa; font-size: 12.5px; color: #444; border-bottom: 1px solid #eef1f5; line-height: 1.6; }
-  .grid { display: grid; grid-template-columns: repeat(4, 1fr); }
-  .col-head { background: #eaf0f6; padding: 7px 10px; font-weight: 700; font-size: 13px; border-right: 1px solid #e1e6ec; text-align: center; }
-  .col-head:last-child { border-right: none; }
-  .col-head.java { color: #b07219; }
-  .col-head.csharp { color: #178600; }
-  .col-head.python { color: #3572A5; }
-  .col-head.go { color: #00ADD8; }
-  .cell { padding: 10px 12px; border-right: 1px solid #eef1f5; border-top: 1px solid #eef1f5; vertical-align: top; font-size: 12px; }
-  .cell:last-child { border-right: none; }
-  pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; font-size: 11.5px; line-height: 1.5; color: #1f2933; }
-  .cmt { color: #2e8b57; font-style: italic; }
-  .kw  { color: #b41a1a; font-weight: 600; }
-  .str { color: #8b0000; }
-  .num { color: #005cc5; }
-  footer { text-align: center; color: #888; font-size: 12px; margin-top: 36px; }
-  @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } .col-head { border-right: none; border-bottom: 1px solid #e1e6ec; } .cell { border-right: none; } nav { column-count: 2; } }
+  :root {
+    --section-gap: 18px;
+    --title-pad: 10px 16px;
+    --title-size: 16px;
+    --title-spacing: 1px;
+    --colhead-pad: 7px 10px;
+    --cell-pad: 10px 12px;
+    --cell-size: 12px;
+    --pre-size: 11.5px;
+    --pre-lh: 1.5;
+  }
 </style>
 </head>
 <body>
