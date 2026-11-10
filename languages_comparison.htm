@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Java / C# / Python / Go 语法对比</title>
-<meta name="description" content="Java, C# (.NET Core), Python, Golang 语法对比与示例">
+<title>Java / C# / Python / Go / JavaScript 语法对比</title>
+<meta name="description" content="Java, C# (.NET Core), Python, Golang, JavaScript 语法对比与示例">
 <style>
   * { box-sizing: border-box; }
   body {
@@ -36,7 +36,7 @@
     border-radius: 8px;
     padding: 14px 18px;
     margin: 18px auto;
-    max-width: 1180px;
+    max-width: 1400px;
     column-count: 4;
     column-gap: 18px;
     font-size: 13px;
@@ -50,7 +50,7 @@
   }
   nav a:hover { text-decoration: underline; }
   .section {
-    max-width: 1180px;
+    max-width: 1400px;
     margin: 26px auto 0;
     border: 1px solid #e1e6ec;
     border-radius: 8px;
@@ -67,7 +67,7 @@
   }
   .grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
   }
   .col-head {
     background: #eaf0f6;
@@ -82,6 +82,7 @@
   .col-head.csharp { color: #178600; }
   .col-head.python { color: #3572A5; }
   .col-head.go { color: #00ADD8; }
+  .col-head.javascript { color: #c79100; }
   .cell {
     padding: 12px 14px;
     border-right: 1px solid #eef1f5;
@@ -110,7 +111,7 @@
     font-size: 12px;
     margin-top: 36px;
   }
-  @media (max-width: 980px) {
+  @media (max-width: 1200px) {
     .grid { grid-template-columns: 1fr; }
     .col-head { border-right: none; border-bottom: 1px solid #e1e6ec; }
     .cell { border-right: none; }
@@ -121,8 +122,8 @@
 <body>
 
 <header>
-  <h1>Java / C# / Python / Go 语法对比</h1>
-  <p>这是一份 Java、C# (.NET Core)、Python、Golang 四种主流编程语言在语法层面的速查对比与示例。</p>
+  <h1>Java / C# / Python / Go / JavaScript 语法对比</h1>
+  <p>这是一份 Java、C# (.NET Core)、Python、Golang、JavaScript 五种主流编程语言在语法层面的速查对比与示例。</p>
   <p>仅覆盖常见语法差异，并非语言完整概览。希望对你有帮助！</p>
 </header>
 
@@ -166,9 +167,15 @@
     <div class="col-head csharp">C# (.NET Core)</div>
     <div class="col-head python">Python</div>
     <div class="col-head go">Golang</div>
+    <div class="col-head javascript">JavaScript</div>
   </div>
   <div class="grid">
-    <div class="cell"><pre><span class="kw">package</span> hello;
+    <div class="cell"><pre><span class="cmt">// hello/HelloWorld.java</span>
+<span class="kw">package</span> hello;
+
+<span class="cmt">// java.lang 下的类（如 System/String）自动引入，
+// 其余包需显式 import</span>
+<span class="kw">import</span> java.util.Scanner;
 
 <span class="kw">public class</span> HelloWorld {
     <span class="kw">public static void</span> <span class="kw">main</span>(String[] args) {
@@ -228,6 +235,18 @@
 
     fmt.Printf(<span class="str">"Hello, %s!\n"</span>, name)
 }</pre></div>
+    <div class="cell"><pre><span class="cmt">// hello.js —— 顶层代码即入口，无需类或包声明</span>
+
+<span class="kw">let</span> name = <span class="str">"JavaScript"</span>;
+
+<span class="cmt">// 从命令行读取参数</span>
+<span class="cmt">// process.argv[0] = node 路径, [1] = 脚本路径</span>
+<span class="kw">if</span> (process.argv.length === <span class="num">3</span>)
+    name = process.argv[<span class="num">2</span>];
+
+console.log(<span class="str">`Hello, ${name}!`</span>);
+
+<span class="cmt">// 运行：node hello.js</span></pre></div>
   </div>
 </div>
 
@@ -239,6 +258,7 @@
     <div class="col-head csharp">C# (.NET Core)</div>
     <div class="col-head python">Python</div>
     <div class="col-head go">Golang</div>
+    <div class="col-head javascript">JavaScript</div>
   </div>
   <div class="grid">
     <div class="cell"><pre><span class="cmt">// 单行注释</span>
@@ -271,6 +291,15 @@
 
 <span class="cmt">// Go 文档注释紧邻声明
 // 以 // 开头，由 go doc / godoc 解析</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// 单行注释</span>
+
+<span class="cmt">/* 多行
+   注释 */</span>
+
+<span class="cmt">/** JSDoc 文档注释
+ *  @param {string} name 用户名
+ *  @returns {void}
+ */</span></pre></div>
   </div>
 </div>
 
@@ -282,6 +311,7 @@
     <div class="col-head csharp">C# (.NET Core)</div>
     <div class="col-head python">Python</div>
     <div class="col-head go">Golang</div>
+    <div class="col-head javascript">JavaScript</div>
   </div>
   <div class="grid">
     <div class="cell"><pre><span class="cmt">// 基本类型 (primitive)</span>
@@ -364,6 +394,28 @@ x, _ = strconv.Atoi(<span class="str">"456"</span>)
 <span class="cmt">// float64 转 int (截断)</span>
 z := <span class="num">3.5</span>
 x = <span class="kw">int</span>(z)  <span class="cmt">// 3</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// 原始类型 (primitive)</span>
+<span class="kw">undefined</span>  <span class="kw">null</span>
+<span class="kw">boolean</span>  <span class="kw">number</span>  <span class="kw">bigint</span>
+<span class="kw">string</span>  <span class="kw">symbol</span>
+
+<span class="cmt">// 其余皆为对象 (引用类型)</span>
+Object  Array  Function  Date
+Map  Set  Promise  RegExp
+
+<span class="cmt">// number 转 string</span>
+<span class="kw">let</span> x = <span class="num">123</span>;
+<span class="kw">let</span> s = String(x);
+s = x.toString();
+
+<span class="cmt">// string 转 number</span>
+x = <span class="kw">Number</span>(<span class="str">"456"</span>);
+x = parseInt(<span class="str">"456"</span>, <span class="num">10</span>);
+x = parseFloat(<span class="str">"4.56"</span>);
+
+<span class="cmt">// 浮点转整数 (截断)</span>
+<span class="kw">let</span> z = <span class="num">3.5</span>;
+x = Math.trunc(z);  <span class="cmt">// 3</span></pre></div>
   </div>
 </div>
 
@@ -375,6 +427,7 @@ x = <span class="kw">int</span>(z)  <span class="cmt">// 3</span></pre></div>
     <div class="col-head csharp">C# (.NET Core)</div>
     <div class="col-head python">Python</div>
     <div class="col-head go">Golang</div>
+    <div class="col-head javascript">JavaScript</div>
   </div>
   <div class="grid">
     <div class="cell"><pre><span class="cmt">// 编译期常量</span>
@@ -414,6 +467,20 @@ MAX_HEIGHT = <span class="num">9</span>
     Monday
     Tuesday
 )</pre></div>
+    <div class="cell"><pre><span class="cmt">// 块级作用域常量，声明时必须初始化</span>
+<span class="kw">const</span> PI = <span class="num">3.14</span>;
+
+<span class="cmt">// 惯例：全大写表示常量</span>
+<span class="kw">const</span> MAX_HEIGHT = <span class="num">9</span>;
+
+<span class="cmt">// 常量对象需冻结，否则属性仍可改</span>
+<span class="kw">const</span> CFG = Object.freeze({
+    TIMEOUT: <span class="num">30</span>,
+    MAX: <span class="num">100</span>,
+});
+
+<span class="cmt">// 模块级常量导出</span>
+<span class="kw">export const</span> MAX = <span class="num">100</span>;</pre></div>
   </div>
 </div>
 
@@ -425,6 +492,7 @@ MAX_HEIGHT = <span class="num">9</span>
     <div class="col-head csharp">C# (.NET Core)</div>
     <div class="col-head python">Python</div>
     <div class="col-head go">Golang</div>
+    <div class="col-head javascript">JavaScript</div>
   </div>
   <div class="grid">
     <div class="cell"><pre><span class="kw">enum</span> Action {
@@ -488,6 +556,20 @@ print(Status.Pass.value)  <span class="cmt"># 70</span></pre></div>
 
 a := Stop
 fmt.Println(a)   <span class="cmt">// Stop</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// JS 无内置 enum，常用冻结对象模拟</span>
+<span class="kw">const</span> Action = Object.freeze({
+    Start: <span class="num">0</span>, Stop: <span class="num">1</span>,
+    Rewind: <span class="num">2</span>, Forward: <span class="num">3</span>,
+});
+
+<span class="cmt">// 字符串枚举 (调试更友好)</span>
+<span class="kw">const</span> Status = Object.freeze({
+    Flunk: <span class="str">"F"</span>, Pass: <span class="str">"P"</span>, Excel: <span class="str">"E"</span>,
+});
+
+<span class="kw">const</span> a = Action.Stop;
+console.log(a);            <span class="cmt">// 1</span>
+console.log(Status.Pass);  <span class="cmt">// P</span></pre></div>
   </div>
 </div>
 
@@ -499,6 +581,7 @@ fmt.Println(a)   <span class="cmt">// Stop</span></pre></div>
     <div class="col-head csharp">C# (.NET Core)</div>
     <div class="col-head python">Python</div>
     <div class="col-head go">Golang</div>
+    <div class="col-head javascript">JavaScript</div>
   </div>
   <div class="grid">
     <div class="cell"><pre><span class="cmt">// 比较</span>
@@ -587,6 +670,29 @@ math.Pow(x, y)
 
 <span class="cmt">// 字符串拼接</span>
 <span class="str">"a"</span> + <span class="str">"b"</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// 比较 (== 会隐式转换，推荐 ===)</span>
+===  !==  ==  !=  &lt;  &gt;  &lt;=  &gt;=
+
+<span class="cmt">// 算术</span>
++  -  *  /  %  **   <span class="cmt">// 幂 (ES2016)</span>
+Math.pow(x, y)
+
+<span class="cmt">// 赋值</span>
+=  +=  -=  *=  /=  %=  **=
+&amp;=  |=  ^=  &lt;&lt;=  &gt;&gt;=  &gt;&gt;&gt;=
+++  --
+
+<span class="cmt">// 位运算</span>
+&amp;  |  ^  ~  &lt;&lt;  &gt;&gt;  &gt;&gt;&gt;
+
+<span class="cmt">// 逻辑 (短路，返回操作数原值)</span>
+&amp;&amp;  ||  !
+
+<span class="cmt">// 可选链 / 空值合并</span>
+?.  ??  ??=
+
+<span class="cmt">// 字符串拼接</span>
+<span class="str">"a"</span> + <span class="str">"b"</span></pre></div>
   </div>
 </div>
 
@@ -598,6 +704,7 @@ math.Pow(x, y)
     <div class="col-head csharp">C# (.NET Core)</div>
     <div class="col-head python">Python</div>
     <div class="col-head go">Golang</div>
+    <div class="col-head javascript">JavaScript</div>
   </div>
   <div class="grid">
     <div class="cell"><pre>String g = age &lt; <span class="num">20</span> ? <span class="str">"What's up?"</span> : <span class="str">"Hello"</span>;
@@ -688,6 +795,24 @@ g = color <span class="kw">switch</span> {
 <span class="kw">case</span> x &lt; <span class="num">0</span>: ...
 <span class="kw">case</span> x == <span class="num">0</span>: ...
 }</pre></div>
+    <div class="cell"><pre><span class="kw">const</span> g = age &lt; <span class="num">20</span> ? <span class="str">"What's up?"</span> : <span class="str">"Hello"</span>;
+
+<span class="kw">if</span> (x &lt; y)
+    console.log(<span class="str">"greater"</span>);
+
+<span class="kw">if</span> (x !== <span class="num">100</span>) {
+    x *= <span class="num">5</span>;
+    y *= <span class="num">2</span>;
+} <span class="kw">else</span> {
+    z *= <span class="num">6</span>;
+}
+
+<span class="kw">switch</span> (selection) {  <span class="cmt">// 严格相等匹配，会 fall-through</span>
+    <span class="kw">case</span> <span class="num">1</span>:
+    <span class="kw">case</span> <span class="num">2</span>: y++; <span class="kw">break</span>;
+    <span class="kw">case</span> <span class="num">3</span>: z++; <span class="kw">break</span>;
+    <span class="kw">default</span>: other++;
+}</pre></div>
   </div>
 </div>
 
@@ -699,6 +824,7 @@ g = color <span class="kw">switch</span> {
     <div class="col-head csharp">C# (.NET Core)</div>
     <div class="col-head python">Python</div>
     <div class="col-head go">Golang</div>
+    <div class="col-head javascript">JavaScript</div>
   </div>
   <div class="grid">
     <div class="cell"><pre><span class="kw">while</span> (i &lt; <span class="num">10</span>)
@@ -778,6 +904,26 @@ nums.ForEach(n =&gt; Console.WriteLine(n));</pre></div>
 <span class="kw">for</span> i := <span class="kw">range</span> nums {
     fmt.Println(i, nums[i])
 }</pre></div>
+    <div class="cell"><pre><span class="kw">while</span> (i &lt; <span class="num">10</span>)
+    i++;
+
+<span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">2</span>; i &lt;= <span class="num">10</span>; i += <span class="num">2</span>)
+    console.log(i);
+
+<span class="kw">do</span> {
+    i++;
+} <span class="kw">while</span> (i &lt; <span class="num">10</span>);
+
+<span class="cmt">// for...of 遍历值</span>
+<span class="kw">for</span> (<span class="kw">const</span> n <span class="kw">of</span> nums)
+    sum += n;
+
+<span class="cmt">// for...in 遍历键 (下标 / 属性名)</span>
+<span class="kw">for</span> (<span class="kw">const</span> i <span class="kw">in</span> nums)
+    console.log(i, nums[i]);
+
+<span class="cmt">// 数组方法 + 回调</span>
+nums.forEach((n, i) =&gt; console.log(i, n));</pre></div>
   </div>
 </div>
 
@@ -789,6 +935,7 @@ nums.ForEach(n =&gt; Console.WriteLine(n));</pre></div>
     <div class="col-head csharp">C# (.NET Core)</div>
     <div class="col-head python">Python</div>
     <div class="col-head go">Golang</div>
+    <div class="col-head javascript">JavaScript</div>
   </div>
   <div class="grid">
     <div class="cell"><pre><span class="kw">int</span>[] nums = {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>};
@@ -858,6 +1005,27 @@ sub := s[<span class="num">1</span>:<span class="num">3</span>]
 <span class="cmt">// 二维</span>
 grid := [<span class="num">3</span>][<span class="num">4</span>]<span class="kw">int</span>{}
 grid[<span class="num">2</span>][<span class="num">0</span>] = <span class="num">5</span></pre></div>
+    <div class="cell"><pre><span class="kw">const</span> nums = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>];
+<span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i &lt; nums.length; i++)
+    console.log(nums[i]);
+
+<span class="kw">const</span> names = <span class="kw">new</span> Array(<span class="num">5</span>);
+names[<span class="num">0</span>] = <span class="str">"David"</span>;
+
+<span class="cmt">// 数组本身即动态列表</span>
+nums.push(<span class="num">4</span>);
+nums.pop();
+
+<span class="cmt">// 二维数组 (数组的数组)</span>
+<span class="kw">const</span> grid = [[<span class="num">1</span>, <span class="num">2</span>], [<span class="num">3</span>, <span class="num">4</span>]];
+grid[<span class="num">1</span>][<span class="num">0</span>] = <span class="num">5</span>;
+
+<span class="cmt">// 切片 / 反转 (返回新数组)</span>
+nums.slice(<span class="num">1</span>, <span class="num">3</span>);
+[...nums].reverse();
+
+<span class="cmt">// 解构</span>
+<span class="kw">const</span> [a, b] = nums;</pre></div>
   </div>
 </div>
 
@@ -869,6 +1037,7 @@ grid[<span class="num">2</span>][<span class="num">0</span>] = <span class="num"
     <div class="col-head csharp">C# (.NET Core)</div>
     <div class="col-head python">Python</div>
     <div class="col-head go">Golang</div>
+    <div class="col-head javascript">JavaScript</div>
   </div>
   <div class="grid">
     <div class="cell"><pre><span class="cmt">// 返回单个值</span>
@@ -960,6 +1129,28 @@ q, r := divmod(<span class="num">10</span>, <span class="num">3</span>)
 
 <span class="cmt">// 闭包</span>
 add := <span class="kw">func</span>(a, b <span class="kw">int</span>) <span class="kw">int</span> { <span class="kw">return</span> a + b }</pre></div>
+    <div class="cell"><pre><span class="cmt">// 返回单个值</span>
+<span class="kw">function</span> add(x, y) {
+    <span class="kw">return</span> x + y;
+}
+<span class="kw">let</span> sum = add(<span class="num">2</span>, <span class="num">3</span>);
+
+<span class="cmt">// 无返回值 (隐式返回 undefined)</span>
+<span class="kw">function</span> printSum(x, y) {
+    console.log(x + y);
+}
+
+<span class="cmt">// 默认参数 / 剩余参数</span>
+<span class="kw">function</span> f(a, b = <span class="num">2</span>, ...args) { ... }
+
+<span class="cmt">// 多返回值 (数组 + 解构)</span>
+<span class="kw">function</span> divmod(a, b) {
+    <span class="kw">return</span> [Math.floor(a / b), a % b];
+}
+<span class="kw">const</span> [q, r] = divmod(<span class="num">10</span>, <span class="num">3</span>);
+
+<span class="cmt">// 箭头函数 (不绑定自身 this)</span>
+<span class="kw">const</span> add2 = (a, b) =&gt; a + b;</pre></div>
   </div>
 </div>
 
@@ -971,6 +1162,7 @@ add := <span class="kw">func</span>(a, b <span class="kw">int</span>) <span clas
     <div class="col-head csharp">C# (.NET Core)</div>
     <div class="col-head python">Python</div>
     <div class="col-head go">Golang</div>
+    <div class="col-head javascript">JavaScript</div>
   </div>
   <div class="grid">
     <div class="cell"><pre>String s = <span class="str">"Harding "</span>;
@@ -1053,6 +1245,28 @@ strings.Join([]string{<span class="str">"a"</span>,<span class="str">"b"</span>}
 <span class="cmt">// 字符串不可变；拼接高效方式</span>
 <span class="kw">var</span> sb strings.Builder
 sb.WriteString(<span class="str">"a"</span>)</pre></div>
+    <div class="cell"><pre><span class="kw">let</span> s = <span class="str">"Harding "</span>;
+s = s + <span class="str">"University"</span>;
+
+<span class="cmt">// 比较</span>
+<span class="kw">if</span> (s === <span class="str">"Harding University"</span>) { }
+<span class="kw">if</span> (s.toLowerCase() === <span class="str">"harding"</span>) { }
+
+<span class="cmt">// 子串 (起, 止)</span>
+console.log(s.substring(<span class="num">2</span>, <span class="num">5</span>));
+console.log(s.slice(<span class="num">2</span>, -<span class="num">3</span>));
+
+<span class="cmt">// 模板字符串 (可内嵌表达式)</span>
+<span class="kw">const</span> out = <span class="str">`${"studio"} costs $${(499.0).toFixed(2)}`</span>;
+
+<span class="cmt">// 常用方法</span>
+s.toUpperCase()  s.split(<span class="str">","</span>)
+s.replaceAll(<span class="str">"a"</span>, <span class="str">"b"</span>)
+[<span class="str">"a"</span>, <span class="str">"b"</span>].join(<span class="str">","</span>)
+
+<span class="cmt">// 多行字符串</span>
+<span class="kw">const</span> multi = <span class="str">`line1
+line2`</span>;</pre></div>
   </div>
 </div>
 
@@ -1064,6 +1278,7 @@ sb.WriteString(<span class="str">"a"</span>)</pre></div>
     <div class="col-head csharp">C# (.NET Core)</div>
     <div class="col-head python">Python</div>
     <div class="col-head go">Golang</div>
+    <div class="col-head javascript">JavaScript</div>
   </div>
   <div class="grid">
     <div class="cell"><pre><span class="kw">throw new</span> Exception(<span class="str">"Something wrong"</span>);
@@ -1142,6 +1357,26 @@ result, err := doSomething()
 
 <span class="cmt">// defer 类似 finally</span>
 <span class="kw">defer</span> file.Close()</pre></div>
+    <div class="cell"><pre><span class="kw">throw new</span> Error(<span class="str">"Something wrong"</span>);
+
+<span class="kw">try</span> {
+    <span class="kw">const</span> x = <span class="num">10</span> / <span class="num">0</span>;   <span class="cmt">// Infinity，不抛错</span>
+    JSON.parse(<span class="str">"{bad}"</span>);     <span class="cmt">// 抛 SyntaxError</span>
+} <span class="kw">catch</span> (e) {
+    <span class="kw">if</span> (e <span class="kw">instanceof</span> SyntaxError)
+        console.log(e.message);
+    <span class="kw">else</span>
+        console.log(<span class="str">"other"</span>);
+} <span class="kw">finally</span> {
+    <span class="cmt">// 总会执行</span>
+}
+
+<span class="cmt">// 自定义异常</span>
+<span class="kw">class</span> MyError <span class="kw">extends</span> Error { }
+
+<span class="cmt">// 无 using 语法，用 try/finally 释放资源</span>
+<span class="kw">const</span> fh = <span class="kw">await</span> fs.open(<span class="str">"f"</span>);
+<span class="kw">try</span> { ... } <span class="kw">finally</span> { <span class="kw">await</span> fh.close(); }</pre></div>
   </div>
 </div>
 
@@ -1153,6 +1388,7 @@ result, err := doSomething()
     <div class="col-head csharp">C# (.NET Core)</div>
     <div class="col-head python">Python</div>
     <div class="col-head go">Golang</div>
+    <div class="col-head javascript">JavaScript</div>
   </div>
   <div class="grid">
     <div class="cell"><pre><span class="cmt">// 文件首行声明包，须与目录一致</span>
@@ -1225,6 +1461,25 @@ __all__ = [<span class="str">"Rectangle"</span>]</pre></div>
 <span class="cmt">// 可见性：首字母大写 = 导出</span>
 <span class="kw">func</span> Exported() {}   <span class="cmt">// 可被外部调用</span>
 <span class="kw">func</span> internal() {}  <span class="cmt">// 仅包内可见</span></pre></div>
+    <div class="cell"><pre><span class="cmt">// ES Module：每个文件就是一个模块</span>
+<span class="cmt">// mypkg/graphics/rectangle.js</span>
+<span class="kw">export class</span> Rectangle { ... }
+<span class="kw">export default</span> Rectangle;
+
+<span class="cmt">// 命名导入 (浏览器需带 .js 后缀)</span>
+<span class="kw">import</span> { Rectangle } <span class="kw">from</span> <span class="str">"./graphics/rectangle.js"</span>;
+
+<span class="cmt">// 默认导入 + 别名</span>
+<span class="kw">import</span> Rect, { Point <span class="kw">as</span> P } <span class="kw">from</span> <span class="str">"./rectangle.js"</span>;
+
+<span class="cmt">// 整体导入</span>
+<span class="kw">import</span> * <span class="kw">as</span> g <span class="kw">from</span> <span class="str">"./graphics/index.js"</span>;
+
+<span class="cmt">// CommonJS (Node 传统)</span>
+<span class="kw">const</span> fs = require(<span class="str">"fs"</span>);
+module.exports = { Rectangle };
+
+<span class="cmt">// package.json 中 "type": "module" 启用 ESM</span></pre></div>
   </div>
 </div>
 
@@ -1236,6 +1491,7 @@ __all__ = [<span class="str">"Rectangle"</span>]</pre></div>
     <div class="col-head csharp">C# (.NET Core)</div>
     <div class="col-head python">Python</div>
     <div class="col-head go">Golang</div>
+    <div class="col-head javascript">JavaScript</div>
   </div>
   <div class="grid">
     <div class="cell"><pre><span class="cmt">// 访问修饰符</span>
@@ -1324,6 +1580,27 @@ internal protected internal
 <span class="kw">func</span> (w Watch) Tick() {}
 
 <span class="kw">var</span> c Clock = Watch{}</pre></div>
+    <div class="cell"><pre><span class="cmt">// 访问修饰符：# 才是真私有 (ES2022)</span>
+<span class="kw">class</span> Hero {
+    #power = <span class="num">0</span>;           <span class="cmt">// 私有字段</span>
+    <span class="kw">static</span> rest() { }         <span class="cmt">// 静态方法</span>
+}
+
+<span class="cmt">// 继承 (单继承，基于原型链)</span>
+<span class="kw">class</span> Football <span class="kw">extends</span> Sport { ... }
+
+<span class="cmt">// JS 无 interface：鸭子类型 + JSDoc 约定</span>
+<span class="cmt">/** @interface */</span>
+<span class="kw">class</span> IClock {
+    tick() { <span class="kw">throw new</span> Error(<span class="str">"未实现"</span>); }
+}
+
+<span class="cmt">// 多重"继承"用 mixin 模拟</span>
+<span class="kw">const</span> Loggable = (Base) =&gt; <span class="kw">class</span> <span class="kw">extends</span> Base { log() {} };
+<span class="kw">class</span> Watch <span class="kw">extends</span> Loggable(IClock) { }
+
+<span class="cmt">// 字段简写</span>
+<span class="kw">class</span> Point { x = <span class="num">0</span>; y = <span class="num">0</span>; }</pre></div>
   </div>
 </div>
 
@@ -1335,6 +1612,7 @@ internal protected internal
     <div class="col-head csharp">C# (.NET Core)</div>
     <div class="col-head python">Python</div>
     <div class="col-head go">Golang</div>
+    <div class="col-head javascript">JavaScript</div>
   </div>
   <div class="grid">
     <div class="cell"><pre><span class="kw">class</span> Hero {
@@ -1408,6 +1686,25 @@ h = Hero(<span class="num">5</span>)
 }
 
 h := NewHero(<span class="num">5</span>)</pre></div>
+    <div class="cell"><pre><span class="kw">class</span> Hero {
+    #power;
+
+    <span class="kw">constructor</span>(power = <span class="num">0</span>) {  <span class="cmt">// 唯一构造入口</span>
+        <span class="kw">this</span>.#power = power;
+    }
+}
+
+<span class="kw">const</span> h = <span class="kw">new</span> Hero(<span class="num">5</span>);
+
+<span class="cmt">// 无析构函数，对象由 GC 自动回收</span>
+<span class="cmt">// 需显式释放时约定 dispose()</span>
+<span class="kw">class</span> Res {
+    dispose() { ... }
+}
+
+<span class="cmt">// 终结器回调 (ES2021，时机不确定)</span>
+<span class="kw">new</span> FinalizationRegistry((v) =&gt;
+    console.log(<span class="str">"recycled"</span>, v)).register(h, <span class="str">"hero"</span>);</pre></div>
   </div>
 </div>
 
@@ -1419,6 +1716,7 @@ h := NewHero(<span class="num">5</span>)</pre></div>
     <div class="col-head csharp">C# (.NET Core)</div>
     <div class="col-head python">Python</div>
     <div class="col-head go">Golang</div>
+    <div class="col-head javascript">JavaScript</div>
   </div>
   <div class="grid">
     <div class="cell"><pre>Hero hero = <span class="kw">new</span> Hero();
@@ -1509,6 +1807,30 @@ hero = <span class="kw">nil</span>
 <span class="kw">switch</span> v := i.(<span class="kw">type</span>) {
 <span class="kw">case</span> *Hero: fmt.Println(v)
 }</pre></div>
+    <div class="cell"><pre><span class="kw">let</span> hero = <span class="kw">new</span> Hero();
+hero.name = <span class="str">"SpamMan"</span>;
+hero.power = <span class="num">3</span>;
+Hero.rest();  <span class="cmt">// 静态方法</span>
+
+<span class="kw">const</span> h2 = hero;  <span class="cmt">// 共享引用</span>
+h2.name = <span class="str">"Worm"</span>;
+console.log(hero.name);
+
+hero = <span class="kw">null</span>;
+
+<span class="kw">if</span> (hero === <span class="kw">null</span>)
+    hero = <span class="kw">new</span> Hero();
+
+hero ??= <span class="kw">new</span> Hero();  <span class="cmt">// 空值合并赋值</span>
+
+<span class="cmt">// 类型判断</span>
+<span class="kw">if</span> (hero <span class="kw">instanceof</span> Hero) console.log(hero);
+<span class="kw">typeof</span> hero;         <span class="cmt">// "object"</span>
+hero?.name;          <span class="cmt">// 可选链，null 安全</span>
+
+<span class="cmt">// 浅拷贝 / 深拷贝</span>
+<span class="kw">const</span> h3 = { ...hero };
+<span class="kw">const</span> h4 = structuredClone(hero);</pre></div>
   </div>
 </div>
 
@@ -1520,6 +1842,7 @@ hero = <span class="kw">nil</span>
     <div class="col-head csharp">C# (.NET Core)</div>
     <div class="col-head python">Python</div>
     <div class="col-head go">Golang</div>
+    <div class="col-head javascript">JavaScript</div>
   </div>
   <div class="grid">
     <div class="cell"><pre><span class="cmt">// Java 无原生属性，使用 getter/setter</span>
@@ -1591,6 +1914,25 @@ s = shoe.size</pre></div>
 shoe := &amp;Shoe{}
 shoe.SetSize(<span class="num">10</span>)
 s := shoe.Size()</pre></div>
+    <div class="cell"><pre><span class="kw">class</span> Shoe {
+    #size = <span class="num">0</span>;
+
+    <span class="kw">get</span> size() { <span class="kw">return this</span>.#size; }
+    <span class="kw">set</span> size(value) {
+        <span class="kw">this</span>.#size = value &lt; <span class="num">0</span> ? <span class="num">0</span> : value;
+    }
+}
+
+<span class="cmt">// 调用像字段访问</span>
+<span class="kw">const</span> shoe = <span class="kw">new</span> Shoe();
+shoe.size += <span class="num">1</span>;
+<span class="kw">const</span> s = shoe.size;
+
+<span class="cmt">// 也可用 Object.defineProperty 定义</span>
+Object.defineProperty(shoe, <span class="str">"brand"</span>, {
+    <span class="kw">get</span>() { <span class="kw">return this</span>._brand; },
+    enumerable: <span class="kw">true</span>,
+});</pre></div>
   </div>
 </div>
 
@@ -1602,6 +1944,7 @@ s := shoe.Size()</pre></div>
     <div class="col-head csharp">C# (.NET Core)</div>
     <div class="col-head python">Python</div>
     <div class="col-head go">Golang</div>
+    <div class="col-head javascript">JavaScript</div>
   </div>
   <div class="grid">
     <div class="cell"><pre><span class="cmt">// Java 无 struct，使用 class</span>
@@ -1673,6 +2016,22 @@ sp.Name = <span class="str">"Sue"</span>   <span class="cmt">// 自动解引用<
 
 <span class="cmt">// 空结构体 (零内存)</span>
 <span class="kw">var</span> x <span class="kw">struct</span>{}</pre></div>
+    <div class="cell"><pre><span class="cmt">// JS 无 struct，普通对象即值容器</span>
+<span class="kw">const</span> s1 = { name: <span class="str">"Bob"</span>, gpa: <span class="num">3.5</span> };
+<span class="kw">const</span> s2 = { ...s1 };      <span class="cmt">// 浅拷贝</span>
+s2.name = <span class="str">"Sue"</span>;
+
+console.log(s1.name);  <span class="cmt">// Bob</span>
+console.log(s2.name);  <span class="cmt">// Sue</span>
+
+<span class="cmt">// 对象是引用类型，赋值不拷贝</span>
+<span class="kw">const</span> s3 = s1;
+s3.name = <span class="str">"Sue"</span>;  <span class="cmt">// s1 也会变</span>
+
+<span class="cmt">// 冻结实现不可变</span>
+<span class="kw">const</span> s4 = Object.freeze({ name: <span class="str">"Bob"</span>, gpa: <span class="num">3.5</span> });
+
+<span class="cmt">// TypeScript 可用 interface / type 约束形状</span></pre></div>
   </div>
 </div>
 
@@ -1684,6 +2043,7 @@ sp.Name = <span class="str">"Sue"</span>   <span class="cmt">// 自动解引用<
     <div class="col-head csharp">C# (.NET Core)</div>
     <div class="col-head python">Python</div>
     <div class="col-head go">Golang</div>
+    <div class="col-head javascript">JavaScript</div>
   </div>
   <div class="grid">
     <div class="cell"><pre><span class="cmt">// 类型擦除，无原始类型泛型</span>
@@ -1766,6 +2126,27 @@ b := Box[string]{Value: <span class="str">"hi"</span>}
 <span class="kw">type</span> Number <span class="kw">interface</span> {
     ~<span class="kw">int</span> | ~<span class="kw">float64</span>
 }</pre></div>
+    <div class="cell"><pre><span class="cmt">// JS 无泛型，靠鸭子类型 + JSDoc 注解</span>
+<span class="cmt">/**</span>
+<span class="cmt"> * @template T</span>
+<span class="cmt"> * @param {T[]} list</span>
+<span class="cmt"> * @returns {T}</span>
+<span class="cmt"> */</span>
+<span class="kw">function</span> first(list) {
+    <span class="kw">return</span> list[<span class="num">0</span>];
+}
+
+<span class="cmt">// 运行时容器可装任意类型</span>
+<span class="kw">class</span> Box {
+    #value;
+    <span class="kw">get</span>() { <span class="kw">return this</span>.#value; }
+    <span class="kw">set</span>(v) { <span class="kw">this</span>.#value = v; }
+}
+
+<span class="kw">const</span> b = <span class="kw">new</span> Box();
+b.set(<span class="str">"hi"</span>);
+
+<span class="cmt">// TypeScript 才有真泛型：class Box&lt;T&gt; { }</span></pre></div>
   </div>
 </div>
 
@@ -1777,6 +2158,7 @@ b := Box[string]{Value: <span class="str">"hi"</span>}
     <div class="col-head csharp">C# (.NET Core)</div>
     <div class="col-head python">Python</div>
     <div class="col-head go">Golang</div>
+    <div class="col-head javascript">JavaScript</div>
   </div>
   <div class="grid">
     <div class="cell"><pre><span class="cmt">// 虚拟线程 (Java 21+)</span>
@@ -1869,6 +2251,25 @@ mu.Lock(); <span class="kw">defer</span> mu.Unlock()
 
 <span class="cmt">// errgroup 并发 + 错误</span>
 <span class="kw">var</span> g errgroup.Group</pre></div>
+    <div class="cell"><pre><span class="cmt">// 单线程事件循环 + async/await 并发 I/O</span>
+<span class="kw">async function</span> fetchText() {
+    <span class="kw">const</span> res = <span class="kw">await</span> fetch(<span class="str">"https://..."</span>);
+    <span class="kw">return await</span> res.text();
+}
+
+<span class="kw">const</span> s = <span class="kw">await</span> fetchText();
+
+<span class="cmt">// 并发等待</span>
+<span class="kw">const</span> [a, b] = <span class="kw">await</span> Promise.all([fetchText(), fetchText()]);
+<span class="kw">const</span> one = <span class="kw">await</span> Promise.race([p1, p2]);
+
+<span class="cmt">// 真并行：Worker(浏览器) / worker_threads(Node)</span>
+<span class="kw">const</span> w = <span class="kw">new</span> Worker(<span class="str">"worker.js"</span>);
+w.postMessage({ n: <span class="num">42</span> });
+
+<span class="cmt">// 定时器 / 让出事件循环</span>
+setTimeout(() =&gt; console.log(<span class="str">"later"</span>), <span class="num">0</span>);
+<span class="kw">await new</span> Promise(r =&gt; setTimeout(r, <span class="num">1000</span>));</pre></div>
   </div>
 </div>
 
@@ -1880,6 +2281,7 @@ mu.Lock(); <span class="kw">defer</span> mu.Unlock()
     <div class="col-head csharp">C# (.NET Core)</div>
     <div class="col-head python">Python</div>
     <div class="col-head go">Golang</div>
+    <div class="col-head javascript">JavaScript</div>
   </div>
   <div class="grid">
     <div class="cell"><pre><span class="kw">import</span> java.util.Scanner;
@@ -1947,6 +2349,24 @@ fmt.Printf(<span class="str">"%s costs $%.2f\n"</span>, <span class="str">"studi
 
 <span class="cmt">// 标准错误</span>
 fmt.Fprintln(os.Stderr, <span class="str">"warn"</span>)</pre></div>
+    <div class="cell"><pre><span class="cmt">// Node.js readline/promises</span>
+<span class="kw">import</span> readline <span class="kw">from</span> <span class="str">"node:readline/promises"</span>;
+
+<span class="kw">const</span> rl = readline.createInterface({
+    input: process.stdin, output: process.stdout,
+});
+<span class="kw">const</span> name = <span class="kw">await</span> rl.question(<span class="str">"Name? "</span>);
+<span class="kw">const</span> age = <span class="kw">Number</span>(<span class="kw">await</span> rl.question(<span class="str">"Age? "</span>));
+rl.close();
+
+console.log(<span class="str">`${name} is ${age}`</span>);
+
+<span class="cmt">// 格式化 (%s %d %i %f %j %o)</span>
+console.log(<span class="str">"%s costs $%f"</span>, <span class="str">"studio"</span>, <span class="num">499.0</span>);
+
+<span class="cmt">// 标准错误</span>
+console.error(<span class="str">"warn"</span>);
+process.stderr.write(<span class="str">"warn\n"</span>);</pre></div>
   </div>
 </div>
 
@@ -1958,6 +2378,7 @@ fmt.Fprintln(os.Stderr, <span class="str">"warn"</span>)</pre></div>
     <div class="col-head csharp">C# (.NET Core)</div>
     <div class="col-head python">Python</div>
     <div class="col-head go">Golang</div>
+    <div class="col-head javascript">JavaScript</div>
   </div>
   <div class="grid">
     <div class="cell"><pre><span class="cmt">// 字符写入 (try-with-resources)</span>
@@ -2040,6 +2461,26 @@ f2.WriteString(<span class="str">"Hello\n"</span>)
 
 <span class="cmt">// 路径处理</span>
 path := filepath.Join(<span class="str">"a"</span>, <span class="str">"b.txt"</span>)</pre></div>
+    <div class="cell"><pre><span class="kw">import</span> { readFile, writeFile } <span class="kw">from</span> <span class="str">"node:fs/promises"</span>;
+
+<span class="cmt">// 写入</span>
+<span class="kw">await</span> writeFile(<span class="str">"f.txt"</span>, <span class="str">"Hello\n"</span>, <span class="str">"utf8"</span>);
+
+<span class="cmt">// 一次性读取</span>
+<span class="kw">const</span> text = <span class="kw">await</span> readFile(<span class="str">"f.txt"</span>, <span class="str">"utf8"</span>);
+
+<span class="cmt">// 按行处理</span>
+<span class="kw">for</span> (<span class="kw">const</span> line <span class="kw">of</span> text.split(<span class="str">"\n"</span>))
+    console.log(line);
+
+<span class="cmt">// 流式读取 (大文件)</span>
+<span class="kw">for await</span> (<span class="kw">const</span> chunk <span class="kw">of</span> createReadStream(<span class="str">"f.txt"</span>)) { ... }
+
+<span class="cmt">// 二进制</span>
+<span class="kw">await</span> writeFile(<span class="str">"f.bin"</span>, Buffer.from([<span class="num">0x00</span>, <span class="num">0x01</span>]));
+
+<span class="cmt">// 路径处理</span>
+path.join(<span class="str">"a"</span>, <span class="str">"b.txt"</span>);</pre></div>
   </div>
 </div>
 
@@ -2051,6 +2492,7 @@ path := filepath.Join(<span class="str">"a"</span>, <span class="str">"b.txt"</s
     <div class="col-head csharp">C# (.NET Core)</div>
     <div class="col-head python">Python</div>
     <div class="col-head go">Golang</div>
+    <div class="col-head javascript">JavaScript</div>
   </div>
   <div class="grid">
     <div class="cell"><pre><span class="cmt">// 受检异常强制声明/处理</span>
@@ -2174,6 +2616,35 @@ errors.As(err, &amp;pe)
 <span class="kw">func</span> (e *AppError) Error() <span class="kw">string</span> {
     <span class="kw">return</span> fmt.Sprintf(<span class="str">"[%d] %s"</span>, e.Code, e.Msg)
 }</pre></div>
+    <div class="cell"><pre><span class="cmt">// 同步 throw/catch，异步 reject / await + try</span>
+<span class="kw">async function</span> load(path) {
+    <span class="kw">try</span> {
+        <span class="kw">return</span> parse(<span class="kw">await</span> readFile(path, <span class="str">"utf8"</span>));
+    } <span class="kw">catch</span> (e) {
+        <span class="kw">if</span> (e.code === <span class="str">"ENOENT"</span>)
+            console.error(<span class="str">"load fail"</span>, e.message);
+        <span class="kw">throw new</span> AppError(<span class="num">1</span>, <span class="str">"bad"</span>, { cause: e });
+    }
+}
+
+<span class="cmt">// 自定义错误 + 错误链 (ES2022 cause)</span>
+<span class="kw">class</span> AppError <span class="kw">extends</span> Error {
+    <span class="kw">constructor</span>(code, msg, options) {
+        <span class="kw">super</span>(msg, options);
+        <span class="kw">this</span>.code = code;
+    }
+}
+
+<span class="cmt">// Go 风格：返回 [data, error] 而非抛异常</span>
+<span class="kw">function</span> tryLoad(p) {
+    <span class="kw">try</span> { <span class="kw">return</span> [parse(p), <span class="kw">null</span>]; }
+    <span class="kw">catch</span> (e) { <span class="kw">return</span> [<span class="kw">null</span>, e]; }
+}
+<span class="kw">const</span> [r, err] = tryLoad(path);
+<span class="kw">if</span> (err) { ... }
+
+<span class="cmt">// 兜底：未处理的 rejection / 异常</span>
+process.on(<span class="str">"unhandledRejection"</span>, (e) =&gt; ...);</pre></div>
   </div>
 </div>
 
@@ -2185,6 +2656,7 @@ errors.As(err, &amp;pe)
     <div class="col-head csharp">C# (.NET Core)</div>
     <div class="col-head python">Python</div>
     <div class="col-head go">Golang</div>
+    <div class="col-head javascript">JavaScript</div>
   </div>
   <div class="grid">
     <div class="cell"><pre><span class="cmt">// JUnit 5</span>
@@ -2309,6 +2781,33 @@ errors.As(err, &amp;pe)
         (&amp;Calculator{}).Add(<span class="num">2</span>, <span class="num">3</span>)
     }
 }</pre></div>
+    <div class="cell"><pre><span class="cmt">// node:test 内置 (Node 18+) / Jest / Vitest</span>
+<span class="kw">import</span> { test } <span class="kw">from</span> <span class="str">"node:test"</span>;
+<span class="kw">import</span> assert <span class="kw">from</span> <span class="str">"node:assert/strict"</span>;
+
+<span class="kw">const</span> calc = <span class="kw">new</span> Calculator();
+
+test(<span class="str">"add"</span>, () =&gt; {
+    assert.equal(calc.add(<span class="num">2</span>, <span class="num">3</span>), <span class="num">5</span>);
+});
+
+<span class="cmt">// 参数化：循环生成用例</span>
+<span class="kw">for</span> (<span class="kw">const</span> [a, b, want] <span class="kw">of</span> [[<span class="num">1</span>,<span class="num">1</span>,<span class="num">2</span>], [<span class="num">2</span>,<span class="num">3</span>,<span class="num">5</span>]]) {
+    test(<span class="str">`add(${a},${b})`</span>, () =&gt; {
+        assert.equal(calc.add(a, b), want);
+    });
+}
+
+test(<span class="str">"divide by zero"</span>, () =&gt; {
+    <span class="cmt">// 注：JS 中 1 / 0 === Infinity，需实现主动抛错</span>
+    assert.throws(() =&gt; calc.divide(<span class="num">1</span>, <span class="num">0</span>));
+});
+
+<span class="cmt">// Jest / Vitest 风格</span>
+expect(calc.add(<span class="num">2</span>, <span class="num">3</span>)).toBe(<span class="num">5</span>);
+beforeEach(() =&gt; {});   afterEach(() =&gt; {});
+
+<span class="cmt">// 运行：node --test  或  npx vitest</span></pre></div>
   </div>
 </div>
 
@@ -2320,6 +2819,7 @@ errors.As(err, &amp;pe)
     <div class="col-head csharp">C# (.NET Core)</div>
     <div class="col-head python">Python</div>
     <div class="col-head go">Golang</div>
+    <div class="col-head javascript">JavaScript</div>
   </div>
   <div class="grid">
     <div class="cell"><pre><span class="cmt">// Jackson (常用)</span>
@@ -2443,6 +2943,28 @@ dec := json.NewDecoder(r)
 dec.Decode(&amp;u)
 enc := json.NewEncoder(w)
 enc.Encode(u)</pre></div>
+    <div class="cell"><pre><span class="cmt">// JSON 是内置全局对象</span>
+<span class="kw">const</span> u = { name: <span class="str">"Bob"</span>, age: <span class="num">20</span>, is_active: <span class="kw">true</span> };
+
+<span class="cmt">// 序列化</span>
+<span class="kw">const</span> json = JSON.stringify(u);
+<span class="kw">const</span> pretty = JSON.stringify(u, <span class="kw">null</span>, <span class="num">2</span>);
+
+<span class="cmt">// 反序列化</span>
+<span class="kw">const</span> u2 = JSON.parse(json);
+
+<span class="cmt">// 字段重命名：toJSON 钩子 / reviver</span>
+<span class="kw">const</span> o = {
+    name: <span class="str">"Bob"</span>, active: <span class="kw">true</span>,
+    toJSON() { <span class="kw">return</span> { name: <span class="kw">this</span>.name, is_active: <span class="kw">this</span>.active }; },
+};
+JSON.parse(json, (k, v) =&gt; k === <span class="str">"birthday"</span> ? <span class="kw">new</span> Date(v) : v);
+
+<span class="cmt">// 数组</span>
+<span class="kw">const</span> list = JSON.parse(<span class="str">'[{"a":1},{"b":2}]'</span>);
+console.log(list[<span class="num">0</span>].a);
+
+<span class="cmt">// 注意：undefined / 函数 / Symbol 会被丢弃</span></pre></div>
   </div>
 </div>
 
@@ -2454,6 +2976,7 @@ enc.Encode(u)</pre></div>
     <div class="col-head csharp">C# (.NET Core)</div>
     <div class="col-head python">Python</div>
     <div class="col-head go">Golang</div>
+    <div class="col-head javascript">JavaScript</div>
   </div>
   <div class="grid">
     <div class="cell"><pre><span class="cmt">// 内置 jdk.httpserver (轻量)</span>
@@ -2575,6 +3098,27 @@ mux.HandleFunc(<span class="str">"GET /users/{id}"</span>, getUser)
         h.ServeHTTP(w, r)
     })
 }</pre></div>
+    <div class="cell"><pre><span class="cmt">// 内置 node:http</span>
+<span class="kw">import</span> http <span class="kw">from</span> <span class="str">"node:http"</span>;
+
+<span class="kw">const</span> server = http.createServer((req, res) =&gt; {
+    <span class="kw">if</span> (req.url === <span class="str">"/hello"</span>) {
+        res.writeHead(<span class="num">200</span>, { <span class="str">"Content-Type"</span>: <span class="str">"application/json"</span> });
+        res.end(JSON.stringify({ msg: <span class="str">"Hi"</span> }));
+    }
+});
+server.listen(<span class="num">8080</span>);
+
+<span class="cmt">// Express (常用)</span>
+<span class="kw">const</span> app = express();
+app.get(<span class="str">"/hello"</span>, (req, res) =&gt; res.json({ msg: <span class="str">"Hi"</span> }));
+app.listen(<span class="num">3000</span>);
+
+<span class="cmt">// 调用：内置 fetch (Node 18+)</span>
+<span class="kw">const</span> res = <span class="kw">await</span> fetch(<span class="str">"https://api.x.com"</span>);
+<span class="kw">const</span> body = <span class="kw">await</span> res.text();
+
+<span class="cmt">// 运行：node server.js</span></pre></div>
   </div>
 </div>
 
@@ -2586,6 +3130,7 @@ mux.HandleFunc(<span class="str">"GET /users/{id}"</span>, getUser)
     <div class="col-head csharp">C# (.NET Core)</div>
     <div class="col-head python">Python</div>
     <div class="col-head go">Golang</div>
+    <div class="col-head javascript">JavaScript</div>
   </div>
   <div class="grid">
     <div class="cell"><pre><span class="cmt">// java.time (Java 8+)</span>
@@ -2698,6 +3243,29 @@ ticker := time.NewTicker(time.Second)
 <span class="kw">for</span> t := <span class="kw">range</span> ticker.C {
     fmt.Println(t)
 }</pre></div>
+    <div class="cell"><pre><span class="cmt">// Date 是唯一内置日期类型 (毫秒精度)</span>
+<span class="kw">const</span> now = <span class="kw">new</span> Date();
+<span class="kw">const</span> utcMs = Date.now();  <span class="cmt">// 基于 UTC 纪元的毫秒时间戳</span>
+now.toISOString();         <span class="cmt">// 2026-06-20T08:00:00.000Z</span>
+
+<span class="cmt">// 解析 (建议只用 ISO 串)</span>
+<span class="kw">const</span> d = <span class="kw">new</span> Date(<span class="str">"2026-06-20T00:00:00Z"</span>);
+
+<span class="cmt">// 格式化：Intl / toLocaleString</span>
+now.toLocaleString(<span class="str">"zh-CN"</span>, { dateStyle: <span class="str">"short"</span> });
+<span class="kw">new</span> Intl.DateTimeFormat(<span class="str">"ja-JP"</span>,
+    { timeZone: <span class="str">"Asia/Tokyo"</span> }).format(now);
+
+<span class="cmt">// 运算 (时间戳毫秒)</span>
+<span class="kw">const</span> next = <span class="kw">new</span> Date(now.getTime() + <span class="num">7</span> * <span class="num">86400_000</span>);
+<span class="kw">const</span> days = (next - now) / <span class="num">86400_000</span>;
+
+<span class="cmt">// 时间戳</span>
+now.getTime();                     <span class="cmt">// 毫秒</span>
+Math.floor(now.getTime() / <span class="num">1000</span>);  <span class="cmt">// 秒</span>
+
+<span class="cmt">// Temporal：新一代日期 API (逐步落地)</span>
+Temporal.Now.instant();</pre></div>
   </div>
 </div>
 
@@ -2709,6 +3277,7 @@ ticker := time.NewTicker(time.Second)
     <div class="col-head csharp">C# (.NET Core)</div>
     <div class="col-head python">Python</div>
     <div class="col-head go">Golang</div>
+    <div class="col-head javascript">JavaScript</div>
   </div>
   <div class="grid">
     <div class="cell"><pre><span class="cmt">// List (有序可重复)</span>
@@ -2827,6 +3396,34 @@ l := list.New()
 <span class="cmt">// slices / maps 包 (Go 1.21+)</span>
 slices.Sort(s)
 maps.Keys(m)</pre></div>
+    <div class="cell"><pre><span class="cmt">// Array (有序可重复)</span>
+<span class="kw">const</span> list = [<span class="str">"a"</span>];
+list.push(<span class="str">"b"</span>);
+list[<span class="num">0</span>] = <span class="str">"c"</span>;
+
+<span class="cmt">// Set (无序不重复)</span>
+<span class="kw">const</span> set = <span class="kw">new</span> Set([<span class="num">1</span>, <span class="num">2</span>]);
+set.add(<span class="num">3</span>);
+set.has(<span class="num">1</span>);
+
+<span class="cmt">// Map (键值对，保持插入顺序)</span>
+<span class="kw">const</span> map = <span class="kw">new</span> Map();
+map.set(<span class="str">"a"</span>, <span class="num">1</span>);
+map.get(<span class="str">"a"</span>);
+
+<span class="cmt">// WeakMap / WeakSet (弱引用，不阻 GC)</span>
+<span class="kw">const</span> wm = <span class="kw">new</span> WeakMap();
+
+<span class="cmt">// 对象当字典 (键仅 string / Symbol)</span>
+<span class="kw">const</span> obj = { a: <span class="num">1</span> };
+
+<span class="cmt">// 栈 / 队列用 Array</span>
+<span class="kw">const</span> stack = [<span class="num">1</span>];
+stack.push(<span class="num">2</span>); stack.pop(); stack.shift();
+
+<span class="cmt">// 函数式</span>
+list.filter(x =&gt; x.length &gt; <span class="num">1</span>)
+    .map(x =&gt; x.toUpperCase());</pre></div>
   </div>
 </div>
 
@@ -2838,6 +3435,7 @@ maps.Keys(m)</pre></div>
     <div class="col-head csharp">C# (.NET Core)</div>
     <div class="col-head python">Python</div>
     <div class="col-head go">Golang</div>
+    <div class="col-head javascript">JavaScript</div>
   </div>
   <div class="grid">
     <div class="cell"><pre><span class="kw">import</span> java.util.regex.*;
@@ -2949,11 +3547,38 @@ names := rx3.SubexpNames()
 <span class="cmt">// 分割</span>
 parts := regexp.MustCompile(<span class="str">`\s+`</span>).
     Split(<span class="str">"a  b c"</span>, -<span class="num">1</span>)</pre></div>
+    <div class="cell"><pre><span class="cmt">// 字面量 / 构造函数</span>
+<span class="kw">const</span> rx = <span class="str">/\d+/g</span>;
+<span class="kw">const</span> rx2 = <span class="kw">new</span> RegExp(<span class="str">"\\d+"</span>, <span class="str">"g"</span>);
+
+<span class="cmt">// 是否匹配</span>
+<span class="str">/\d+/</span>.test(<span class="str">"a1b"</span>);          <span class="cmt">// true</span>
+
+<span class="cmt">// 查找</span>
+<span class="str">"a1b22"</span>.match(<span class="str">/\d+/g</span>);        <span class="cmt">// ["1","22"]</span>
+[...<span class="str">"a1b22"</span>.matchAll(<span class="str">/\d+/g</span>)]
+    .map(m =&gt; m[<span class="num">0</span>]);
+
+<span class="cmt">// 替换 (默认只换首个，/g 换全部)</span>
+<span class="str">"a1b2"</span>.replace(<span class="str">/\d/</span>, <span class="str">"#"</span>);     <span class="cmt">// a#b2</span>
+<span class="str">"a1b2"</span>.replaceAll(<span class="str">/\d/g</span>, <span class="str">"#"</span>);   <span class="cmt">// a#b#</span>
+
+<span class="cmt">// 分组</span>
+<span class="kw">const</span> m = <span class="str">/(\w+)@(\w+)/</span>.exec(<span class="str">"a@b"</span>);
+console.log(m[<span class="num">2</span>]);              <span class="cmt">// b</span>
+
+<span class="cmt">// 命名分组</span>
+<span class="kw">const</span> y = <span class="str">/(?&lt;year&gt;\d{4})/</span>.exec(<span class="str">"2026"</span>);
+console.log(y.groups.year);
+
+<span class="cmt">// 分割</span>
+<span class="str">"a  b c"</span>.split(<span class="str">/\s+/</span>);</pre></div>
   </div>
 </div>
 
 <footer>
-  <p>Java / C# (.NET Core) / Python / Golang 语法对比速查 &middot; 参考自 Frank McCown 的 Java and C# Comparison</p>
+  <p>Java / C# (.NET Core) / Python / Golang / JavaScript 语法对比速查 &middot; 参考自 Frank McCown 的 Java and C# Comparison</p>
+  <p>JavaScript 列以 Node.js 18+ / ES2022 为准</p>
 </footer>
 
 </body>
